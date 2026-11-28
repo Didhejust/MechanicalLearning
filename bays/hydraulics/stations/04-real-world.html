@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 4: Real-world machines — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="hydraulics" data-station="4" data-math>
+<main id="main" class="wrap">
+  <h1>Station 4: Real-world machines</h1>
+  <div class="big-idea"><strong>Big idea</strong> The same few ideas run everything from a floor jack to an excavator: pressure is shared everywhere, area multiplies force, and flow sets speed.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Pick a machine on the left. Each uses what you already learned.</p>
+      <h2>Floor jack</h2><p>Pumping the handle pushes small squirts of oil into a bigger <dfn data-term="cylinder">cylinder</dfn>. Force is multiplied; each stroke lifts only a little. A release valve lets the oil flow back so the car lowers.</p>
+      <h2>Car brakes</h2><p>Your foot pushes the <dfn data-term="master-cylinder">master cylinder</dfn>. The pressure goes to a <dfn data-term="caliper">caliper</dfn> at each wheel. Air in the lines makes the pedal spongy (like Station 1).</p>
+      <h2>Excavator arm</h2><p>Three cylinders move the boom, stick and bucket. One <dfn data-term="pump">pump</dfn> shares its flow between them, so moving several at once slows each down.</p>
+      <h2>Dump truck</h2><p>A telescoping cylinder lifts the bed. If the load is too heavy, the <dfn data-term="relief-valve">relief valve</dfn> opens and the bed stops rising.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Floor jack: F(ram) = F(handle) × lever × (A2 ÷ A1). Each stroke lifts d2 = d1 × (A1 ÷ A2).</p>
+<p>Brakes: P = F ÷ A(master). Clamp per wheel = P × A(caliper piston). Same P in every line.</p>
+<p>Excavator: pump flow Q is shared. Cylinder speed v = Q(share) ÷ A, so using two levers halves each speed.</p>
+<p>Dump truck: P = F ÷ A(stage). The smaller the stage area, the higher the pressure for the same load. If P would pass the relief setting (250 bar), oil is bypassed to the tank.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>A floor jack trades many small strokes for a big lifting force.</li>
+    <li>Brake pressure is the same in all four lines, so one foot clamps four wheels.</li>
+    <li>One pump can run several cylinders by sharing its flow.</li>
+    <li>A relief valve stops overloaded machines from damaging themselves.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountJobSite } from '../rigs/job-site.js';
+
+  const BAY_ID = 'hydraulics', CURRENT = 'real-world';
+  const STATIONS = [
+    { id: 'why-liquids', title: 'Why liquids?', href: '01-why-liquids.html' },
+    { id: 'pascals-law', title: 'Pascal\'s law', href: '02-pascals-law.html' },
+    { id: 'circuit', title: 'The hydraulic circuit', href: '03-the-circuit.html' },
+    { id: 'real-world', title: 'Real-world machines', href: '04-real-world.html' },
+    { id: 'final', title: 'Final inspection', href: '05-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  mountJobSite(document.getElementById('rig'));
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

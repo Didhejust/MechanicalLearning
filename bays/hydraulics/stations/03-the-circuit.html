@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: The hydraulic circuit — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="hydraulics" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: The hydraulic circuit</h1>
+  <div class="big-idea"><strong>Big idea</strong> Every hydraulic machine moves oil in a loop. The pump makes flow (speed). The load makes pressure (strength). The relief valve is the safety limit.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>This is a typical <dfn data-term="open-center">open-center</dfn> circuit, the kind in many tractors and loaders. Select any part of the diagram to learn what it does.</p>
+      <ol>
+        <li>The <dfn data-term="reservoir">reservoir</dfn> holds the oil and a <dfn data-term="filter">filter</dfn> cleans it.</li>
+        <li>The engine turns the <dfn data-term="pump">pump</dfn>, which pushes the oil along.</li>
+        <li>The <dfn data-term="control-valve">control valve</dfn> sends the oil to the <dfn data-term="cylinder">cylinder</dfn>: extend, hold or retract. In hold, the oil goes straight back to the tank.</li>
+        <li>The <dfn data-term="relief-valve">relief valve</dfn> opens if the pressure gets too high.</li>
+      </ol>
+      <h2>Try this</h2>
+      <ul>
+        <li>Turn the pump on and choose <em>Extend</em>. Then raise the engine speed: the cylinder gets faster, but the pressure does not change.</li>
+        <li>Raise the load to the maximum while extending. The relief valve opens and the cylinder stalls.</li>
+        <li>Switch to <em>Hold</em>: pressure drops and the cylinder stops.</li>
+      </ul>
+      <h2>How to read the lines</h2>
+      <p>Lines are labeled and styled so you never need color alone: <strong>PRESSURE</strong> is orange with long dashes, <strong>RETURN</strong> and <strong>LOW PRESSURE</strong> are blue with short dashes or dots, <strong>IDLE</strong> is grey and solid. Arrows show the direction of flow. Use the pause button to freeze the animation.</p>
+      <p><dfn data-term="flow-rate">Flow</dfn> sets speed. <dfn data-term="pressure">Pressure</dfn> sets strength.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Pump flow: Q = displacement × rpm ÷ 60<br>
+= 20 cm³/rev × <span id="m-rpm"></span> ÷ 60 = <span id="m-q"></span> L/min</p>
+<p>Pressure from the load: P = F ÷ A<br>
+= <span id="m-load"></span> kN ÷ <span id="m-area"></span> cm² = <span id="m-p"></span> bar<br>
+(capped at the relief setting, 200 bar)</p>
+<p>Cylinder speed: v = Q ÷ A = <span id="m-v"></span> cm/s</p>
+<p>More rpm gives more Q, so a higher speed. P only depends on the load, so it stays the same.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>The pump makes flow, not pressure. The load makes pressure.</li>
+    <li>More flow means a faster cylinder; it does not mean a stronger one.</li>
+    <li>The relief valve protects the system by sending oil back to the tank when pressure gets too high.</li>
+    <li>In an open-center system, the Hold position lets oil return to the tank at low pressure.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountCircuitRig } from '../rigs/circuit-rig.js';
+  import * as P from '../rigs/physics.js';
+
+  const BAY_ID = 'hydraulics', CURRENT = 'circuit';
+  const STATIONS = [
+    { id: 'why-liquids', title: 'Why liquids?', href: '01-why-liquids.html' },
+    { id: 'pascals-law', title: 'Pascal\'s law', href: '02-pascals-law.html' },
+    { id: 'circuit', title: 'The hydraulic circuit', href: '03-the-circuit.html' },
+    { id: 'real-world', title: 'Real-world machines', href: '04-real-world.html' },
+    { id: 'final', title: 'Final inspection', href: '05-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountCircuitRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const rpm = Number(document.getElementById('sl-rpm').querySelector('input').value);
+    const load = Number(document.getElementById('sl-load').querySelector('input').value);
+    const lever = document.querySelector('[role=radio][aria-checked=true]')?.dataset.lever;
+    const area = (lever === 'retract' ? s.aAnnulus : s.aPiston) * 1e4;
+    $('m-rpm').textContent = rpm; $('m-q').textContent = P.m3sToLpm(P.pumpFlow(P.CIRCUIT_DEFAULTS.displacementM3, rpm)).toFixed(1);
+    $('m-load').textContent = load; $('m-area').textContent = area.toFixed(1);
+    $('m-p').textContent = Math.min(200, load * 1000 / (area / 1e4) / 1e5).toFixed(0);
+    $('m-v').textContent = (Math.abs(s.speed) * 100).toFixed(1);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

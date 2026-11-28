@@ -33,3 +33,31 @@ test('conversions', () => {
   near(P.nToKgf(9.80665), 1); near(P.lpmToM3s(60), 0.001);
   near(P.m3sToLpm(0.001), 60);
 });
+
+test('circuit: pump off means no flow and the cylinder holds', () => {
+  const s = P.circuitState({ pumpOn: false, rpm: 1500, lever: 'extend', loadN: 1000, position: 0.5 });
+  assert.equal(s.flow, 0); assert.equal(s.speed, 0); assert.equal(s.moving, false);
+});
+test('circuit: hold sends flow to tank at low pressure', () => {
+  const s = P.circuitState({ pumpOn: true, rpm: 1500, lever: 'hold', loadN: 50000, position: 0.5 });
+  assert.equal(s.speed, 0); assert.ok(P.paToBar(s.pressurePa) < 10); assert.equal(s.tankFlow, s.flow);
+});
+test('circuit: more rpm is faster, not stronger', () => {
+  const a = P.circuitState({ pumpOn: true, rpm: 1000, lever: 'extend', loadN: 20000, position: 0.2 });
+  const b = P.circuitState({ pumpOn: true, rpm: 2000, lever: 'extend', loadN: 20000, position: 0.2 });
+  near(b.speed, a.speed * 2); near(b.pressurePa, a.pressurePa);
+  near(a.pressurePa, 20000 / a.aPiston);
+});
+test('circuit: overload trips the relief valve and stalls', () => {
+  const s = P.circuitState({ pumpOn: true, rpm: 1500, lever: 'extend', loadN: 120000, position: 0.2 });
+  assert.equal(s.reliefOpen, true); assert.equal(s.reason, 'overload'); assert.equal(s.speed, 0);
+});
+test('circuit: retracting is faster (smaller annulus) than extending', () => {
+  const e = P.circuitState({ pumpOn: true, rpm: 1500, lever: 'extend', loadN: 1000, position: 0.5 });
+  const r = P.circuitState({ pumpOn: true, rpm: 1500, lever: 'retract', loadN: 1000, position: 0.5 });
+  assert.ok(-r.speed > e.speed);
+});
+test('circuit: end of stroke opens relief', () => {
+  const s = P.circuitState({ pumpOn: true, rpm: 1500, lever: 'extend', loadN: 1000, position: 1 });
+  assert.equal(s.reliefOpen, true); assert.equal(s.reason, 'end-of-stroke');
+});

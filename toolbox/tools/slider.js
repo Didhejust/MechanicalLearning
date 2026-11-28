@@ -19,6 +19,8 @@ export function createSlider({ label, min, max, step = 1, value, unit = '', form
   }
   input.value = value;
   render();
+  // The browser's own 'change' event (fired on release) would bubble and be mistaken for ours.
+  input.addEventListener('change', (e) => e.stopPropagation());
   input.addEventListener('input', () => {
     render();
     wrap.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: { value: Number(input.value) } }));
