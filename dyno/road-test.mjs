@@ -1,0 +1,108 @@
+// Browser smoke test. Usage: node dyno/road-test.mjs   (starts its own static server)
+// Env: BASE=http://localhost:8000/ to use an existing server; SHOTS=dir for screenshots.
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+import * as P from '../bays/hydraulics/rigs/physics.js';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const shots = process.env.SHOTS || mkdtempSync(join(tmpdir(), 'road-test-'));
+
+let server, BASE = process.env.BASE;
+if (!BASE) {
+  const port = 8100 + Math.floor(Math.random() * 800);
+  server = spawn('python3', ['-m', 'http.server', String(port)], { cwd: root, stdio: 'ignore' });
+  BASE = `http://localhost:${port}/`;
+  await new Promise((r) => setTimeout(r, 1000));
+}
+
+const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stations/01-why-liquids.html',
+  'bays/hydraulics/stations/02-pascals-law.html', 'bays/hydraulics/stations/03-the-circuit.html',
+  'bays/hydraulics/stations/04-real-world.html', 'bays/hydraulics/stations/05-final-inspection.html'];
+
+async function run(reducedMotion) {
+  const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
+  const browser = await chromium.launch();
+  const failures = [];
+  for (const width of [375, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion });
+    const page = await ctx.newPage();
+    page.on('console', (m) => { if (m.type() === 'error') failures.push(`console: ${m.text()}`); });
+    page.on('pageerror', (e) => failures.push(`pageerror: ${e.message}`));
+    page.on('response', (r) => { if (r.status() >= 400) failures.push(`${r.status()} ${r.url()}`); });
+    for (const p of PAGES) {
+      await page.goto(BASE + p);
+      await page.waitForSelector('.site-header');
+      await page.screenshot({ path: join(shots, `${tag}-${width}-${p.replace(/[/.]/g, '_')}.png`), fullPage: true });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (overflow > 1) failures.push(`horizontal overflow ${overflow}px at ${width}px on ${p}`);
+      assert.equal(await page.locator('h1').count(), 1, `one h1 on ${p}`);
+    }
+    if (width === 1280) await scenarios(page, failures);
+    await ctx.close();
+  }
+  await browser.close();
+  console.log(`[${tag}] ${failures.length ? 'FAIL\n  ' + failures.join('\n  ') : 'ok'}`);
+  return failures.length === 0;
+}
+
+async function scenarios(page, failures) {
+  const check = (cond, msg) => { if (!cond) failures.push(msg); };
+  // Home: coming-soon cards are not links
+  await page.goto(BASE + 'index.html');
+  check((await page.locator('a.card').count()) === 1, 'only the open bay is a link on the home page');
+  check((await page.locator('.coming-soon').count()) === 4, 'four coming-soon bays');
+
+  // Station 2: slider values match physics readout
+  await page.goto(BASE + 'bays/hydraulics/stations/02-pascals-law.html');
+  await page.fill('#sl-force input', '300'); await page.fill('#sl-d1 input', '2'); await page.fill('#sl-d2 input', '10');
+  const expected = Math.round(P.outputForce(300, P.areaFromDiameter(0.02), P.areaFromDiameter(0.10)));
+  const shown = Number((await page.textContent('.readouts .readout:nth-child(2) b')).replace(/[^\d]/g, ''));
+  check(shown === expected, `station 2 output force ${shown} should equal ${expected}`);
+  await page.click('#push-btn');
+  await page.click('.inspection .choice >> nth=2');
+  check(await page.locator('.inspection .feedback').isVisible(), 'inspection feedback visible');
+
+  // Station 3: pump + extend moves cylinder; max load shows relief message; keyboard works
+  await page.goto(BASE + 'bays/hydraulics/stations/03-the-circuit.html');
+  const pos = async () => Number((await page.textContent('#ro-pos')).replace('%', ''));
+  const p0 = await pos();
+  await page.click('#pump-btn'); await page.click('#lever-extend');
+  await page.waitForTimeout(1800);
+  check((await pos()) > p0, 'cylinder extends when pump on and lever on Extend');
+  await page.fill('#sl-load input', '120');
+  await page.waitForTimeout(500);
+  check((await page.textContent('#circuit-msg')).includes('Relief valve open'), 'relief valve message at max load');
+  await page.fill('#sl-load input', '20');
+  // keyboard: arrow keys move the lever
+  await page.focus('#lever-extend'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
+  check((await page.getAttribute('#lever-retract', 'aria-checked')) === 'true', 'arrow keys change lever');
+  await page.click('.rig [role=button][aria-label^="Pump"]');
+  check(await page.locator('.parts-panel').isVisible(), 'parts panel opens');
+  // keyboard-only: part opens with Enter
+  await page.focus('.rig svg [role=button][aria-label^="Filter"]'); await page.keyboard.press('Enter');
+  check((await page.textContent('.parts-panel h3')).includes('Filter'), 'part opens via keyboard');
+
+  // Station 4: tabs
+  await page.goto(BASE + 'bays/hydraulics/stations/04-real-world.html');
+  for (const t of ['brakes', 'excavator', 'dump']) {
+    await page.click('#tab-' + t);
+    check(await page.locator('#panel-' + t).isVisible(), `tab ${t} shows`);
+  }
+  // Progress: finishing an inspection marks the station complete
+  await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');
+  for (let i = 0; i < 3; i++) { await page.click('.inspection .choice >> nth=1'); await page.click('.inspection .btn'); }
+  await page.goto(BASE + 'bays/hydraulics/index.html');
+  check((await page.locator('.tag.done').count()) >= 1, 'completed station shows on overview');
+}
+
+let ok = await run(undefined);
+ok = (await run('reduce')) && ok;
+console.log(`Screenshots: ${shots}`);
+server?.kill();
+process.exit(ok ? 0 : 1);
