@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TODO: change the title -->
+<title>Example Bay — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<!-- TODO: data-bay must equal the id in toolbox/bay-board.js; data-root is the relative path to the repo root -->
+<body data-root="../../" data-bay="example">
+<main id="main" class="wrap">
+  <h1>Example Bay</h1>
+  <p>TODO: one or two sentences on what this bay teaches.</p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress } from '../../toolbox/tools/station-nav.js';
+  // TODO: list your stations here. The same list goes in each station page.
+  const BAY_ID = 'example';
+  const STATIONS = [{ id: 'example', title: 'An example station', href: 'stations/01-example.html' }];
+  const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${done.includes(s.id) ? ' done' : ''}">${done.includes(s.id) ? 'Complete' : 'Station ' + (n + 1)}</span><h2></h2></a>`;
+    li.querySelector('h2').textContent = s.title;
+    list.append(li);
+  });
+</script>
+</body>
+</html>

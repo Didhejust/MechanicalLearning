@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Example — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="example" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Example</h1>
+  <div class="big-idea"><strong>Big idea</strong> TODO: one or two sentences.</div>
+  <div class="layout">
+    <div class="rig-col"><div class="rig" id="rig"><!-- TODO: build your rig in rigs/ and mount it here --></div></div>
+    <div class="text-col">
+      <p>TODO: short explanation at a grade 7–8 reading level with an everyday analogy. Use <dfn data-term="example">example</dfn> for glossary terms.</p>
+    </div>
+  </div>
+  <section class="math"><h2>The math</h2><p>TODO: formulas with live numbers.</p></section>
+  <section class="takeaways"><h2>Key takeaways</h2><ul><li>TODO</li></ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+
+  const BAY_ID = 'example', CURRENT = 'example';
+  const STATIONS = [{ id: 'example', title: 'An example station', href: '01-example.html' }];
+
+  initGlossary(GLOSSARY);
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); mountStationNav(document.getElementById('station-nav'), { bayId: BAY_ID, stations: STATIONS, current: CURRENT }); },
+  });
+  mountStationNav(document.getElementById('station-nav'), { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+</script>
+</body>
+</html>
