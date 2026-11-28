@@ -1,0 +1,23 @@
+// Plain-language definitions used by <dfn data-term="..."> across the hydraulics bay.
+export const GLOSSARY = {
+  pressure: 'How hard a fluid pushes on every bit of surface it touches. Force spread over an area: pressure = force ÷ area.',
+  force: 'A push or a pull. Measured in newtons (N). About 10 N is the weight of a 1 kg object.',
+  area: 'How much surface something covers, such as the flat face of a piston. Measured here in square centimetres (cm²).',
+  piston: 'A disc or plug that slides snugly inside a tube (a cylinder) and is pushed by, or pushes on, the fluid.',
+  cylinder: 'A tube with a piston inside. Fluid pushed in one end moves the piston, which moves a rod attached to a load.',
+  incompressible: 'Cannot be squeezed into a smaller space. Liquids are very nearly incompressible; air is not.',
+  'pascals-law': "Pressure applied to a fluid in a closed container is passed on equally in every direction through the fluid.",
+  'mechanical-advantage': 'How many times a machine multiplies your force. A 10× advantage means 100 N of push becomes 1000 N.',
+  pump: 'The part that pushes the fluid and creates flow. In a hydraulic system it is usually driven by the engine.',
+  reservoir: 'The tank that holds the extra hydraulic fluid and lets it cool and settle.',
+  filter: 'A screen that catches tiny bits of metal and dirt so they do not wear out the parts.',
+  'relief-valve': 'A safety valve. If pressure climbs too high, it opens and lets fluid flow back to the tank so nothing breaks.',
+  'control-valve': 'The valve the operator moves to choose where the fluid goes: extend, hold or retract.',
+  'open-center': 'A valve design where, in the middle (hold) position, pump flow goes straight back to the tank at low pressure.',
+  'double-acting': 'A cylinder that can be powered in both directions: fluid pushes the piston out, or pushes it back in.',
+  'flow-rate': 'How much fluid moves per minute, in litres per minute (L/min). Flow sets speed; pressure sets strength.',
+  'master-cylinder': 'In a car, the cylinder your brake pedal pushes. It starts the pressure in the brake lines.',
+  caliper: 'The clamp at each wheel that squeezes brake pads against the spinning disc when fluid pushes its pistons.',
+  work: 'Force times distance. A machine can trade force for distance, but it cannot give you more work out than you put in.',
+  bar: 'A unit of pressure. Normal air pressure is about 1 bar. Construction machines often run at 200 bar or more.',
+};

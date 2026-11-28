@@ -1,0 +1,36 @@
+/* Slider */
+.slider { display: grid; gap: .2rem; }
+.slider label { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; }
+.slider output { font-family: var(--mono); color: var(--accent); }
+.slider input[type=range] { width: 100%; min-height: 44px; accent-color: var(--accent); }
+/* Inspection */
+.inspection { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: 1rem; margin-top: 2rem; }
+.inspection h2 { margin-top: 0; }
+.inspection fieldset { border: 0; padding: 0; margin: 1rem 0; }
+.inspection legend { font-weight: 700; margin-bottom: .4rem; }
+.inspection .choice { display: flex; align-items: center; gap: .6rem; min-height: 44px; width: 100%; text-align: left; font: inherit; padding: .4rem .8rem; margin: .3rem 0; border: 2px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer; }
+.inspection .choice.correct { border-color: var(--good); background: color-mix(in srgb, var(--good) 15%, var(--surface)); }
+.inspection .choice.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 15%, var(--surface)); }
+.inspection .feedback { margin: .4rem 0; padding: .5rem .8rem; border-radius: 8px; background: var(--surface-2); }
+.inspection .score { font-size: 1.2rem; font-weight: 700; }
+.inspection .misses a { display: block; min-height: 32px; }
+/* Station nav */
+.station-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
+.dots { display: flex; gap: .5rem; list-style: none; padding: 0; margin: 0; }
+.dots a { display: inline-block; width: 28px; height: 28px; line-height: 24px; text-align: center; border-radius: 50%; border: 2px solid var(--border); text-decoration: none; font-size: .8rem; color: var(--text); }
+.dots a[aria-current] { border-color: var(--accent); font-weight: 800; }
+.dots a.done { background: var(--good); border-color: var(--good); color: #fff; }
+/* Glossary tip */
+.gloss-tip { position: absolute; z-index: 50; max-width: 280px; background: var(--surface); border: 2px solid var(--accent); border-radius: 8px; padding: .5rem .7rem; font-size: .9rem; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+/* Parts panel */
+.parts-panel { margin-top: .8rem; background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: .6rem 1rem; }
+.parts-panel[hidden] { display: none; }
+.parts-panel h3 { margin: .2rem 0; }
+.parts-panel dt { font-weight: 700; margin-top: .4rem; }
+.parts-panel dd { margin: 0; }
+/* Motion control */
+.motion-btn { margin-top: .5rem; }
+/* SVG parts */
+svg [role=button] { cursor: pointer; }
+svg [role=button]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+svg text { fill: var(--text); font-family: var(--font); }

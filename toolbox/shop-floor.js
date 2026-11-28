@@ -1,0 +1,73 @@
+// Site shell: skip link, header + breadcrumb, footer, theme toggle, home bay cards.
+// Pages set <body data-root="../" data-bay="hydraulics" data-station="2" data-station-title="..." data-math>.
+import { BAYS } from './bay-board.js';
+import { mountMathToggle } from './tools/math-toggle.js';
+
+const root = document.body.dataset.root || './';
+const THEME_KEY = 'ml:theme';
+
+function applyTheme(t) { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+try { applyTheme(localStorage.getItem(THEME_KEY)); } catch {}
+
+function isDark() {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+function buildHeader() {
+  const d = document.body.dataset;
+  const header = document.createElement('header');
+  header.className = 'site-header';
+  const crumbs = ['<a href="' + root + 'index.html">Shop</a>'];
+  const bay = BAYS.find((b) => b.id === d.bay);
+  if (bay) {
+    const bayHref = root + bay.path + 'index.html';
+    crumbs.push(d.station ? `<a href="${bayHref}">${bay.title}</a>` : `<span aria-current="page">${bay.title}</span>`);
+  }
+  if (d.station) crumbs.push(`<span aria-current="page">Station ${d.station}</span>`);
+  header.innerHTML = `<div class="wrap">
+    <a class="site-name" href="${root}index.html">MechanicalLearning</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb">${crumbs.join(' › ')}</nav>
+    <div class="header-tools"></div></div>`;
+  const tools = header.querySelector('.header-tools');
+  if ('math' in d) mountMathToggle(tools);
+  const theme = document.createElement('button');
+  theme.type = 'button'; theme.className = 'toggle';
+  const sync = () => { theme.setAttribute('aria-pressed', String(isDark())); theme.textContent = 'Dark mode'; };
+  theme.addEventListener('click', () => {
+    const next = isDark() ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch {}
+    sync();
+  });
+  sync(); tools.append(theme);
+  return header;
+}
+
+function buildFooter() {
+  const f = document.createElement('footer');
+  f.className = 'site-footer';
+  f.innerHTML = '<div class="wrap">MechanicalLearning — free, open lessons on how vehicles work. No tracking, no ads.</div>';
+  return f;
+}
+
+function renderHome(list) {
+  list.innerHTML = '';
+  for (const b of BAYS) {
+    const li = document.createElement('li');
+    const open = b.status === 'open';
+    const inner = `<img src="${root}${b.decal}" alt="" width="56" height="56">
+      <h2>${b.title}</h2><p>${b.blurb}</p>
+      <span class="tag">${open ? 'Open' : 'Bay under construction'}</span>`;
+    if (open) li.innerHTML = `<a class="card" href="${root}${b.path}index.html">${inner}</a>`;
+    else li.innerHTML = `<div class="card coming-soon" aria-disabled="true">${inner}</div>`;
+    list.append(li);
+  }
+}
+
+const skip = document.createElement('a');
+skip.className = 'skip-link'; skip.href = '#main'; skip.textContent = 'Skip to main content';
+document.body.prepend(skip, buildHeader());
+document.body.append(buildFooter());
+const home = document.getElementById('bay-cards');
+if (home) renderHome(home);

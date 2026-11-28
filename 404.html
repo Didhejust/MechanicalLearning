@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrong turn — MechanicalLearning</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 2rem 1rem; max-width: 40rem; margin-inline: auto; line-height: 1.6; }
+  a { display: inline-block; padding: .7rem 1.2rem; background: #0b5cad; color: #fff; border-radius: 10px; text-decoration: none; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { body { background: #14161a; color: #f1efe9; } a { background: #6db3ff; color: #08121f; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>Wrong turn</h1>
+  <p>That page isn't in the shop. Let's get you back on the road.</p>
+  <a id="home" href="./">Back to the shop</a>
+</main>
+<script>
+  // Missing pages can be several folders deep, so work out where the shop's front door is.
+  // On GitHub Pages project sites the first path segment is the repo name.
+  (function () {
+    var host = location.hostname;
+    var first = location.pathname.split('/')[1];
+    var base = host.endsWith('github.io') && first ? '/' + first + '/' : '/';
+    document.getElementById('home').setAttribute('href', base);
+  })();
+</script>
+</body>
+</html>
