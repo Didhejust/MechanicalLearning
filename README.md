@@ -18,7 +18,7 @@ ES modules need a web server; opening `index.html` straight from disk will not w
 ## Tests
 
 ```sh
-node --test dyno/              # physics unit tests
+node --test dyno/*.test.mjs              # physics unit tests
 node dyno/road-test.mjs        # browser smoke test (needs Playwright; server on :8000)
 ```
 

@@ -6,7 +6,7 @@
 python3 -m http.server 8000   # from the repo root
 ```
 
-Open http://localhost:8000/. Run tests with `node --test dyno/`.
+Open http://localhost:8000/. Run tests with `node --test dyno/*.test.mjs`.
 
 ## Rules of the shop
 
@@ -23,4 +23,4 @@ Open http://localhost:8000/. Run tests with `node --test dyno/`.
 3. Write stations in `stations/`, copying `01-example.html`. Each page declares `const STATIONS = [{id, title, href}]` inline; the station nav reads it. Progress is stored under `ml:progress:<bayId>`.
 4. Put simulations in `rigs/`. Keep calculations in a pure `physics.js` and unit-test it in `dyno/`.
 5. In `toolbox/bay-board.js`, set the bay's `status` to `'open'`.
-6. Run `node --test dyno/` and the road test.
+6. Run `node --test dyno/*.test.mjs` and the road test.
