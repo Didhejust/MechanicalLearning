@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Why liquids? — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="hydraulics" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Why liquids?</h1>
+  <div class="big-idea"><strong>Big idea</strong> Liquids barely squeeze, so a push at one end shows up at the other end almost instantly.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Imagine pushing on a long, sealed tube full of water. The water cannot be squashed into less space, so when you push in one end, the other end moves right away. We say a liquid is <dfn data-term="incompressible">incompressible</dfn>.</p>
+      <p>Air is different. It squashes like a sponge. Drag the plungers on the left and compare: the oil passes your push along one-to-one, while the air spends most of your push just getting squeezed.</p>
+      <h2>Where you will find hydraulics</h2>
+      <ul>
+        <li><strong>Car brakes:</strong> your foot pressure travels through brake fluid to all four wheels.</li>
+        <li><strong>Power steering:</strong> oil helps you turn the wheel.</li>
+        <li><strong>Excavators:</strong> oil-powered arms dig and lift.</li>
+        <li><strong>Forklifts:</strong> hydraulic cylinders raise the forks.</li>
+        <li><strong>Dump trucks:</strong> a long cylinder tips the bed.</li>
+        <li><strong>Aircraft:</strong> landing gear and flaps are moved by oil under pressure.</li>
+      </ul>
+      <p>Cars use special <dfn data-term="pressure">pressure</dfn>-resistant oil called hydraulic or brake fluid.</p>
+    </div>
+  </div>
+  
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Liquids are almost incompressible; air is not.</li>
+    <li>Because of that, a push on a liquid is passed along right away.</li>
+    <li>Air trapped in a hydraulic line makes it feel spongy.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountSyringes } from '../rigs/syringes.js';
+
+  const BAY_ID = 'hydraulics', CURRENT = 'why-liquids';
+  const STATIONS = [
+    { id: 'why-liquids', title: 'Why liquids?', href: '01-why-liquids.html' },
+    { id: 'pascals-law', title: 'Pascal\'s law', href: '02-pascals-law.html' },
+    { id: 'circuit', title: 'The hydraulic circuit', href: '03-the-circuit.html' },
+    { id: 'real-world', title: 'Real-world machines', href: '04-real-world.html' },
+    { id: 'final', title: 'Final inspection', href: '05-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  mountSyringes(document.getElementById('rig'));
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

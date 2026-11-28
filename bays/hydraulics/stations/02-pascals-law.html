@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Pascal's law — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="hydraulics" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: Pascal's law</h1>
+  <div class="big-idea"><strong>Big idea</strong> Push on a liquid in a closed container and the pressure is the same everywhere. A big piston turns a small push into a big push.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p><dfn data-term="pascals-law">Pascal's law</dfn> says pressure in a trapped liquid is passed on equally in all directions. <dfn data-term="pressure">Pressure</dfn> is <dfn data-term="force">force</dfn> spread over an <dfn data-term="area">area</dfn>.</p>
+      <p>Here a small <dfn data-term="piston">piston</dfn> on the left pushes the oil. The oil pushes with the <em>same pressure</em> on a much bigger piston on the right. Bigger area, same pressure, so a bigger force. Try making the large piston wider.</p>
+      <p>This is called <dfn data-term="mechanical-advantage">mechanical advantage</dfn>. It is how a hydraulic jack lifts a car.</p>
+      <p><strong>The catch:</strong> press <em>Push</em>. The small piston moves a long way but the big one rises only a little. You trade distance for force. You never get more <dfn data-term="work">work</dfn> out than you put in.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Pressure: P = F ÷ A<br>
+ = <span id="m-f1"></span> N ÷ <span id="m-a1"></span> cm² = <span id="m-p"></span> bar</p>
+ <p>Output force: F2 = F1 × (A2 ÷ A1)<br>
+ = <span id="m-f1b"></span> × (<span id="m-a2"></span> ÷ <span id="m-a1b"></span>) = <span id="m-f2"></span> N</p>
+ <p>Distance: d2 = d1 × (A1 ÷ A2)<br>
+ = <span id="m-d1"></span> cm × (<span id="m-a1c"></span> ÷ <span id="m-a2b"></span>) = <span id="m-d2"></span> cm</p>
+ <p>Work check: F1 × d1 = <span id="m-w1"></span> J, F2 × d2 = <span id="m-w2"></span> J. They match: no free energy.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Pressure = force ÷ area, and it is the same everywhere in the trapped liquid.</li>
+    <li>A bigger output piston gives a bigger output force.</li>
+    <li>Force is gained but distance is lost: work in equals work out.</li>
+    <li>There is no free energy in hydraulics.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountPascalPress } from '../rigs/pascal-press.js';
+
+  const BAY_ID = 'hydraulics', CURRENT = 'pascals-law';
+  const STATIONS = [
+    { id: 'why-liquids', title: 'Why liquids?', href: '01-why-liquids.html' },
+    { id: 'pascals-law', title: 'Pascal\'s law', href: '02-pascals-law.html' },
+    { id: 'circuit', title: 'The hydraulic circuit', href: '03-the-circuit.html' },
+    { id: 'real-world', title: 'Real-world machines', href: '04-real-world.html' },
+    { id: 'final', title: 'Final inspection', href: '05-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountPascalPress(document.getElementById('rig'), { onUpdate: (s) => {
+    const cm2 = (m2) => (m2 * 1e4);
+    const set = (id, v) => { $(id).textContent = v; };
+    const a1 = cm2(s.a1), a2 = cm2(s.a2);
+    set('m-f1', s.f1); set('m-f1b', s.f1); set('m-a1', a1.toFixed(2)); set('m-a1b', a1.toFixed(2)); set('m-a1c', a1.toFixed(2));
+    set('m-a2', a2.toFixed(2)); set('m-a2b', a2.toFixed(2)); set('m-p', (s.pa / 1e5).toFixed(1)); set('m-f2', Math.round(s.f2));
+    set('m-d1', s.smallMove); set('m-d2', s.bigMove.toFixed(2));
+    set('m-w1', (s.f1 * s.smallMove / 100).toFixed(1)); set('m-w2', (s.f2 * s.bigMove / 100).toFixed(1));
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>
