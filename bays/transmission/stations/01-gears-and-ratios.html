@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Gears and ratios — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="transmission" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Gears and ratios</h1>
+  <div class="big-idea"><strong>Big idea</strong> Gears trade speed for twisting force. A big driven gear turns slowly with lots of torque, a small one turns fast with less. Power stays the same.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>A <dfn data-term="gear">gear</dfn> is a wheel with teeth. When two gears mesh, the first (the driver) turns the second (the driven gear) the other way round.</p>
+      <p>The <dfn data-term="gear-ratio">gear ratio</dfn> is the driven teeth divided by the driver teeth. With 12 teeth driving 24, the ratio is 2: the output turns half as fast, but with about twice the <dfn data-term="torque">torque</dfn>.</p>
+      <p>Think of a bicycle. A low gear lets you climb a hill with little effort, but you pedal a lot. A high gear is fast on the flat but hard to start.</p>
+      <p>The catch: <dfn data-term="power">power</dfn> (torque × speed) does not grow. You trade one for the other, and lose a little to friction. Check the power readout.</p>
+      <p>Try it: give the driven gear more teeth and watch the output speed fall while the torque rises. Spin speed is shown in <dfn data-term="rpm">rpm</dfn>.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Ratio = driven teeth ÷ driver teeth = <span id="m-n2"></span> ÷ <span id="m-n1"></span> = <span id="m-r"></span></p>
+<p>Output speed = input speed ÷ ratio = <span id="m-rpm"></span> ÷ <span id="m-r2"></span> = <span id="m-out"></span> rpm</p>
+<p>Output torque = input torque × ratio × 0.97 = <span id="m-t"></span> × <span id="m-r3"></span> × 0.97 = <span id="m-tq"></span> N·m</p>
+<p>Power = torque × angular speed: <span id="m-pin"></span> W in, <span id="m-pout"></span> W out (3% lost as friction).</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Gear ratio = driven teeth ÷ driver teeth.</li>
+    <li>A ratio above 1 slows the output and multiplies torque.</li>
+    <li>A ratio below 1 speeds it up with less torque.</li>
+    <li>Gears trade speed for torque; they do not create power.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountGearRig } from '../rigs/gear-rig.js';
+
+  const BAY_ID = 'transmission', CURRENT = 'gears';
+  const STATIONS = [
+    { id: 'gears', title: 'Gears and ratios', href: '01-gears-and-ratios.html' },
+    { id: 'gearbox', title: 'The gearbox', href: '02-the-gearbox.html' },
+    { id: 'clutch', title: 'Clutch and converter', href: '03-clutch-and-converter.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountGearRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const set = (id, v) => { $(id).textContent = v; };
+    set('m-n1', s.n1); set('m-n2', s.n2); set('m-r', s.ratio.toFixed(2)); set('m-r2', s.ratio.toFixed(2)); set('m-r3', s.ratio.toFixed(2));
+    set('m-rpm', s.rpm); set('m-out', s.out.toFixed(0)); set('m-t', s.torque); set('m-tq', s.tq.toFixed(0));
+    set('m-pin', Math.round(s.pin)); set('m-pout', Math.round(s.pout));
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

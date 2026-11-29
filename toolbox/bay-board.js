@@ -6,7 +6,7 @@ export const BAYS = [
   { id: 'brakes', title: 'Braking Systems', blurb: 'Discs, drums, ABS and what happens when you press the pedal.',
     decal: 'toolbox/decals/brakes.svg', path: 'bays/brakes/', status: 'open' },
   { id: 'transmission', title: 'Transmissions', blurb: 'Gears, clutches and how engine power reaches the wheels.',
-    decal: 'toolbox/decals/transmission.svg', path: 'bays/transmission/', status: 'coming-soon' },
+    decal: 'toolbox/decals/transmission.svg', path: 'bays/transmission/', status: 'open' },
   { id: 'cooling', title: 'Engine Cooling', blurb: 'Radiators, coolant and keeping an engine from overheating.',
     decal: 'toolbox/decals/cooling.svg', path: 'bays/cooling/', status: 'coming-soon' },
   { id: 'electrical', title: 'Electrical & Charging', blurb: 'Batteries, alternators and the wiring that ties it together.',

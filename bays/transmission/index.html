@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transmissions — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="transmission">
+<main id="main" class="wrap">
+  <h1>Transmissions</h1>
+  <p>An engine only works well over a narrow range of speeds, but a car must crawl, cruise and climb. The transmission solves that with gears. Four short stations with interactive demos and a quick inspection (quiz) after each.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'transmission';
+  const STATIONS = [
+    { id: 'gears', title: 'Gears and ratios', href: 'stations/01-gears-and-ratios.html', blurb: 'Trade speed for twisting force with meshing gears.' },
+    { id: 'gearbox', title: 'The gearbox', href: 'stations/02-the-gearbox.html', blurb: 'Why a car has several gears, and how to shift well.' },
+    { id: 'clutch', title: 'Clutch and converter', href: 'stations/03-clutch-and-converter.html', blurb: 'How power is connected, slipped, and sent to the wheels.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/04-final-inspection.html', blurb: 'Ten questions to show what you learned.' },
+  ]; const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>
