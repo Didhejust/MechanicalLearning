@@ -56,8 +56,8 @@ async function scenarios(page, failures) {
   const check = (cond, msg) => { if (!cond) failures.push(msg); };
   // Home: coming-soon cards are not links
   await page.goto(BASE + 'index.html');
-  check((await page.locator('a.card').count()) === 4, 'only the open bays are links on the home page');
-  check((await page.locator('.coming-soon').count()) === 1, 'one coming-soon bay');
+  check((await page.locator('a.card').count()) === 5, 'all five bays are links on the home page');
+  check((await page.locator('.coming-soon').count()) === 0, 'no bays left under construction');
 
   // Station 2: slider values match physics readout
   await page.goto(BASE + 'bays/hydraulics/stations/02-pascals-law.html');
@@ -133,6 +133,22 @@ async function scenarios(page, failures) {
   check((await page.textContent('#ro-fz')).startsWith('0 '), 'plain water freezes at 0');
   await page.fill('#sl-pct input', '50');
   check((await page.textContent('#ro-fz')).startsWith('-37'), '50% antifreeze freezes at -37');
+  // Electrical bay: Ohm's law readout, short blows the fuse, idling with loads drains the battery
+  await page.goto(BASE + 'bays/electrical/stations/01-volts-amps-ohms.html');
+  await page.fill('#sl-v input', '12'); await page.fill('#sl-r input', '4');
+  check((await page.textContent('#ro-i')).startsWith('3.00'), 'I = 12 V / 4 ohm = 3 A');
+  await page.goto(BASE + 'bays/electrical/stations/02-circuits-and-fuses.html');
+  await page.click('#mode-series');
+  check((await page.textContent('#circuit-msg')).includes('Series'), 'series message');
+  await page.click('#mode-parallel'); await page.click('#short-btn');
+  check((await page.textContent('#ro-f')) === 'BLOWN', 'short circuit blows the fuse');
+  await page.click('#short-btn'); await page.click('#fuse-reset');
+  check((await page.textContent('#ro-f')).startsWith('OK'), 'fuse can be replaced');
+  await page.goto(BASE + 'bays/electrical/stations/03-charging-system.html');
+  await page.click('#load-headlights'); await page.click('#load-heater'); await page.click('#load-defrost'); await page.waitForTimeout(1500);
+  check((await page.textContent('#ro-net')).startsWith('-'), 'battery drains at idle with heavy loads');
+  await page.fill('#sl-rpm input', '5000'); await page.waitForTimeout(500);
+  check(!(await page.textContent('#ro-net')).startsWith('-'), 'battery stops draining at high rpm');
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');
   for (let i = 0; i < 3; i++) { await page.click('.inspection .choice >> nth=1'); await page.click('.inspection .btn'); }
