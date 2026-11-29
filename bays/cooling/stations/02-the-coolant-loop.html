@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: The coolant loop — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="cooling" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: The coolant loop</h1>
+  <div class="big-idea"><strong>Big idea</strong> Coolant is pumped through the engine to pick up heat, then through the radiator to drop it into the air. A thermostat decides when to use the radiator, and a fan helps when the car is slow.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>The cooling system is a loop. The <dfn data-term="water-pump">water pump</dfn> pushes <dfn data-term="coolant">coolant</dfn> through passages in the engine, where it picks up heat. The hot coolant then goes to the <dfn data-term="radiator">radiator</dfn>, where air flowing past thin fins carries the heat away. The cooled liquid returns to the pump.</p>
+      <ul>
+        <li>The <dfn data-term="thermostat">thermostat</dfn> stays shut while the engine is cold. Coolant then takes the <dfn data-term="bypass">bypass</dfn> so the engine warms up fast. Once hot, it opens and sends coolant to the radiator.</li>
+        <li>At speed, air rushes through the radiator by itself. When you are slow or stopped, the <dfn data-term="fan">fan</dfn> pulls air through instead.</li>
+      </ul>
+      <h2>Try this</h2>
+      <ul>
+        <li>Press <em>Cold start</em> and watch the thermostat open as the engine warms up.</li>
+        <li>Set speed to 0 and load to 90%, then turn the fan off. Overheating!</li>
+        <li>Pick a problem from the list (stuck thermostat, failed fan, leak) and see how the engine reacts.</li>
+      </ul>
+      <p>The lines are labeled so you do not need color: HOT, COOLED and BYPASS, plus dashes that move in the direction of flow.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Heat in (coolant) = 30% × fuel power = <span id="m-in"></span> kW</p>
+<p>Heat out through the radiator = thermostat open (<span id="m-open"></span>) × conductance × (coolant − air temperature)<br>= <span id="m-open2"></span> × UA × (<span id="m-t"></span> − 20) °C = <span id="m-rad"></span> kW</p>
+<p>Temperature changes by (heat in − heat out) ÷ 30 kJ/K every second, so it settles where heat in = heat out.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Coolant picks up heat in the engine and drops it in the radiator.</li>
+    <li>The thermostat keeps the engine warm and steady by controlling the radiator flow.</li>
+    <li>The fan matters most when the car is slow or stopped.</li>
+    <li>A stuck thermostat, a failed fan, a leak or a clogged radiator can all cause overheating.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountLoopRig } from '../rigs/loop-rig.js';
+
+  const BAY_ID = 'cooling', CURRENT = 'loop';
+  const STATIONS = [
+    { id: 'heat', title: 'Heat and cooling', href: '01-heat-and-cooling.html' },
+    { id: 'loop', title: 'The coolant loop', href: '02-the-coolant-loop.html' },
+    { id: 'coolant', title: 'Coolant and pressure', href: '03-coolant-and-pressure.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountLoopRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const set = (id, v) => { $(id).textContent = v; };
+    set('m-in', s.heatInKw.toFixed(1)); set('m-open', s.open.toFixed(2)); set('m-open2', s.open.toFixed(2)); set('m-t', s.tempC.toFixed(0)); set('m-rad', s.radKw.toFixed(1));
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

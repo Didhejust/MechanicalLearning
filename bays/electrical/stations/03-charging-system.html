@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: The charging system — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="electrical" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: The charging system</h1>
+  <div class="big-idea"><strong>Big idea</strong> The battery starts the engine and covers short gaps, but the alternator makes the electricity while the engine runs. If demand is more than the alternator supplies, the battery drains.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>A car's electrical system has two power sources:</p>
+      <ul>
+        <li>The <dfn data-term="battery">battery</dfn> stores energy chemically. It starts the engine and powers things when the engine is off.</li>
+        <li>The <dfn data-term="alternator">alternator</dfn> is a generator turned by a belt from the engine. It runs the car and recharges the battery. A <dfn data-term="regulator">regulator</dfn> keeps its voltage near 14.4 V so the battery charges without being overcharged.</li>
+      </ul>
+      <p>Every light, fan and computer is a <dfn data-term="load">load</dfn> that draws current. The alternator makes more current the faster the engine turns. At idle it can make only a fraction of its maximum.</p>
+      <p>If the loads need more than the alternator makes, the battery covers the difference and its <dfn data-term="state-of-charge">state of charge</dfn> falls. Battery size is measured in <dfn data-term="amp-hour">amp-hours</dfn>: a 60 Ah battery can supply 60 A for about an hour.</p>
+      <h2>Try this</h2>
+      <ul><li>With the engine idling, switch on the headlights, heater fan and rear defrost. Watch the battery drain.</li>
+      <li>Now raise the engine speed. Does the battery start to recharge?</li>
+      <li>Try the broken belt, or a worn-out battery with a smaller capacity.</li></ul>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Net current into the battery = alternator current − demand = <span id="m-alt"></span> − <span id="m-dem"></span> = <span id="m-net"></span> A</p>
+<p>Change in charge = net current × time ÷ battery capacity<br>Time to flat = charge × capacity ÷ deficit = <span id="m-soc"></span> × <span id="m-cap"></span> Ah ÷ <span id="m-def"></span> A = <span id="m-h"></span> hours</p>
+<p>Alternator output rises with speed: about 100 A × (1 − e<sup>−(rpm − 600) ÷ 1200</sup>).</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>The alternator makes the electricity while the engine runs; the battery stores and covers gaps.</li>
+    <li>Alternator output rises with engine speed, so idling with many loads can drain the battery.</li>
+    <li>If the alternator is not working, the battery slowly runs flat.</li>
+    <li>Battery capacity in amp-hours tells you how long it can supply a current.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountChargingRig } from '../rigs/charging-rig.js';
+
+  const BAY_ID = 'electrical', CURRENT = 'charging';
+  const STATIONS = [
+    { id: 'ohm', title: 'Volts, amps, ohms', href: '01-volts-amps-ohms.html' },
+    { id: 'circuits', title: 'Circuits and fuses', href: '02-circuits-and-fuses.html' },
+    { id: 'charging', title: 'The charging system', href: '03-charging-system.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountChargingRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const set = (id, v) => { $(id).textContent = v; };
+    const def = Math.max(0, s.loadA - s.altA);
+    set('m-alt', s.altA.toFixed(0)); set('m-dem', s.loadA.toFixed(0)); set('m-net', s.netA.toFixed(0));
+    set('m-soc', s.soc.toFixed(2)); set('m-cap', s.cap); set('m-def', def.toFixed(0)); set('m-h', def > 0 ? (s.soc * s.cap / def).toFixed(1) : '∞');
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

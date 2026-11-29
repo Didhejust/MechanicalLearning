@@ -8,6 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import * as P from '../bays/hydraulics/rigs/physics.js';
+import * as B from '../bays/brakes/rigs/physics.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -55,8 +56,8 @@ async function scenarios(page, failures) {
   const check = (cond, msg) => { if (!cond) failures.push(msg); };
   // Home: coming-soon cards are not links
   await page.goto(BASE + 'index.html');
-  check((await page.locator('a.card').count()) === 1, 'only the open bay is a link on the home page');
-  check((await page.locator('.coming-soon').count()) === 4, 'four coming-soon bays');
+  check((await page.locator('a.card').count()) === 5, 'all five bays are links on the home page');
+  check((await page.locator('.coming-soon').count()) === 0, 'no bays left under construction');
 
   // Station 2: slider values match physics readout
   await page.goto(BASE + 'bays/hydraulics/stations/02-pascals-law.html');
@@ -94,6 +95,60 @@ async function scenarios(page, failures) {
     await page.click('#tab-' + t);
     check(await page.locator('#panel-' + t).isVisible(), `tab ${t} shows`);
   }
+  // Brakes bay: stopping distance readout matches physics, discs/drums fade, ABS beats locked wheels on ice
+  await page.goto(BASE + 'bays/brakes/stations/01-stopping-power.html');
+  await page.fill('#sl-speed input', '100'); await page.click('#surf-dry');
+  const bd = Number((await page.textContent('#ro-bd')).replace(/[^\d]/g, ''));
+  check(bd === Math.round(B.brakingDistance(B.kmhToMs(100), 0.9)), `braking distance ${bd} matches physics`);
+  await page.click('#brake-btn'); await page.waitForTimeout(800);
+  await page.goto(BASE + 'bays/brakes/stations/02-discs-and-drums.html');
+  await page.fill('#sl-temp input', '600');
+  check((await page.textContent('.callout')).includes('Brake fade'), 'fade message when hot');
+  await page.goto(BASE + 'bays/brakes/stations/03-abs.html');
+  await page.click('#surf-ice'); await page.click('#slam-btn'); await page.waitForTimeout(9500);
+  check((await page.textContent('.callout')).includes('shorter'), 'ABS result shown after the stop');
+  // Transmission bay: gear ratio readout, driving, clutch stall + converter
+  await page.goto(BASE + 'bays/transmission/stations/01-gears-and-ratios.html');
+  await page.fill('#sl-n1 input', '10'); await page.fill('#sl-n2 input', '40'); await page.fill('#sl-rpm input', '200');
+  check((await page.textContent('#ro-ratio')).startsWith('4.00'), 'gear ratio readout 4.00');
+  check((await page.textContent('#ro-rpm')).startsWith('50 '), 'output speed 50 rpm');
+  await page.goto(BASE + 'bays/transmission/stations/02-the-gearbox.html');
+  await page.click('#throttle-btn'); await page.waitForTimeout(1500);
+  check(Number((await page.textContent('#ro-spd')).replace(/[^\d]/g, '')) > 5, 'car accelerates at full throttle');
+  await page.goto(BASE + 'bays/transmission/stations/03-clutch-and-converter.html');
+  await page.fill('#sl-rpm input', '700'); await page.fill('#sl-engage input', '100');
+  check((await page.textContent('.callout')).includes('stall'), 'engine stalls when clutch dumped at idle');
+  await page.click('#mode-converter');
+  check(!(await page.locator('#sl-engage').isVisible()), 'clutch slider hidden in converter mode');
+  // Cooling bay: cooling off overheats, hill climb with no fan overheats, antifreeze changes the freezing point
+  await page.goto(BASE + 'bays/cooling/stations/01-heat-and-cooling.html');
+  await page.fill('#sl-load input', '90'); await page.click('#cool-btn'); await page.waitForTimeout(7000);
+  check((await page.textContent('#rig svg')).includes('BOILING') || (await page.textContent('#rig svg')).includes('overheating'), 'overheating shown with cooling off');
+  await page.goto(BASE + 'bays/cooling/stations/02-the-coolant-loop.html');
+  await page.fill('#sl-load input', '90'); await page.click('#fan-off'); await page.waitForTimeout(10000);
+  check(Number((await page.textContent('#ro-temp')).replace(/[^\d]/g, '')) >= 110, 'engine overheats with no fan at a standstill');
+  await page.selectOption('#fault-select', 'thermostat-closed');
+  await page.goto(BASE + 'bays/cooling/stations/03-coolant-and-pressure.html');
+  await page.fill('#sl-pct input', '0');
+  check((await page.textContent('#ro-fz')).startsWith('0 '), 'plain water freezes at 0');
+  await page.fill('#sl-pct input', '50');
+  check((await page.textContent('#ro-fz')).startsWith('-37'), '50% antifreeze freezes at -37');
+  // Electrical bay: Ohm's law readout, short blows the fuse, idling with loads drains the battery
+  await page.goto(BASE + 'bays/electrical/stations/01-volts-amps-ohms.html');
+  await page.fill('#sl-v input', '12'); await page.fill('#sl-r input', '4');
+  check((await page.textContent('#ro-i')).startsWith('3.00'), 'I = 12 V / 4 ohm = 3 A');
+  await page.goto(BASE + 'bays/electrical/stations/02-circuits-and-fuses.html');
+  await page.click('#mode-series');
+  check((await page.textContent('#circuit-msg')).includes('Series'), 'series message');
+  await page.click('#mode-parallel'); await page.click('#short-btn');
+  check((await page.textContent('#ro-f')) === 'BLOWN', 'short circuit blows the fuse');
+  await page.click('#short-btn'); await page.click('#fuse-reset');
+  check((await page.textContent('#ro-f')).startsWith('OK'), 'fuse can be replaced');
+  await page.goto(BASE + 'bays/electrical/stations/03-charging-system.html');
+  await page.click('#load-headlights'); await page.click('#load-heater'); await page.click('#load-defrost'); await page.waitForTimeout(1500);
+  check((await page.textContent('#ro-net')).startsWith('-'), 'battery drains at idle with heavy loads');
+  await page.fill('#sl-rpm input', '5000'); await page.waitForTimeout(500);
+  check(!(await page.textContent('#ro-net')).startsWith('-'), 'battery stops draining at high rpm');
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');
   for (let i = 0; i < 3; i++) { await page.click('.inspection .choice >> nth=1'); await page.click('.inspection .btn'); }

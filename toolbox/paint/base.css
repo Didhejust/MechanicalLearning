@@ -54,3 +54,4 @@ body.show-math .math { display: block; }
 .takeaways { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: .5rem 1.2rem 1rem; }
 dfn { font-style: normal; border-bottom: 2px dotted var(--accent); cursor: help; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+[hidden] { display: none !important; }

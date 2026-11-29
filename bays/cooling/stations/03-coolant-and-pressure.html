@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Coolant and pressure — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="cooling" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Coolant and pressure</h1>
+  <div class="big-idea"><strong>Big idea</strong> Plain water freezes at 0 °C and boils at 100 °C. Mixing in antifreeze and sealing the system under pressure widens the safe temperature range.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Water alone makes poor engine coolant. In winter it freezes and expands, which can crack the engine. In a hot engine it can boil away. So cars use <dfn data-term="coolant">coolant</dfn>: water mixed with <dfn data-term="antifreeze">antifreeze</dfn>.</p>
+      <ul>
+        <li>Antifreeze <strong>lowers</strong> the <dfn data-term="freezing-point">freezing point</dfn>, so the liquid stays liquid when it is very cold.</li>
+        <li>It also <strong>raises</strong> the <dfn data-term="boiling-point">boiling point</dfn> a little, and it protects the metal from rust.</li>
+      </ul>
+      <p>The radiator <dfn data-term="pressure-cap">cap</dfn> does the other half. It seals the system and holds extra pressure, around 1 bar (about 15 psi). Higher pressure raises the boiling point a lot: at 2 bar absolute, water boils at 120 °C instead of 100 °C.</p>
+      <p>Safety: never open a hot radiator cap. The coolant can be well above 100 °C and under pressure, and it will spray out.</p>
+      <h2>Try this</h2>
+      <ul><li>Set antifreeze to 0% and slide the temperature down below 0 °C.</li>
+      <li>Set the cap to 0 bar, then up to 1.5 bar, and watch the boiling point move.</li>
+      <li>Try 70% antifreeze versus 50%. Why is more not always better?</li></ul>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Absolute pressure = cap rating (gauge) + atmospheric = <span id="m-cap"></span> + 1.013 = <span id="m-abs"></span> bar</p>
+<p>Boiling point of the water at that pressure (from a steam table) + about 0.15 °C per 1% antifreeze = <span id="m-bp"></span> °C</p>
+<p>Freezing point from the antifreeze share (<span id="m-pct"></span>%) = <span id="m-fz"></span> °C. Protection is best at about 60–70%; more than that, it gets worse again.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Antifreeze lowers the freezing point and raises the boiling point.</li>
+    <li>A pressure cap raises the boiling point by holding the system above atmospheric pressure.</li>
+    <li>Frozen coolant can crack the engine; boiling coolant causes overheating.</li>
+    <li>Never open a hot radiator cap.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountCoolantRig } from '../rigs/coolant-rig.js';
+
+  const BAY_ID = 'cooling', CURRENT = 'coolant';
+  const STATIONS = [
+    { id: 'heat', title: 'Heat and cooling', href: '01-heat-and-cooling.html' },
+    { id: 'loop', title: 'The coolant loop', href: '02-the-coolant-loop.html' },
+    { id: 'coolant', title: 'Coolant and pressure', href: '03-coolant-and-pressure.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountCoolantRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const set = (id, v) => { $(id).textContent = v; };
+    set('m-cap', s.cap.toFixed(1)); set('m-abs', s.barAbs.toFixed(2)); set('m-bp', s.bp.toFixed(0)); set('m-pct', s.pct); set('m-fz', s.fz.toFixed(0));
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

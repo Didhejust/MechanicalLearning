@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Circuits and fuses — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="electrical" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: Circuits and fuses</h1>
+  <div class="big-idea"><strong>Big idea</strong> How parts are connected matters. In parallel each part gets full voltage and works on its own. In series they share the voltage and one break stops all. A fuse is the weak link that protects the wiring.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Electricity needs a complete <dfn data-term="circuit">circuit</dfn>: a loop from the battery, through the parts, and back. There are two basic ways to connect several parts.</p>
+      <ul>
+        <li><strong><dfn data-term="series">Series</dfn>:</strong> one after another in a single loop. The same current goes through all of them and they share the voltage, so three lamps are dim. If one switch opens or one bulb fails, everything goes out.</li>
+        <li><strong><dfn data-term="parallel">Parallel</dfn>:</strong> side by side on separate branches. Each gets the full voltage and works independently. Cars use this for lights and almost everything else.</li>
+      </ul>
+      <p>More branches mean more total current. Too much current heats the wires. A <dfn data-term="fuse">fuse</dfn> is a deliberately weak link that melts first and opens the circuit. If something goes wrong and a path with almost no resistance appears, it is a <dfn data-term="short-circuit">short circuit</dfn>, and the current becomes enormous.</p>
+      <p>A real battery also has <dfn data-term="internal-resistance">internal resistance</dfn>, so its voltage sags a little when the current is large.</p>
+      <h2>Try this</h2>
+      <ul><li>Switch between series and parallel and compare how bright the lamps are.</li>
+      <li>In parallel, turn one lamp off. What happens to the others? Now try series.</li>
+      <li>Set the fuse to 5 A and see it blow. Then add a short circuit with a 30 A fuse.</li></ul>
+      <p><strong>Never</strong> swap in a bigger fuse just to stop it blowing. The fuse blew for a reason.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Each lamp is about <strong>2.6 Ω</strong> (a 55 W bulb at 12 V).</p>
+<p>Series: total R = 3 × 2.6 = 7.8 Ω, so I = 12.6 ÷ (7.8 + 0.02) ≈ 1.6 A, and each lamp gets about 4.2 V.</p>
+<p>Parallel: total R = 2.6 ÷ <span id="m-n"></span> lamps = <span id="m-r"></span> Ω, so I = <span id="m-i"></span> A from the battery (the sum of each lamp's current).</p>
+<p>A short has about 0.01 Ω, so I ≈ 12.6 ÷ 0.03 ≈ 420 A. Any fuse blows instantly.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>In series, parts share the voltage and one break stops everything.</li>
+    <li>In parallel, each part gets full voltage and works on its own.</li>
+    <li>A fuse melts when the current is too high, protecting the wires.</li>
+    <li>A short circuit has almost no resistance, so the current is huge.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountCircuitRig } from '../rigs/circuit-rig.js';
+  import { LAMP_OHMS } from '../rigs/physics.js';
+
+  const BAY_ID = 'electrical', CURRENT = 'circuits';
+  const STATIONS = [
+    { id: 'ohm', title: 'Volts, amps, ohms', href: '01-volts-amps-ohms.html' },
+    { id: 'circuits', title: 'Circuits and fuses', href: '02-circuits-and-fuses.html' },
+    { id: 'charging', title: 'The charging system', href: '03-charging-system.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountCircuitRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const n = s.on.filter(Boolean).length;
+    $('m-n').textContent = n; $('m-r').textContent = n ? (LAMP_OHMS / n).toFixed(2) : '∞';
+    $('m-i').textContent = s.mode === 'parallel' ? s.sol.current.toFixed(1) : '–';
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

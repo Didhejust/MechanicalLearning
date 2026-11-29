@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Stopping power — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="brakes" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Stopping power</h1>
+  <div class="big-idea"><strong>Big idea</strong> Brakes turn a car's motion energy into heat. Double the speed and you have four times the energy to get rid of, so the braking distance is four times longer.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>A moving car has <dfn data-term="kinetic-energy">kinetic energy</dfn>. To stop, the brakes use <dfn data-term="friction">friction</dfn> to turn that energy into heat in the pads and discs.</p>
+      <p>Energy depends on the car's mass and on its <em>speed squared</em>. That is why speed matters so much: going twice as fast needs four times the distance.</p>
+      <p>Your total stopping distance has two parts:</p>
+      <ul>
+        <li><strong>Reaction distance</strong> (<dfn data-term="reaction-distance">reaction distance</dfn>): how far you travel before your foot reaches the pedal.</li>
+        <li><strong>Braking distance</strong> (<dfn data-term="braking-distance">braking distance</dfn>): how far the car travels while the brakes slow it down. It depends on the <dfn data-term="grip">grip</dfn> of the tires on the road.</li>
+      </ul>
+      <p>Try it: pick a road surface, raise the speed, and press <em>Hazard! Brake!</em>. Watch how the orange braking zone grows.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Motion energy: E = ½ × m × v²<br>= ½ × <span id="m-m"></span> kg × (<span id="m-v"></span> m/s)² = <span id="m-e"></span> kJ</p>
+<p>Reaction distance: d = v × t = <span id="m-v2"></span> × <span id="m-t"></span> s = <span id="m-rd"></span> m</p>
+<p>Braking distance: d = v² ÷ (2 × μ × g)<br>= <span id="m-v3"></span>² ÷ (2 × <span id="m-mu"></span> × 9.81) = <span id="m-bd"></span> m</p>
+<p>μ (mu) is the tire grip: about 0.9 dry, 0.6 wet, 0.15 on ice.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Brakes turn motion energy into heat using friction.</li>
+    <li>Energy grows with the square of speed, so braking distance does too.</li>
+    <li>Stopping distance = reaction distance + braking distance.</li>
+    <li>Wet and icy roads have less grip, so the braking distance is much longer.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountStoppingRig } from '../rigs/stopping-rig.js';
+
+  const BAY_ID = 'brakes', CURRENT = 'stopping';
+  const STATIONS = [
+    { id: 'stopping', title: 'Stopping power', href: '01-stopping-power.html' },
+    { id: 'discs-drums', title: 'Discs and drums', href: '02-discs-and-drums.html' },
+    { id: 'abs', title: 'Anti-lock brakes', href: '03-abs.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountStoppingRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const set = (id, v) => { $(id).textContent = v; };
+    set('m-m', s.mass); set('m-v', s.v.toFixed(1)); set('m-v2', s.v.toFixed(1)); set('m-v3', s.v.toFixed(1));
+    set('m-e', Math.round(s.e / 1000)); set('m-t', s.react.toFixed(1)); set('m-rd', s.rd.toFixed(0)); set('m-mu', s.mu); set('m-bd', s.bd.toFixed(0));
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

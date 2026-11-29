@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine Cooling — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="cooling">
+<main id="main" class="wrap">
+  <h1>Engine Cooling</h1>
+  <p>An engine turns fuel into motion, but most of the energy comes out as heat. The cooling system moves that heat away before the engine is damaged. Four short stations with interactive demos and a quick inspection (quiz) after each.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'cooling';
+  const STATIONS = [
+    { id: 'heat', title: 'Heat and cooling', href: 'stations/01-heat-and-cooling.html', blurb: 'Where the fuel energy goes and why engines need cooling.' },
+    { id: 'loop', title: 'The coolant loop', href: 'stations/02-the-coolant-loop.html', blurb: 'Pump, thermostat, radiator and fan, plus what happens when one fails.' },
+    { id: 'coolant', title: 'Coolant and pressure', href: 'stations/03-coolant-and-pressure.html', blurb: 'Antifreeze, the pressure cap, freezing and boiling.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/04-final-inspection.html', blurb: 'Ten questions to show what you learned.' },
+  ];const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>

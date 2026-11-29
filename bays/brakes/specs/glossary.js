@@ -1,0 +1,20 @@
+// Plain-language definitions used by <dfn data-term="..."> in the brakes bay.
+export const GLOSSARY = {
+  friction: 'The grip between two surfaces rubbing together. Brakes use friction to turn motion into heat.',
+  'kinetic-energy': 'The energy something has because it is moving. It grows with mass and with the square of speed.',
+  'reaction-distance': 'How far the car travels while the driver notices a hazard and moves a foot to the brake pedal.',
+  'braking-distance': 'How far the car travels after the brakes are applied until it stops.',
+  grip: 'How well the tires hold on to the road. Dry roads give lots of grip, wet roads less, ice very little.',
+  'brake-pad': 'A block of high-friction material that gets squeezed against a disc.',
+  rotor: 'The metal disc that spins with the wheel. Pads clamp on it. Also called a brake disc.',
+  caliper: 'The clamp that holds the pads on either side of the rotor. Hydraulic pistons push the pads inwards.',
+  drum: 'A hollow metal bowl that spins with the wheel. Brake shoes push outwards against its inside.',
+  shoe: 'A curved brake lining inside a drum brake that presses outwards on the drum.',
+  'self-energizing': 'When the spinning drum drags a shoe harder into itself, so the brake helps apply itself.',
+  'brake-fade': 'Brakes weakening because they are too hot. The pads lose grip on the rotor or drum.',
+  torque: 'A twisting force. Braking torque is the twist the brake puts against the spinning wheel.',
+  slip: 'How much the tire is sliding compared with the road. 0% means rolling freely, 100% means locked.',
+  'wheel-lock': 'When a wheel stops turning while the car is still moving, so the tire skids.',
+  abs: 'Anti-lock Braking System. It rapidly eases and re-applies a brake so the wheel never locks.',
+  'wheel-speed-sensor': 'A sensor at each wheel that tells the ABS computer how fast the wheel is turning.',
+};

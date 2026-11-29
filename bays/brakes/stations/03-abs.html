@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Anti-lock brakes — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="brakes" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Anti-lock brakes</h1>
+  <div class="big-idea"><strong>Big idea</strong> A tire grips best when it is slipping just a little. ABS eases off and re-applies the brake many times a second to keep each wheel in that sweet spot, so you stop shorter and can still steer.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>When you stamp on the brakes on a slippery road, a wheel can stop turning while the car is still moving. That is <dfn data-term="wheel-lock">wheel lock</dfn>. The tire skids, and a skidding tire has <em>less</em> <dfn data-term="grip">grip</dfn> than a tire rolling a little.</p>
+      <p>Engineers measure this with <dfn data-term="slip">slip</dfn>: 0% is rolling freely and 100% is locked. Grip peaks at around 15% slip.</p>
+      <p><dfn data-term="abs">ABS</dfn> uses a <dfn data-term="wheel-speed-sensor">wheel-speed sensor</dfn> at each wheel. If a wheel is slowing too fast, the computer briefly lets the brake pressure drop, then applies it again, many times a second. You feel it as a buzzing in the pedal.</p>
+      <h2>Try this</h2>
+      <ul><li>Choose <em>Icy road</em> and slam the brakes. Compare the two cars and the slip chart.</li>
+      <li>Switch to <em>Dry road</em>. The gap shrinks, but the ABS car can still steer.</li></ul>
+      <p><strong>Tip:</strong> with ABS, press the pedal firmly and keep it pressed. Do not pump it.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Slip = (car speed − wheel rim speed) ÷ car speed.</p>
+<p>Braking force = μ(slip) × weight on the tire. μ peaks near 15% slip: <span id="m-peak"></span> on this surface, and drops to about <span id="m-lock"></span> when locked.</p>
+<p>ABS result: <span id="m-a"></span> m versus <span id="m-l"></span> m locked (simulated quarter-car model).</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Tires grip best at a little slip (about 15%), not when locked.</li>
+    <li>Locked wheels skid, lose grip and cannot steer.</li>
+    <li>ABS releases and re-applies brake pressure many times a second using wheel-speed sensors.</li>
+    <li>ABS helps you use the grip you have; it cannot create more grip.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountAbsRig } from '../rigs/abs-rig.js';
+  import { SURFACES } from '../rigs/physics.js';
+
+  const BAY_ID = 'brakes', CURRENT = 'abs';
+  const STATIONS = [
+    { id: 'stopping', title: 'Stopping power', href: '01-stopping-power.html' },
+    { id: 'discs-drums', title: 'Discs and drums', href: '02-discs-and-drums.html' },
+    { id: 'abs', title: 'Anti-lock brakes', href: '03-abs.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountAbsRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const surf = SURFACES[s.surface];
+    $('m-peak').textContent = 'μ = ' + surf.peak.toFixed(2); $('m-lock').textContent = (surf.peak * surf.lockFrac).toFixed(2);
+    $('m-a').textContent = s.runs.abs.distance.toFixed(0); $('m-l').textContent = s.runs.locked.distance.toFixed(0);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

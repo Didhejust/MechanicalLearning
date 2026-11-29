@@ -1,0 +1,21 @@
+// Plain-language definitions used by <dfn data-term="..."> in the electrical bay.
+export const GLOSSARY = {
+  voltage: 'The electrical push that drives current round a circuit, measured in volts (V). A car battery is about 12 V. Like water pressure.',
+  current: 'How much electric charge flows past a point each second, measured in amps (A). Like the flow rate of water in a pipe.',
+  resistance: 'How much a part resists current, measured in ohms (Ω). Like a narrow section of pipe.',
+  'ohms-law': "Voltage = current × resistance (V = I × R). If you know any two, you can find the third.",
+  watt: 'A unit of power: energy per second. Power in watts = volts × amps.',
+  circuit: 'A complete loop that current can flow around, from the battery, through the parts, and back.',
+  series: 'Parts connected one after another in a single loop. The same current goes through all of them, and one break stops everything.',
+  parallel: 'Parts connected side by side on their own branches. Each gets the full voltage, and one can switch off without affecting the others.',
+  fuse: 'A thin wire that melts if the current gets too high, opening the circuit to protect the wiring from overheating.',
+  'short-circuit': 'An accidental low-resistance path across the battery. The current becomes huge, and wires can overheat and catch fire.',
+  battery: 'Stores electrical energy chemically. A car battery starts the engine and supplies power when the alternator is not.',
+  alternator: 'A generator driven by a belt from the engine. It powers the car and recharges the battery.',
+  regulator: 'A control that keeps the alternator output at about 14.4 V so the battery charges without being overcharged.',
+  'amp-hour': 'A measure of battery capacity. A 60 Ah battery can supply 60 A for one hour, or 6 A for ten hours (roughly).',
+  load: 'Anything that uses electrical power: lights, fans, stereo, the engine computer.',
+  'internal-resistance': "A battery's own small resistance. It makes the voltage sag when a large current is drawn.",
+  'state-of-charge': 'How full a battery is, as a percentage.',
+  conductor: 'A material, like copper wire, that lets current flow easily.',
+};

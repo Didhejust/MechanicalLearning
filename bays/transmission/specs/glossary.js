@@ -1,0 +1,20 @@
+// Plain-language definitions used by <dfn data-term="..."> in the transmission bay.
+export const GLOSSARY = {
+  gear: 'A wheel with teeth around its edge. Two gears with meshing teeth pass spinning motion from one to the other.',
+  'gear-ratio': 'Driven gear teeth divided by driver gear teeth. A ratio of 3 means the output turns 3 times slower but with 3 times the twisting force.',
+  torque: 'A twisting force, measured in newton-metres (N·m). It is what turns a wheel or a bolt.',
+  rpm: 'Revolutions per minute: how many full turns something makes each minute.',
+  power: 'How fast work is done. For spinning things, power = torque × rotation speed. Gears can trade torque for speed but cannot make more power.',
+  transmission: 'The gearbox between the engine and the wheels. It lets the engine run at a good speed whatever the car speed.',
+  'final-drive': 'The last gear pair between the gearbox and the wheels. It adds a fixed extra ratio in every gear.',
+  'engine-torque': 'The twisting force the engine makes. It changes with engine rpm and is strongest in the middle of the rev range.',
+  redline: 'The highest engine speed that is safe to use. Past it the engine can be damaged, so a rev limiter cuts power.',
+  lugging: 'Running the engine at very low rpm in too high a gear. It shakes, strains and has little power.',
+  clutch: 'A friction connection between the engine and the gearbox. Pressing the pedal separates the plates so you can change gear or stop.',
+  'friction-plate': 'A disc with friction lining on both sides. The clutch clamps it between the flywheel and the pressure plate.',
+  slip: 'When the two sides of a clutch spin at different speeds while rubbing. Slipping makes heat.',
+  stall: 'When the engine is slowed so much by the load that it stops running.',
+  'torque-converter': 'A fluid coupling used in automatic cars. Oil flung by a pump wheel spins a turbine wheel, with no plates touching.',
+  automatic: 'A transmission that chooses gears for you, usually with a torque converter instead of a clutch pedal.',
+  flywheel: 'A heavy disc on the engine that smooths its pulses and gives the clutch something to grip.',
+};

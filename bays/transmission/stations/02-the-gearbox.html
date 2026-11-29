@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: The gearbox — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="transmission" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: The gearbox</h1>
+  <div class="big-idea"><strong>Big idea</strong> An engine only makes good power in a middle range of speeds. A gearbox changes the ratio so the engine can stay there while the car goes from crawling to cruising.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>The <dfn data-term="transmission">transmission</dfn> (gearbox) holds several gear pairs. The engine's <dfn data-term="engine-torque">torque</dfn> is strongest in the middle of its rev range and falls off at both ends.</p>
+      <ul>
+        <li><strong>Low gears</strong> (1st, 2nd) have a big ratio: lots of force at the wheels for pulling away and climbing hills, but a low top speed.</li>
+        <li><strong>High gears</strong> (4th, 5th) have a small ratio: the engine turns slowly at high road speed, saving fuel.</li>
+      </ul>
+      <p>After the gearbox, the <dfn data-term="final-drive">final drive</dfn> adds one more fixed ratio. Ratios multiply: gearbox ratio × final drive.</p>
+      <p>Two limits to watch: the <dfn data-term="redline">redline</dfn> (too many revs) and <dfn data-term="lugging">lugging</dfn> (too few). The chart shows the engine rpm for each gear at every road speed.</p>
+      <h2>Try this</h2>
+      <ul><li>Press <em>Floor it</em> in 1st gear. Shift up before the rev limiter hits.</li>
+      <li>Back to a standstill, then try starting in 5th gear. Why is it so slow?</li></ul>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Total ratio = gearbox ratio × final drive = <span id="m-g"></span> × 3.9 = <span id="m-tot"></span></p>
+<p>Force at the wheels = engine torque × total ratio × 0.9 ÷ tire radius<br>= <span id="m-t"></span> N·m × <span id="m-tot2"></span> × 0.9 ÷ 0.3 m = <span id="m-f"></span> N</p>
+<p>Road speed = engine speed in rad/s ÷ total ratio × tire radius.</p>
+<p>Acceleration = (wheel force − drag) ÷ mass (1300 kg).</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>A gearbox lets the engine stay in its good rpm range at different road speeds.</li>
+    <li>Low gears give lots of wheel force; high gears give low engine rpm at speed.</li>
+    <li>Shift up before the redline and down before the engine starts lugging.</li>
+    <li>Ratios multiply: gearbox ratio × final drive.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountGearboxRig } from '../rigs/gearbox-rig.js';
+  import { CAR } from '../rigs/physics.js';
+
+  const BAY_ID = 'transmission', CURRENT = 'gearbox';
+  const STATIONS = [
+    { id: 'gears', title: 'Gears and ratios', href: '01-gears-and-ratios.html' },
+    { id: 'gearbox', title: 'The gearbox', href: '02-the-gearbox.html' },
+    { id: 'clutch', title: 'Clutch and converter', href: '03-clutch-and-converter.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountGearboxRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const g = CAR.gears[s.gear], tot = g * CAR.finalDrive;
+    const set = (id, v) => { $(id).textContent = v; };
+    set('m-g', g.toFixed(2)); set('m-tot', tot.toFixed(2)); set('m-tot2', tot.toFixed(2)); set('m-t', Math.round(s.torque)); set('m-f', Math.round(s.force));
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

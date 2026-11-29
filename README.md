@@ -6,6 +6,16 @@ Interactive lessons that teach how vehicle systems work, starting with **hydraul
 
 Plain HTML, CSS and JavaScript (ES modules). No build step, no framework, no runtime dependencies, no trackers or CDNs.
 
+## Bays
+
+| Bay | What you can play with |
+| --- | --- |
+| [Hydraulic Systems](bays/hydraulics/) | Pascal's law, a full hydraulic circuit, jack, brakes, excavator, dump truck |
+| [Braking Systems](bays/brakes/) | Stopping distance, discs vs drums and brake fade, ABS |
+| [Transmissions](bays/transmission/) | Gear ratios, a five-speed gearbox you shift yourself, clutch and torque converter |
+| [Engine Cooling](bays/cooling/) | Heat balance, the coolant loop and its failures, antifreeze and pressure |
+| [Electrical & Charging](bays/electrical/) | Ohm's law, series/parallel circuits and fuses, battery and alternator |
+
 ## Run locally
 
 ```sh
