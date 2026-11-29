@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Discs and drums — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="brakes" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: Discs and drums</h1>
+  <div class="big-idea"><strong>Big idea</strong> Both brake types press friction material against something spinning. Discs clamp from the sides. Drums push outward from the inside, and the turning drum even helps the shoe press harder.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Brake fluid pressure from the pedal (see the Hydraulics bay) has to become friction at the wheel. Cars do that in two main ways.</p>
+      <h2>Disc brakes</h2>
+      <p>A metal <dfn data-term="rotor">rotor</dfn> spins with the wheel. A <dfn data-term="caliper">caliper</dfn> squeezes two <dfn data-term="brake-pad">pads</dfn> against it. They shed heat well because the rotor sits in the open air.</p>
+      <h2>Drum brakes</h2>
+      <p>Inside a <dfn data-term="drum">drum</dfn>, two curved <dfn data-term="shoe">shoes</dfn> are pushed outward. The spinning drum drags the leading shoe tighter, which is <dfn data-term="self-energizing">self-energizing</dfn>. That gives a lot of braking for little push. Drums are common on the rear wheels of small cars.</p>
+      <h2>Heat and fade</h2>
+      <p>All that braking makes heat. If the brakes get too hot, the pads lose grip. This is <dfn data-term="brake-fade">brake fade</dfn>. Move the temperature slider up and watch the <dfn data-term="torque">braking torque</dfn> fall. Drums swing more than discs because of the self-energizing effect.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Disc torque = 2 × μ × clamp force × radius<br>clamp = pressure × piston area = <span id="m-p"></span> bar × 19.2 cm² = <span id="m-c"></span> N<br>torque = 2 × <span id="m-mu"></span> × <span id="m-c2"></span> × 0.12 m = <span id="m-dt"></span> N·m</p>
+<p>Drum torque = brake factor × push × radius<br>brake factor (μ = <span id="m-mu2"></span>) = <span id="m-bf"></span> (a disc has 2μ = <span id="m-bfd"></span>)<br>torque = <span id="m-bf2"></span> × <span id="m-a"></span> N × 0.10 m = <span id="m-drt"></span> N·m</p>
+<p>These are simplified teaching models.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Discs clamp a rotor between two pads; drums push shoes outward inside a drum.</li>
+    <li>Drums are self-energizing: the spinning drum drags the shoe in tighter.</li>
+    <li>Hot brakes lose friction. This is brake fade.</li>
+    <li>Self-energizing helps when cold but makes drums swing more when friction changes.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountDiscDrumRig } from '../rigs/disc-drum-rig.js';
+
+  const BAY_ID = 'brakes', CURRENT = 'discs-drums';
+  const STATIONS = [
+    { id: 'stopping', title: 'Stopping power', href: '01-stopping-power.html' },
+    { id: 'discs-drums', title: 'Discs and drums', href: '02-discs-and-drums.html' },
+    { id: 'abs', title: 'Anti-lock brakes', href: '03-abs.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountDiscDrumRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const set = (id, v) => { $(id).textContent = v; };
+    set('m-p', s.bar); set('m-c', Math.round(s.clamp)); set('m-c2', Math.round(s.clamp)); set('m-mu', s.mu.toFixed(2)); set('m-mu2', s.mu.toFixed(2));
+    set('m-dt', Math.round(s.discT)); set('m-bf', s.bfDrum.toFixed(2)); set('m-bf2', s.bfDrum.toFixed(2)); set('m-bfd', s.bfDisc.toFixed(2));
+    set('m-a', Math.round(s.act)); set('m-drt', Math.round(s.drumT));
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>
