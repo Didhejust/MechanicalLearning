@@ -10,5 +10,5 @@ export const BAYS = [
   { id: 'cooling', title: 'Engine Cooling', blurb: 'Radiators, coolant and keeping an engine from overheating.',
     decal: 'toolbox/decals/cooling.svg', path: 'bays/cooling/', status: 'open' },
   { id: 'electrical', title: 'Electrical & Charging', blurb: 'Batteries, alternators and the wiring that ties it together.',
-    decal: 'toolbox/decals/electrical.svg', path: 'bays/electrical/', status: 'coming-soon' },
+    decal: 'toolbox/decals/electrical.svg', path: 'bays/electrical/', status: 'open' },
 ];

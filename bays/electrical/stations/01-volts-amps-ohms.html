@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Volts, amps, ohms — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="electrical" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Volts, amps, ohms</h1>
+  <div class="big-idea"><strong>Big idea</strong> Three ideas run every electric circuit: voltage is the push, current is the flow, and resistance is what holds the flow back. Ohm's law ties them together: V = I × R.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Electricity is easier to picture as water in pipes.</p>
+      <ul>
+        <li><dfn data-term="voltage">Voltage</dfn> (volts, V) is the pressure that pushes. A tall tank pushes harder. A car battery is about 12 V.</li>
+        <li><dfn data-term="current">Current</dfn> (amps, A) is the flow, how much passes each second.</li>
+        <li><dfn data-term="resistance">Resistance</dfn> (ohms, Ω) is a narrow pipe. It holds the flow back.</li>
+      </ul>
+      <p><dfn data-term="ohms-law">Ohm's law</dfn> says current = voltage ÷ resistance. Double the voltage, double the current. Double the resistance, halve the current.</p>
+      <p>Electrical power is measured in <dfn data-term="watt">watts</dfn>: volts × amps. It becomes light and heat in the lamp.</p>
+      <p>Wires in a <dfn data-term="circuit">circuit</dfn> are made of a good <dfn data-term="conductor">conductor</dfn>, usually copper, so their own resistance is tiny.</p>
+      <p>Try it: slide the resistance down and watch the dots speed up and the lamp glow brighter.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Current: I = V ÷ R = <span id="m-v"></span> V ÷ <span id="m-r"></span> Ω = <span id="m-i"></span> A</p>
+<p>Power: P = V × I = <span id="m-v2"></span> V × <span id="m-i2"></span> A = <span id="m-p"></span> W</p>
+<p>The same power as I² × R = <span id="m-i3"></span>² × <span id="m-r2"></span> = <span id="m-p2"></span> W.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Voltage pushes, current flows, resistance resists.</li>
+    <li>Ohm's law: V = I × R, so I = V ÷ R.</li>
+    <li>Power in watts = volts × amps.</li>
+    <li>Water pressure, flow and a narrow pipe are a good picture of voltage, current and resistance.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountOhmRig } from '../rigs/ohm-rig.js';
+
+  const BAY_ID = 'electrical', CURRENT = 'ohm';
+  const STATIONS = [
+    { id: 'ohm', title: 'Volts, amps, ohms', href: '01-volts-amps-ohms.html' },
+    { id: 'circuits', title: 'Circuits and fuses', href: '02-circuits-and-fuses.html' },
+    { id: 'charging', title: 'The charging system', href: '03-charging-system.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountOhmRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const set = (id, v) => { $(id).textContent = v; };
+    set('m-v', s.v); set('m-v2', s.v); set('m-r', s.r); set('m-r2', s.r);
+    for (const id of ['m-i', 'm-i2', 'm-i3']) set(id, s.i.toFixed(2));
+    set('m-p', s.p.toFixed(1)); set('m-p2', s.p.toFixed(1));
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>
