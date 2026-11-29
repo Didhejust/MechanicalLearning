@@ -56,8 +56,8 @@ async function scenarios(page, failures) {
   const check = (cond, msg) => { if (!cond) failures.push(msg); };
   // Home: coming-soon cards are not links
   await page.goto(BASE + 'index.html');
-  check((await page.locator('a.card').count()) === 3, 'only the open bays are links on the home page');
-  check((await page.locator('.coming-soon').count()) === 2, 'two coming-soon bays');
+  check((await page.locator('a.card').count()) === 4, 'only the open bays are links on the home page');
+  check((await page.locator('.coming-soon').count()) === 1, 'one coming-soon bay');
 
   // Station 2: slider values match physics readout
   await page.goto(BASE + 'bays/hydraulics/stations/02-pascals-law.html');
@@ -120,6 +120,19 @@ async function scenarios(page, failures) {
   check((await page.textContent('.callout')).includes('stall'), 'engine stalls when clutch dumped at idle');
   await page.click('#mode-converter');
   check(!(await page.locator('#sl-engage').isVisible()), 'clutch slider hidden in converter mode');
+  // Cooling bay: cooling off overheats, hill climb with no fan overheats, antifreeze changes the freezing point
+  await page.goto(BASE + 'bays/cooling/stations/01-heat-and-cooling.html');
+  await page.fill('#sl-load input', '90'); await page.click('#cool-btn'); await page.waitForTimeout(7000);
+  check((await page.textContent('#rig svg')).includes('BOILING') || (await page.textContent('#rig svg')).includes('overheating'), 'overheating shown with cooling off');
+  await page.goto(BASE + 'bays/cooling/stations/02-the-coolant-loop.html');
+  await page.fill('#sl-load input', '90'); await page.click('#fan-off'); await page.waitForTimeout(10000);
+  check(Number((await page.textContent('#ro-temp')).replace(/[^\d]/g, '')) >= 110, 'engine overheats with no fan at a standstill');
+  await page.selectOption('#fault-select', 'thermostat-closed');
+  await page.goto(BASE + 'bays/cooling/stations/03-coolant-and-pressure.html');
+  await page.fill('#sl-pct input', '0');
+  check((await page.textContent('#ro-fz')).startsWith('0 '), 'plain water freezes at 0');
+  await page.fill('#sl-pct input', '50');
+  check((await page.textContent('#ro-fz')).startsWith('-37'), '50% antifreeze freezes at -37');
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');
   for (let i = 0; i < 3; i++) { await page.click('.inspection .choice >> nth=1'); await page.click('.inspection .btn'); }

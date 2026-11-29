@@ -101,7 +101,7 @@ export function mountLoopRig(host, { onUpdate } = {}) {
   let last = {}, warned = false, boiled = false;
   function simulate(dt) {
     let n = Math.max(1, Math.ceil((dt * TIME_LAPSE) / 0.5)), h = (dt * TIME_LAPSE) / n, r = last;
-    const rpm = Math.max(800, 800 + st.speed * 35);
+    const rpm = 800 + st.speed * 35 + st.load * 1500; // revs rise with road speed and with how hard the engine works
     for (let i = 0; i < n; i++) {
       r = P.stepEngine({ tempC: st.temp, loadFrac: st.load, rpm, speedKmh: st.speed, fanMode: st.fanMode, fanWasOn: st.fanOn, fault: st.fault }, h);
       st.temp = Math.min(140, r.tempC); st.fanOn = r.fanOn;
@@ -126,6 +126,7 @@ export function mountLoopRig(host, { onUpdate } = {}) {
     if (st.temp >= 125) text = 'Boiling over! Steam is escaping. Pull over and switch off. The engine can be badly damaged.';
     else if (st.temp >= P.ENGINE.warnC) text = 'Overheating: the warning light is on. ' + ({ 'thermostat-closed': 'The stuck-closed thermostat never lets coolant reach the radiator.', 'fan-failed': 'With the fan dead and no airflow, the radiator cannot shed the heat.', 'low-coolant': 'With too little coolant, less heat is carried to the radiator.', 'clogged-radiator': 'A clogged radiator cannot pass enough heat to the air.' }[st.fault] || 'Heat is being made faster than it is removed. Raise the road speed, lower the load, or let the fan help.');
     else if (st.temp < 70) text = st.fault === 'thermostat-open' ? 'Stuck-open thermostat: coolant always goes through the radiator, so the engine struggles to warm up.' : 'Cold engine: the thermostat is closed, so coolant takes the bypass and skips the radiator. That helps the engine warm up quickly.';
+    else if (st.fault === 'thermostat-closed') text = 'The thermostat is stuck closed: no coolant reaches the radiator, so the temperature will keep climbing.';
     else if (r.open < 0.03 && st.fault !== 'thermostat-open') text = 'Almost warm: the thermostat is still closed, so coolant keeps taking the bypass. It starts to open at about 86 °C.';
     else if (st.fault === 'thermostat-open') text = 'The engine is warm, but a stuck-open thermostat means it runs cooler than it should and wastes fuel.';
     else text = 'Warm and steady: the thermostat opens just enough for the radiator to remove exactly the heat the engine makes.';
