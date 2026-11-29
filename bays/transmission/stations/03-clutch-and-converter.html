@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Clutch and converter — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="transmission" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Clutch and converter</h1>
+  <div class="big-idea"><strong>Big idea</strong> To pull away smoothly, something has to let the engine keep turning while the wheels are still. A manual car uses a slipping friction clutch; an automatic uses oil in a torque converter.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>An engine never stops turning while you drive, but the wheels must be able to stand still. The <dfn data-term="clutch">clutch</dfn> sits between them.</p>
+      <h2>Manual clutch</h2>
+      <p>A <dfn data-term="friction-plate">friction plate</dfn> on the gearbox shaft is clamped against the engine's <dfn data-term="flywheel">flywheel</dfn> by a spring. Press the pedal and the plates part: no drive. Release it and they grip.</p>
+      <p>In between, the plates <dfn data-term="slip">slip</dfn>: they rub at different speeds, pass torque and make heat. Release it too fast at low revs and the engine can <dfn data-term="stall">stall</dfn>.</p>
+      <h2>Automatic: torque converter</h2>
+      <p>An <dfn data-term="automatic">automatic</dfn> uses a <dfn data-term="torque-converter">torque converter</dfn>. A pump wheel on the engine flings oil at a turbine wheel on the gearbox. No parts touch. At a standstill it can <em>double</em> the engine torque, and as the turbine catches up the multiplication fades to 1:1.</p>
+      <h2>Try this</h2>
+      <ul><li>Manual mode, car speed 0, engagement at 30%: watch the heat.</li>
+      <li>Drop the revs to 700 and set engagement to 100%: stall!</li>
+      <li>Switch to the torque converter and compare torque multiplication at 0 and 30 km/h.</li></ul>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Clutch capacity = μ × clamp force × radius × 2 friction faces = <span id="m-cap"></span> N·m (at the current engagement)</p>
+<p>Torque passed = the smaller of capacity and engine torque (<span id="m-eng"></span> N·m)</p>
+<p>Heat power = torque passed × slip speed = <span id="m-pass"></span> N·m × <span id="m-slip"></span> rad/s = <span id="m-heat"></span> W</p>
+<p>Torque converter: output torque = engine torque × torque ratio (2.0 at stall, falling to 1.0 at a speed ratio of 0.85).</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>A clutch connects and disconnects the engine from the gearbox using friction.</li>
+    <li>A slipping clutch passes torque but turns energy into heat.</li>
+    <li>Engaging a clutch at very low revs can stall the engine.</li>
+    <li>A torque converter uses oil instead of plates, and multiplies torque at low speed.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountClutchRig } from '../rigs/clutch-rig.js';
+  import { rpmToRadS } from '../rigs/physics.js';
+
+  const BAY_ID = 'transmission', CURRENT = 'clutch';
+  const STATIONS = [
+    { id: 'gears', title: 'Gears and ratios', href: '01-gears-and-ratios.html' },
+    { id: 'gearbox', title: 'The gearbox', href: '02-the-gearbox.html' },
+    { id: 'clutch', title: 'Clutch and converter', href: '03-clutch-and-converter.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountClutchRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const c = s.clutch; if (!c) return;
+    const set = (id, v) => { $(id).textContent = v; };
+    set('m-cap', Math.round(c.capacity)); set('m-eng', Math.round(c.engineTorque)); set('m-pass', Math.round(c.passed));
+    set('m-slip', rpmToRadS(c.slipRpm).toFixed(0)); set('m-heat', Math.round(c.heatW));
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

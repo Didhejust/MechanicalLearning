@@ -56,8 +56,8 @@ async function scenarios(page, failures) {
   const check = (cond, msg) => { if (!cond) failures.push(msg); };
   // Home: coming-soon cards are not links
   await page.goto(BASE + 'index.html');
-  check((await page.locator('a.card').count()) === 2, 'only the open bays are links on the home page');
-  check((await page.locator('.coming-soon').count()) === 3, 'three coming-soon bays');
+  check((await page.locator('a.card').count()) === 3, 'only the open bays are links on the home page');
+  check((await page.locator('.coming-soon').count()) === 2, 'two coming-soon bays');
 
   // Station 2: slider values match physics readout
   await page.goto(BASE + 'bays/hydraulics/stations/02-pascals-law.html');
@@ -107,6 +107,19 @@ async function scenarios(page, failures) {
   await page.goto(BASE + 'bays/brakes/stations/03-abs.html');
   await page.click('#surf-ice'); await page.click('#slam-btn'); await page.waitForTimeout(9500);
   check((await page.textContent('.callout')).includes('shorter'), 'ABS result shown after the stop');
+  // Transmission bay: gear ratio readout, driving, clutch stall + converter
+  await page.goto(BASE + 'bays/transmission/stations/01-gears-and-ratios.html');
+  await page.fill('#sl-n1 input', '10'); await page.fill('#sl-n2 input', '40'); await page.fill('#sl-rpm input', '200');
+  check((await page.textContent('#ro-ratio')).startsWith('4.00'), 'gear ratio readout 4.00');
+  check((await page.textContent('#ro-rpm')).startsWith('50 '), 'output speed 50 rpm');
+  await page.goto(BASE + 'bays/transmission/stations/02-the-gearbox.html');
+  await page.click('#throttle-btn'); await page.waitForTimeout(1500);
+  check(Number((await page.textContent('#ro-spd')).replace(/[^\d]/g, '')) > 5, 'car accelerates at full throttle');
+  await page.goto(BASE + 'bays/transmission/stations/03-clutch-and-converter.html');
+  await page.fill('#sl-rpm input', '700'); await page.fill('#sl-engage input', '100');
+  check((await page.textContent('.callout')).includes('stall'), 'engine stalls when clutch dumped at idle');
+  await page.click('#mode-converter');
+  check(!(await page.locator('#sl-engage').isVisible()), 'clutch slider hidden in converter mode');
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');
   for (let i = 0; i < 3; i++) { await page.click('.inspection .choice >> nth=1'); await page.click('.inspection .btn'); }
