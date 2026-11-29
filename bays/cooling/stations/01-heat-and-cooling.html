@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Heat and cooling — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="cooling" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Heat and cooling</h1>
+  <div class="big-idea"><strong>Big idea</strong> An engine burns fuel, but only about a third of that energy moves the car. Most of the rest is heat, and about a third of the total goes into the coolant, which the cooling system has to get rid of.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Burning fuel makes a lot of energy, but an engine is not very good at turning it into motion. Roughly:</p>
+      <ul>
+        <li><strong>30%</strong> moves the car (useful work).</li>
+        <li><strong>35%</strong> leaves as hot exhaust gas.</li>
+        <li><strong>30%</strong> heats the engine, carried off by the <dfn data-term="coolant">coolant</dfn>.</li>
+        <li><strong>5%</strong> is lost in other ways (friction, radiated heat).</li>
+      </ul>
+      <p>All of that unused energy is <dfn data-term="waste-heat">waste heat</dfn>. A busy engine can make 40 <dfn data-term="kilowatt">kilowatts</dfn> of it, about as much as 40 hair dryers running at once.</p>
+      <p>The metal and coolant have a large <dfn data-term="heat-capacity">heat capacity</dfn>, so they heat up slowly, but not slowly enough. Without a cooling system, a hard-working engine would be at boiling point within a minute or two. That is <dfn data-term="overheating">overheating</dfn>, and it can warp the engine and blow its <dfn data-term="head-gasket">head gasket</dfn>.</p>
+      <p>Try it: raise the load, then press <em>Switch the cooling system OFF</em>.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Fuel power = <span id="m-fuel"></span> kW. Heat into coolant = 30% × fuel power = <span id="m-heat"></span> kW.</p>
+<p>Time to heat = heat capacity × temperature rise ÷ power<br>= 30 kJ/K × (120 − 90) K ÷ <span id="m-heat2"></span> kW = <span id="m-t"></span> s</p>
+<p>These are rounded numbers for teaching; real engines vary.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Only about a third of the fuel energy moves the car; the rest is heat.</li>
+    <li>About 30% of the fuel energy goes into the coolant.</li>
+    <li>The harder the engine works, the more heat it makes.</li>
+    <li>Without cooling, the engine would overheat in a minute or two.</li>
+  </ul></section>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountHeatRig } from '../rigs/heat-rig.js';
+
+  const BAY_ID = 'cooling', CURRENT = 'heat';
+  const STATIONS = [
+    { id: 'heat', title: 'Heat and cooling', href: '01-heat-and-cooling.html' },
+    { id: 'loop', title: 'The coolant loop', href: '02-the-coolant-loop.html' },
+    { id: 'coolant', title: 'Coolant and pressure', href: '03-coolant-and-pressure.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountHeatRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const set = (id, v) => { $(id).textContent = v; };
+    set('m-fuel', s.fuel.toFixed(0)); set('m-heat', s.split.coolant.toFixed(0)); set('m-heat2', s.split.coolant.toFixed(0)); set('m-t', s.t.toFixed(0));
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>
