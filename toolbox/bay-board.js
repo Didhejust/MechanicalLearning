@@ -4,7 +4,7 @@ export const BAYS = [
   { id: 'hydraulics', title: 'Hydraulic Systems', blurb: 'How liquid under pressure lifts tons, stops cars and moves excavator arms.',
     decal: 'toolbox/decals/hydraulics.svg', path: 'bays/hydraulics/', status: 'open' },
   { id: 'brakes', title: 'Braking Systems', blurb: 'Discs, drums, ABS and what happens when you press the pedal.',
-    decal: 'toolbox/decals/brakes.svg', path: 'bays/brakes/', status: 'coming-soon' },
+    decal: 'toolbox/decals/brakes.svg', path: 'bays/brakes/', status: 'open' },
   { id: 'transmission', title: 'Transmissions', blurb: 'Gears, clutches and how engine power reaches the wheels.',
     decal: 'toolbox/decals/transmission.svg', path: 'bays/transmission/', status: 'coming-soon' },
   { id: 'cooling', title: 'Engine Cooling', blurb: 'Radiators, coolant and keeping an engine from overheating.',
