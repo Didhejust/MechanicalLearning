@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Spark and injection — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="fuel-ignition" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: Spark and injection</h1>
+  <div class="big-idea"><strong>Big idea</strong> Fuel takes time to burn, so the spark fires before the piston reaches the top. The injector opens for just the right number of milliseconds to deliver the fuel.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>The mixture does not burn instantly. To get the pressure peak just after the piston passes the top, the <dfn data-term="ignition-timing">ignition timing</dfn> fires the spark early, measured in degrees <dfn data-term="btdc">BTDC</dfn>.</p>
+      <ul>
+        <li><strong>Too early:</strong> the burn pushes against the rising piston. You get <dfn data-term="knock">knock</dfn> and lose torque.</li>
+        <li><strong>Too late:</strong> the push comes after the piston is already running away, so power is weak.</li>
+      </ul>
+      <p>Higher <dfn data-term="octane">octane</dfn> fuel lets the timing advance further before knock. A modern computer adjusts timing constantly using a knock sensor.</p>
+      <p>The <dfn data-term="fuel-injector">fuel injector</dfn> sprays fuel for a set <dfn data-term="pulse-width">pulse width</dfn>. More air (higher load) needs more fuel, so a longer pulse. At high rpm there is less time per cycle, so the injector is open for a bigger share of it.</p>
+      <p>Try it: drag the timing and watch the spark marker, the peak-push dot and the torque curve. Then change load and rpm to see the injector.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Air per cylinder per cycle = 1.2 mg/cc × 500 cc × 0.85 × load = <span id="m-air">0</span> mg</p>
+<p>Fuel = air ÷ 14.7 = <span id="m-fuel">0</span> mg. Pulse width = fuel ÷ 3.1 mg/ms = <span id="m-pw">0</span> ms</p>
+<p>One cycle at <span id="m-rpm">0</span> rpm lasts 120000 ÷ rpm = <span id="m-cyc">0</span> ms, so the injector is open <span id="m-duty">0</span>% of the time.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Spark fires before the top so peak pressure lands just after the top.</li>
+    <li>Too early causes knock. Too late loses power.</li>
+    <li>Higher octane allows more spark advance.</li>
+    <li>Injector pulse width goes up with load. At high rpm the injector is open a bigger share of each cycle.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountSparkRig } from '../rigs/spark-rig.js';
+
+  const BAY_ID = 'fuel-ignition', CURRENT = 'spark-injection';
+  const STATIONS = [
+    { id: 'air-fuel-ratio', title: 'Air-fuel ratio', href: '01-air-fuel-ratio.html' },
+    { id: 'spark-injection', title: 'Spark and injection', href: '02-spark-and-injection.html' },
+    { id: 'emissions-check-engine', title: 'Emissions and the check-engine light', href: '03-emissions-and-check-engine.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountSparkRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const air = 1.2 * 500 * 0.85 * s.load;
+    $('m-air').textContent = air.toFixed(0); $('m-fuel').textContent = (air / 14.7).toFixed(1); $('m-pw').textContent = s.pw.toFixed(1);
+    $('m-rpm').textContent = s.rpm.toLocaleString(); $('m-cyc').textContent = (120000 / s.rpm).toFixed(0); $('m-duty').textContent = Math.round(s.duty * 100);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

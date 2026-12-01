@@ -1,0 +1,23 @@
+// Plain-language definitions used by <dfn data-term="..."> in the fuel, ignition and emissions bay.
+export const GLOSSARY = {
+  'air-fuel-ratio': 'How many parts of air mix with one part of fuel, by weight. Gasoline engines aim for about 14.7 to 1.',
+  stoichiometric: 'The perfect mixture with just enough air to burn all the fuel. For gasoline it is 14.7 parts air to 1 part fuel.',
+  lambda: 'The air-fuel ratio divided by 14.7. Lambda 1.00 is ideal, below 1 is rich, above 1 is lean.',
+  rich: 'More fuel than the air can burn. It makes more power but wastes fuel and makes smoke and carbon monoxide.',
+  lean: 'More air than the fuel needs. It can save fuel but burns hotter and can misfire if too lean.',
+  misfire: 'When a cylinder fails to burn its mixture properly. The engine stumbles or shakes.',
+  'fuel-injector': 'An electric valve that sprays a measured amount of fuel into the engine.',
+  'pulse-width': 'How long (in milliseconds) the injector stays open for each squirt. Longer means more fuel.',
+  'ignition-timing': 'When the spark fires, measured in degrees of crankshaft rotation before the piston reaches the top.',
+  btdc: 'Before top dead centre. A spark at 30° BTDC fires while the piston is still 30° of crank rotation from the top.',
+  knock: 'A metallic pinging when the fuel lights itself early from heat and pressure. It can damage the engine.',
+  octane: 'A fuel rating for how well it resists knock. Higher numbers resist knock better.',
+  'oxygen-sensor': 'A sensor in the exhaust that measures leftover oxygen so the computer can tell if the mixture is rich or lean.',
+  'catalytic-converter': 'A part in the exhaust with special metals that turn harmful gases into carbon dioxide, water and nitrogen.',
+  'check-engine-light': 'A dashboard warning lamp (also called the MIL) that comes on when the computer finds an emissions or engine fault.',
+  'fault-code': 'A code like P0420 stored by the computer to say which system has a problem. It points to where to look, not the exact broken part.',
+  'vacuum-leak': 'Unmetered air sneaking into the engine after the airflow sensor, making the mixture lean.',
+  nox: 'Nitrogen oxides. Smog-forming gases made when combustion is very hot.',
+  hc: 'Hydrocarbons. Unburned fuel leaving the exhaust.',
+  co: 'Carbon monoxide. A poisonous gas made when there is not enough air to burn the fuel completely.',
+};

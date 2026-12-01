@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import * as P from '../bays/hydraulics/rigs/physics.js';
 import * as B from '../bays/brakes/rigs/physics.js';
+import * as FI from '../bays/fuel-ignition/rigs/physics.js';
 import * as EN from '../bays/engine/rigs/physics.js';
 
 import { BAYS, CATEGORIES } from '../toolbox/bay-board.js';
@@ -29,7 +30,9 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/hydraulics/stations/04-real-world.html', 'bays/hydraulics/stations/05-final-inspection.html',
   // phase 2 bays
   'bays/engine/index.html', 'bays/engine/stations/01-four-strokes.html', 'bays/engine/stations/02-compression-and-displacement.html',
-  'bays/engine/stations/03-torque-and-horsepower.html', 'bays/engine/stations/04-final-inspection.html'];
+  'bays/engine/stations/03-torque-and-horsepower.html', 'bays/engine/stations/04-final-inspection.html',
+  'bays/fuel-ignition/index.html', 'bays/fuel-ignition/stations/01-air-fuel-ratio.html', 'bays/fuel-ignition/stations/02-spark-and-injection.html',
+  'bays/fuel-ignition/stations/03-emissions-and-check-engine.html', 'bays/fuel-ignition/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -177,6 +180,29 @@ async function scenarios(page, failures) {
   await page.click('#eng-sport'); await page.fill('#sl-rpm input', '6000');
   const hpShown = Number((await page.textContent('#ro-hp')).replace(/[^\d]/g, ''));
   check(hpShown === Math.round(EN.horsepower(EN.torqueFor('sport', 6000), 6000)), `hp readout ${hpShown} matches physics`);
+  // Fuel & ignition bay: zone text, pulse width matches physics, fault -> check engine light + code
+  await page.goto(BASE + 'bays/fuel-ignition/stations/01-air-fuel-ratio.html');
+  await page.click('#p-ideal');
+  check((await page.textContent('#ro-lambda')) === '1.00' && (await page.textContent('#ro-zone')).includes('Ideal'), 'AFR 14.7 is lambda 1.00, ideal');
+  await page.fill('#sl-afr input', '11');
+  check((await page.textContent('#ro-zone')) === 'Rich', 'AFR 11 is rich');
+  await page.fill('#sl-afr input', '20');
+  check((await page.textContent('#ro-zone')) === 'Lean', 'AFR 20 is lean');
+  await page.goto(BASE + 'bays/fuel-ignition/stations/02-spark-and-injection.html');
+  await page.fill('#sl-load input', '1'); await page.fill('#sl-rpm input', '3000');
+  const pwShown = Number((await page.textContent('#ro-pw')).replace(' ms', ''));
+  const pwExp = FI.pulseWidthMs(FI.fuelPerCycleMg(FI.airPerCycleMg(500, 1), FI.STOICH));
+  check(Math.abs(pwShown - pwExp) < 0.06, `pulse width ${pwShown} matches physics ${pwExp.toFixed(1)}`);
+  await page.fill('#sl-timing input', '35'); await page.click('#oct-87');
+  check((await page.textContent('#ro-knock')) === 'KNOCKING', 'knock at 35 BTDC on 87');
+  await page.click('#oct-93');
+  check((await page.textContent('#ro-knock')) === 'None', 'no knock at 35 BTDC on 93');
+  await page.goto(BASE + 'bays/fuel-ignition/stations/03-emissions-and-check-engine.html');
+  check((await page.textContent('#mil')).includes('off'), 'check engine light starts off');
+  await page.click('#fault-failingCat');
+  check((await page.textContent('#mil')).includes('P0420') && (await page.textContent('#codes')).includes('Catalyst'), 'failing converter sets P0420');
+  await page.click('#fault-failingCat'); await page.click('#fault-vacuumLeak');
+  check((await page.textContent('#codes')).includes('P0171'), 'vacuum leak sets P0171');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

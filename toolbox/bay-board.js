@@ -23,7 +23,7 @@ export const BAYS = [
   { id: 'engine', category: 'engine', related: ['fuel-ignition', 'cooling', 'diesel', 'transmission'], title: 'Engine Basics', blurb: 'Four strokes, compression and what makes torque and horsepower.',
     decal: 'toolbox/decals/engine.svg', path: 'bays/engine/', status: 'open' },
   { id: 'fuel-ignition', category: 'engine', related: ['engine', 'diagnostics', 'diesel'], title: 'Fuel, Ignition & Emissions', blurb: 'Air-fuel ratio, spark timing and how the exhaust gets cleaned.',
-    decal: 'toolbox/decals/fuel-ignition.svg', path: 'bays/fuel-ignition/', status: 'coming-soon' },
+    decal: 'toolbox/decals/fuel-ignition.svg', path: 'bays/fuel-ignition/', status: 'open' },
   { id: 'diesel', category: 'engine', related: ['engine', 'hydraulics', 'pneumatics', 'fuel-ignition'], title: 'Diesel & Turbochargers', blurb: 'Compression ignition, boost and heavy-duty exhaust systems.',
     decal: 'toolbox/decals/diesel.svg', path: 'bays/diesel/', status: 'coming-soon' },
   { id: 'pneumatics', category: 'fluid-power', related: ['hydraulics', 'brakes', 'diesel'], title: 'Pneumatics & Air Brakes', blurb: 'Compressed air, truck brakes and why spring brakes fail safe.',
