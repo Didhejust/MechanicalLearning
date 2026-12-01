@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: The four strokes — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="engine" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: The four strokes</h1>
+  <div class="big-idea"><strong>Big idea</strong> An engine turns tiny, controlled explosions into spinning motion. Each cylinder repeats four strokes: suck, squeeze, bang, blow.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Inside each <dfn data-term="cylinder">cylinder</dfn> a <dfn data-term="piston">piston</dfn> slides up and down. A <dfn data-term="four-stroke">four-stroke</dfn> engine repeats these steps:</p>
+      <ol>
+        <li><strong>Intake:</strong> the piston moves down and the intake <dfn data-term="valve">valve</dfn> lets in air and fuel.</li>
+        <li><strong>Compression:</strong> both valves close and the piston squeezes the mixture.</li>
+        <li><strong>Power:</strong> the spark plug lights the mixture. The burning gas shoves the piston down. This is the only stroke that makes power.</li>
+        <li><strong>Exhaust:</strong> the exhaust valve opens and the piston pushes the burned gas out.</li>
+      </ol>
+      <p>The <dfn data-term="crankshaft">crankshaft</dfn> turns the piston's up-and-down motion into spinning. The <dfn data-term="camshaft">camshaft</dfn> opens the valves, and it turns at half the crankshaft's speed because it only needs one turn for every full four-stroke cycle.</p>
+      <p>Try it: drag the crank position slider, or step through each stroke. Notice that both valves are closed while the mixture burns.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>One cycle = 4 strokes × 180° = 720°, which is 2 crankshaft turns.</p>
+<p>Crank position now: <span id="m-a">0</span>° of 720°, so the crank has turned <span id="m-t">0.00</span> times in this cycle.</p>
+<p>Piston height above the crank centre: h = r·cos θ + √(L² − r²·sin² θ), with r = half the stroke and L = rod length.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Four strokes: intake, compression, power, exhaust.</li>
+    <li>Only the power stroke makes power. The others use momentum to keep going.</li>
+    <li>One four-stroke cycle takes two crankshaft turns (720°).</li>
+    <li>The camshaft opens the valves at the right moments, turning at half crank speed.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountCylinderRig } from '../rigs/cylinder-rig.js';
+
+  const BAY_ID = 'engine', CURRENT = 'four-strokes';
+  const STATIONS = [
+    { id: 'four-strokes', title: 'The four strokes', href: '01-four-strokes.html' },
+    { id: 'compression-displacement', title: 'Compression and displacement', href: '02-compression-and-displacement.html' },
+    { id: 'torque-power', title: 'Torque and horsepower', href: '03-torque-and-horsepower.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountCylinderRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-a').textContent = Math.round(s.angle); $('m-t').textContent = (s.angle / 360).toFixed(2);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

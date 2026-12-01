@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Heavy-duty systems — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="diesel" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Heavy-duty systems</h1>
+  <div class="big-idea"><strong>Big idea</strong> Big diesel trucks clean their exhaust with DEF and a soot filter, and they can lend engine power to hydraulic equipment through a PTO.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Use the tabs to explore three systems on a heavy truck.</p>
+      <p><strong>DEF and SCR.</strong> Diesel exhaust contains <dfn data-term="nox">NOx</dfn>. Diesel exhaust fluid (<dfn data-term="def">DEF</dfn>) is sprayed into the exhaust, and the <dfn data-term="scr">SCR</dfn> catalyst uses it to turn NOx into nitrogen and water. It only works in a temperature window, and the truck must not run without DEF.</p>
+      <p><strong>Soot filter.</strong> The <dfn data-term="dpf">DPF</dfn> traps <dfn data-term="soot">soot</dfn>. When it fills, hot exhaust burns the soot off (<dfn data-term="regeneration">regeneration</dfn>). Slow, cold trips do not get the exhaust hot enough.</p>
+      <p><strong>PTO.</strong> A <dfn data-term="pto">power take-off</dfn> lets the engine drive a <dfn data-term="hydraulic-pump">hydraulic pump</dfn> to lift a dump bed or run a crane.</p>
+      <p class="callout"><strong>Safety:</strong> exhaust and filter parts reach several hundred degrees, and a parked regeneration runs the exhaust extremely hot. Keep the area clear of anything that can burn, and never leave a regenerating truck unattended. Stay clear of a raised dump bed unless it is locked up with its safety prop.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>SCR: NOx out = NOx in × (1 − reduction). DEF used is about 4% of the diesel burned: 100 L of diesel needs about 4 L of DEF.</p>
+<p>Hydraulic power (kW) = pressure (bar) × flow (L/min) ÷ 600</p>
+<p>Pump flow (L/min) = pump size (cc per rev) × rpm × 0.92 ÷ 1000</p>
+<p>Torque at the PTO (N·m) = power (kW) ÷ 0.88 × 9549 ÷ rpm</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>DEF lets the SCR catalyst remove NOx, but only in the right temperature range.</li>
+    <li>A DPF traps soot and burns it off in regeneration, which needs hot exhaust.</li>
+    <li>A PTO lets the engine drive a hydraulic pump.</li>
+    <li>Hydraulic power is pressure times flow, so more pressure takes more engine torque.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountHeavyRig } from '../rigs/heavy-rig.js';
+
+  const BAY_ID = 'diesel', CURRENT = 'heavy-duty';
+  const STATIONS = [
+    { id: 'compression-ignition', title: 'Compression ignition', href: '01-compression-ignition.html' },
+    { id: 'turbocharger', title: 'The turbocharger', href: '02-turbocharger.html' },
+    { id: 'heavy-duty', title: 'Heavy-duty systems', href: '03-heavy-duty-systems.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  mountHeavyRig(document.getElementById('rig'));
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

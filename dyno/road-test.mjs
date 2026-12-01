@@ -9,7 +9,12 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import * as P from '../bays/hydraulics/rigs/physics.js';
 import * as B from '../bays/brakes/rigs/physics.js';
+import * as FI from '../bays/fuel-ignition/rigs/physics.js';
+import * as DI from '../bays/diesel/rigs/physics.js';
+import * as PN from '../bays/pneumatics/rigs/physics.js';
+import * as EN from '../bays/engine/rigs/physics.js';
 
+import { BAYS, CATEGORIES } from '../toolbox/bay-board.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shots = process.env.SHOTS || mkdtempSync(join(tmpdir(), 'road-test-'));
@@ -24,7 +29,16 @@ if (!BASE) {
 
 const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stations/01-why-liquids.html',
   'bays/hydraulics/stations/02-pascals-law.html', 'bays/hydraulics/stations/03-the-circuit.html',
-  'bays/hydraulics/stations/04-real-world.html', 'bays/hydraulics/stations/05-final-inspection.html'];
+  'bays/hydraulics/stations/04-real-world.html', 'bays/hydraulics/stations/05-final-inspection.html',
+  // phase 2 bays
+  'bays/engine/index.html', 'bays/engine/stations/01-four-strokes.html', 'bays/engine/stations/02-compression-and-displacement.html',
+  'bays/engine/stations/03-torque-and-horsepower.html', 'bays/engine/stations/04-final-inspection.html',
+  'bays/fuel-ignition/index.html', 'bays/fuel-ignition/stations/01-air-fuel-ratio.html', 'bays/fuel-ignition/stations/02-spark-and-injection.html',
+  'bays/fuel-ignition/stations/03-emissions-and-check-engine.html', 'bays/fuel-ignition/stations/04-final-inspection.html',
+  'bays/diesel/index.html', 'bays/diesel/stations/01-compression-ignition.html', 'bays/diesel/stations/02-turbocharger.html',
+  'bays/diesel/stations/03-heavy-duty-systems.html', 'bays/diesel/stations/04-final-inspection.html',
+  'bays/pneumatics/index.html', 'bays/pneumatics/stations/01-air-vs-oil.html', 'bays/pneumatics/stations/02-service-brakes.html',
+  'bays/pneumatics/stations/03-spring-brakes-fail-safe.html', 'bays/pneumatics/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -56,8 +70,12 @@ async function scenarios(page, failures) {
   const check = (cond, msg) => { if (!cond) failures.push(msg); };
   // Home: coming-soon cards are not links
   await page.goto(BASE + 'index.html');
-  check((await page.locator('a.card').count()) === 5, 'all five bays are links on the home page');
-  check((await page.locator('.coming-soon').count()) === 0, 'no bays left under construction');
+  const nOpen = BAYS.filter((b) => b.status === 'open').length;
+  check((await page.locator('a.card').count()) === nOpen, `${nOpen} open bays are links on the home page`);
+  check((await page.locator('.coming-soon').count()) === BAYS.length - nOpen, 'coming-soon cards match registry');
+  check((await page.locator('section.category').count()) === CATEGORIES.filter((c) => BAYS.some((b) => b.category === c.id)).length, 'one section per category');
+  await page.goto(BASE + 'bays/brakes/index.html');
+  check((await page.locator('.related-bays .card').count()) >= 1, 'brakes overview has related bays');
 
   // Station 2: slider values match physics readout
   await page.goto(BASE + 'bays/hydraulics/stations/02-pascals-law.html');
@@ -149,6 +167,102 @@ async function scenarios(page, failures) {
   check((await page.textContent('#ro-net')).startsWith('-'), 'battery drains at idle with heavy loads');
   await page.fill('#sl-rpm input', '5000'); await page.waitForTimeout(500);
   check(!(await page.textContent('#ro-net')).startsWith('-'), 'battery stops draining at high rpm');
+  // Engine bay: strokes step in order with valves closed during power; displacement + hp match physics
+  await page.goto(BASE + 'bays/engine/stations/01-four-strokes.html');
+  await page.click('#next-stroke');
+  check((await page.textContent('#ro-stroke')) === 'Compression', 'next stroke goes Intake -> Compression');
+  await page.click('#next-stroke');
+  check((await page.textContent('#ro-stroke')) === 'Power' && (await page.textContent('#ro-iv')) === 'Closed' && (await page.textContent('#ro-ev')) === 'Closed', 'power stroke has both valves closed');
+  await page.click('#next-stroke'); await page.click('#next-stroke');
+  check((await page.textContent('#ro-stroke')) === 'Intake', 'strokes wrap around after exhaust');
+  await page.goto(BASE + 'bays/engine/stations/02-compression-and-displacement.html');
+  await page.fill('#sl-bore input', '100'); await page.fill('#sl-stroke input', '90'); await page.fill('#sl-cyl input', '6'); await page.fill('#sl-clear input', '60');
+  const dispShown = Number((await page.textContent('#ro-disp')).match(/\((\d+) cc\)/)[1]);
+  check(dispShown === Math.round(EN.displacement(100, 90, 6)), `engine displacement ${dispShown} matches physics`);
+  check((await page.textContent('#ro-cr')).startsWith(EN.compressionRatio(EN.cylinderVolumeCc(100, 90), 60).toFixed(1)), 'compression ratio matches physics');
+  await page.fill('#sl-clear input', '35'); await page.click('#oct-87');
+  check((await page.textContent('#knock-msg')).includes('Knock risk'), 'knock warning at high compression on 87');
+  await page.goto(BASE + 'bays/engine/stations/03-torque-and-horsepower.html');
+  await page.click('#eng-sport'); await page.fill('#sl-rpm input', '6000');
+  const hpShown = Number((await page.textContent('#ro-hp')).replace(/[^\d]/g, ''));
+  check(hpShown === Math.round(EN.horsepower(EN.torqueFor('sport', 6000), 6000)), `hp readout ${hpShown} matches physics`);
+  // Fuel & ignition bay: zone text, pulse width matches physics, fault -> check engine light + code
+  await page.goto(BASE + 'bays/fuel-ignition/stations/01-air-fuel-ratio.html');
+  await page.click('#p-ideal');
+  check((await page.textContent('#ro-lambda')) === '1.00' && (await page.textContent('#ro-zone')).includes('Ideal'), 'AFR 14.7 is lambda 1.00, ideal');
+  await page.fill('#sl-afr input', '11');
+  check((await page.textContent('#ro-zone')) === 'Rich', 'AFR 11 is rich');
+  await page.fill('#sl-afr input', '20');
+  check((await page.textContent('#ro-zone')) === 'Lean', 'AFR 20 is lean');
+  await page.goto(BASE + 'bays/fuel-ignition/stations/02-spark-and-injection.html');
+  await page.fill('#sl-load input', '1'); await page.fill('#sl-rpm input', '3000');
+  const pwShown = Number((await page.textContent('#ro-pw')).replace(' ms', ''));
+  const pwExp = FI.pulseWidthMs(FI.fuelPerCycleMg(FI.airPerCycleMg(500, 1), FI.STOICH));
+  check(Math.abs(pwShown - pwExp) < 0.06, `pulse width ${pwShown} matches physics ${pwExp.toFixed(1)}`);
+  await page.fill('#sl-timing input', '35'); await page.click('#oct-87');
+  check((await page.textContent('#ro-knock')) === 'KNOCKING', 'knock at 35 BTDC on 87');
+  await page.click('#oct-93');
+  check((await page.textContent('#ro-knock')) === 'None', 'no knock at 35 BTDC on 93');
+  await page.goto(BASE + 'bays/fuel-ignition/stations/03-emissions-and-check-engine.html');
+  check((await page.textContent('#mil')).includes('off'), 'check engine light starts off');
+  await page.click('#fault-failingCat');
+  check((await page.textContent('#mil')).includes('P0420') && (await page.textContent('#codes')).includes('Catalyst'), 'failing converter sets P0420');
+  await page.click('#fault-failingCat'); await page.click('#fault-vacuumLeak');
+  check((await page.textContent('#codes')).includes('P0171'), 'vacuum leak sets P0171');
+  // Diesel bay: compression ignition vs glow plug, turbo lag + boost, SCR/DPF/PTO tabs
+  await page.goto(BASE + 'bays/diesel/stations/01-compression-ignition.html');
+  check((await page.textContent('#ro-result')) === 'Ignites', 'warm diesel at 16:1 ignites');
+  await page.click('#blk-cold'); await page.fill('#sl-air input', '-20');
+  check((await page.textContent('#ro-result')) === 'No ignition', 'deep-cold diesel does not ignite');
+  await page.click('#glow');
+  check((await page.textContent('#ro-result')) === 'Ignites', 'glow plug fixes the cold start');
+  await page.fill('#sl-cr-gas input', '14');
+  const tgShown = Number((await page.textContent('#ro-tg')).replace(/[^\d-]/g, ''));
+  check(tgShown === Math.round(DI.compressionTempC({ intakeC: -20, ratio: 14, blockC: -20 })), `gasoline end temp ${tgShown} matches physics`);
+  await page.goto(BASE + 'bays/diesel/stations/02-turbocharger.html');
+  await page.fill('#sl-rpm input', '3500'); await page.click('#floor');
+  await page.waitForTimeout(8000);
+  const boost = Number((await page.textContent('#ro-boost')).replace(' bar', ''));
+  check(boost > 0.6 && boost <= 0.81, `turbo boost ${boost} reaches the wastegate limit`);
+  check(/\d/.test(await page.textContent('#ro-lag')) && (await page.textContent('#ro-lag')).endsWith('s'), 'turbo lag time is reported');
+  await page.goto(BASE + 'bays/diesel/stations/03-heavy-duty-systems.html');
+  await page.fill('#sl-def input', '0');
+  check((await page.textContent('#ro-defs')) === 'EMPTY', 'DEF empty shows EMPTY');
+  await page.click('#tab-dpf'); await page.fill('#sl-dpf-egt input', '250'); await page.click('#dpf-fill');
+  const mb = page.locator('.motion-btn'); if ((await mb.textContent()).startsWith('Play')) await mb.click();
+  await page.waitForTimeout(2500);
+  const soot1 = Number((await page.textContent('#panel-dpf #ro-soot')).replace('%', ''));
+  check(soot1 > 75, `soot builds up when the exhaust is cold (${soot1}%)`);
+  await page.fill('#sl-dpf-egt input', '650'); await page.waitForTimeout(2500);
+  const soot2 = Number((await page.textContent('#panel-dpf #ro-soot')).replace('%', ''));
+  check(soot2 < soot1, `soot burns off when hot (${soot2}% < ${soot1}%)`);
+  await page.click('#tab-pto'); await page.click('#pto-engage');
+  check((await page.textContent('#panel-pto #ro-flow')) === `${DI.pumpFlowLpm(50, 1400).toFixed(0)} L/min`, 'PTO pump flow matches physics');
+  // Pneumatics bay: air squeezes, governor cycle, brake chain matches physics, spring brakes stop a leaking truck
+  await page.goto(BASE + 'bays/pneumatics/stations/01-air-vs-oil.html');
+  await page.fill('#sl-push input', '10');
+  check((await page.textContent('#ro-air')) === `${(PN.airVolumeFraction(10) * 100).toFixed(0)}%`, 'air volume left matches physics');
+  check(Number((await page.textContent('#ro-oil')).replace('%', '')) > 99.9, 'oil barely compresses');
+  await page.click('#tab-tank');
+  const mbp = page.locator('.motion-btn'); if ((await mbp.textContent()).startsWith('Play')) await mbp.click();
+  await page.click('#drain');
+  check((await page.textContent('#panel-tank #ro-comp')) === 'PUMPING', 'compressor pumps when tank is drained');
+  await page.waitForTimeout(6000);
+  check(Number((await page.textContent('#panel-tank #ro-psi')).replace(/[^\d]/g, '')) > 95, 'tank refills toward cut-out');
+  await page.goto(BASE + 'bays/pneumatics/stations/02-service-brakes.html');
+  await page.fill('#sl-pedal input', '50'); await page.click('#chamber-30');
+  const fShown = Number((await page.textContent('#ro-force')).replace(/[^\d]/g, ''));
+  check(fShown === Math.round(PN.brakeChain({ pedal: 0.5, supplyPsi: 120, areaSqIn: 30, strokeIn: 1 }).force), `chamber force ${fShown} matches physics`);
+  await page.fill('#sl-stroke input', '2.4');
+  check((await page.textContent('#ro-adj')) === 'OUT OF ADJUSTMENT', 'long pushrod stroke is out of adjustment');
+  await page.goto(BASE + 'bays/pneumatics/stations/03-spring-brakes-fail-safe.html');
+  await page.fill('#sl-leak input', '2');
+  await page.waitForTimeout(15000);
+  check((await page.textContent('#ro-springs')) !== '0%' && (await page.textContent('#ro-warn')) === 'LOW AIR', 'springs apply and low-air warning shows after a big leak');
+  check((await page.textContent('#ro-state')) === 'Stopped', 'spring brakes stop the truck');
+  await page.click('#reset'); await page.fill('#sl-leak input', '0'); await page.click('#park');
+  check((await page.textContent('#spring-msg')).includes('hiss'), 'parking knob explains the hiss');
+  // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');
   for (let i = 0; i < 3; i++) { await page.click('.inspection .choice >> nth=1'); await page.click('.inspection .btn'); }

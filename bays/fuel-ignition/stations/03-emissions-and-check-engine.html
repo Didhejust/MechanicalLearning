@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Emissions and the check-engine light — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="fuel-ignition" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Emissions and the check-engine light</h1>
+  <div class="big-idea"><strong>Big idea</strong> The exhaust is cleaned by a catalytic converter and watched by two oxygen sensors. When something goes wrong, the computer lights the check-engine light and stores a code.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Exhaust leaves the engine with harmful gases. The <dfn data-term="catalytic-converter">catalytic converter</dfn> turns them into carbon dioxide, water and nitrogen, but only when the mixture is close to ideal.</p>
+      <p>A front <dfn data-term="oxygen-sensor">oxygen sensor</dfn> reports whether the engine is rich or lean, so the computer can keep correcting the mixture. A rear sensor watches the exhaust after the converter. If the converter works, the rear signal stays steady. If the rear signal copies the front, the converter is not doing its job.</p>
+      <p>When the computer notices a problem it turns on the <dfn data-term="check-engine-light">check-engine light</dfn> and stores a <dfn data-term="fault-code">fault code</dfn>. A code points to a system, not an exact part. For example a <dfn data-term="vacuum-leak">vacuum leak</dfn> lets in extra air, so the engine runs lean and the computer adds extra fuel to compensate.</p>
+      <p>Try it: add each fault, then watch the sensor traces, the light and the code. Remove it to see things return to normal.</p>
+      <p class="callout"><strong>Safety:</strong> exhaust parts get extremely hot, and exhaust gas contains carbon monoxide. Never run an engine in a closed garage and let the exhaust cool before you touch it.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Converter cleaning = <span id="m-cat">0</span>%. Pollutant leaving the tailpipe = engine-out × (1 − cleaning).</p>
+<p>Extra fuel the computer adds (fuel trim): +<span id="m-trim">0</span>%.</p>
+<p>Healthy front sensor swings between about 0.1 V (lean) and 0.9 V (rich), crossing 0.45 V at ideal.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>The converter works best when the mixture is ideal.</li>
+    <li>Front sensor switches rapidly. Rear sensor should be steady.</li>
+    <li>A rear sensor that copies the front means a failing converter (P0420).</li>
+    <li>Codes point to a system. You still need tests to find the cause.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountEmissionsRig } from '../rigs/emissions-rig.js';
+
+  const BAY_ID = 'fuel-ignition', CURRENT = 'emissions-check-engine';
+  const STATIONS = [
+    { id: 'air-fuel-ratio', title: 'Air-fuel ratio', href: '01-air-fuel-ratio.html' },
+    { id: 'spark-injection', title: 'Spark and injection', href: '02-spark-and-injection.html' },
+    { id: 'emissions-check-engine', title: 'Emissions and the check-engine light', href: '03-emissions-and-check-engine.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountEmissionsRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-cat').textContent = Math.round(s.catEff * 100); $('m-trim').textContent = s.trim;
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

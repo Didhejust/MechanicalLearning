@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: The turbocharger — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="diesel" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: The turbocharger</h1>
+  <div class="big-idea"><strong>Big idea</strong> A turbocharger uses the exhaust to spin a fan that squeezes extra air into the engine. More air means more fuel can burn, so the engine makes more power.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>An engine's power is limited by how much air it can swallow. A <dfn data-term="turbocharger">turbocharger</dfn> forces extra air in. Hot exhaust spins the <dfn data-term="turbine">turbine</dfn>, a shaft passes the spin to the <dfn data-term="compressor">compressor</dfn>, and the compressor pushes air into the cylinders. The extra pressure is called <dfn data-term="boost">boost</dfn>.</p>
+      <p>The turbo needs exhaust energy to spin, so at low rpm and light throttle there is little boost. When you floor the pedal, it takes a moment to spin up. That delay is <dfn data-term="turbo-lag">turbo lag</dfn>.</p>
+      <p>Too much boost is dangerous. The <dfn data-term="wastegate">wastegate</dfn> opens at the limit and lets exhaust go around the turbine. Compressing air also heats it, and hot air is thin. An <dfn data-term="intercooler">intercooler</dfn> cools the air again so more fits in.</p>
+      <p>Try it: set the engine speed, press <em>Floor it!</em>, and watch the boost chart. Then change the wastegate limit and the intercooler.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Boost = (pressure ratio − 1) × 1.013 bar = <span id="m-b">0</span> bar</p>
+<p>Air density gain = pressure ratio × (outside temperature ÷ air temperature after the compressor). Now: <span id="m-g">0</span>×</p>
+<p>More air allows about that much more fuel, so power rises by roughly <span id="m-p">0</span>%.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Exhaust spins the turbine. The shaft spins the compressor. The compressor packs more air in.</li>
+    <li>More air means more fuel can burn, so more power.</li>
+    <li>Turbo lag is the delay while the turbo spins up.</li>
+    <li>The wastegate limits boost. An intercooler makes the boosted air denser.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountTurboRig } from '../rigs/turbo-rig.js';
+
+  const BAY_ID = 'diesel', CURRENT = 'turbocharger';
+  const STATIONS = [
+    { id: 'compression-ignition', title: 'Compression ignition', href: '01-compression-ignition.html' },
+    { id: 'turbocharger', title: 'The turbocharger', href: '02-turbocharger.html' },
+    { id: 'heavy-duty', title: 'Heavy-duty systems', href: '03-heavy-duty-systems.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountTurboRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-b').textContent = s.boost.toFixed(2); $('m-g').textContent = s.gain.toFixed(2); $('m-p').textContent = Math.round((s.gain - 1) * 100);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

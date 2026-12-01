@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Air-fuel ratio — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="fuel-ignition" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Air-fuel ratio</h1>
+  <div class="big-idea"><strong>Big idea</strong> Fuel needs air to burn. Too much fuel (rich) or too much air (lean) changes power, economy and pollution. The computer aims for the ideal 14.7 to 1.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>The <dfn data-term="air-fuel-ratio">air-fuel ratio</dfn> says how many parts of air mix with one part of fuel. Gasoline burns completely at 14.7 to 1. That perfect mix is called <dfn data-term="stoichiometric">stoichiometric</dfn>, and its <dfn data-term="lambda">lambda</dfn> is 1.00.</p>
+      <ul>
+        <li><strong><dfn data-term="rich">Rich</dfn></strong> (less air): more power, but wasted fuel, smoke and carbon monoxide (<dfn data-term="co">CO</dfn>).</li>
+        <li><strong><dfn data-term="lean">Lean</dfn></strong> (more air): better economy, but a hotter flame that makes nitrogen oxides (<dfn data-term="nox">NOx</dfn>). Too lean causes a <dfn data-term="misfire">misfire</dfn>.</li>
+      </ul>
+      <p>Best power is a little rich of ideal, and best economy is a little lean of it. Cars aim for ideal most of the time because the exhaust cleaner (you will meet it in Station 3) works best there.</p>
+      <p>Try it: drag the ratio, or press the preset buttons, and watch the bars.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Lambda = air-fuel ratio ÷ 14.7 = <span id="m-a">0</span> ÷ 14.7 = <span id="m-l">0</span></p>
+<p>Lambda below 1 is rich, above 1 is lean. Zone now: <span id="m-z">–</span>.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Gasoline burns cleanly at 14.7 parts air to 1 part fuel.</li>
+    <li>Rich: more power, more smoke and CO. Lean: better economy but more NOx, and misfire if too lean.</li>
+    <li>Lambda 1.00 is ideal.</li>
+    <li>Best power is slightly rich. Best economy is slightly lean.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountAfrRig } from '../rigs/afr-rig.js';
+
+  const BAY_ID = 'fuel-ignition', CURRENT = 'air-fuel-ratio';
+  const STATIONS = [
+    { id: 'air-fuel-ratio', title: 'Air-fuel ratio', href: '01-air-fuel-ratio.html' },
+    { id: 'spark-injection', title: 'Spark and injection', href: '02-spark-and-injection.html' },
+    { id: 'emissions-check-engine', title: 'Emissions and the check-engine light', href: '03-emissions-and-check-engine.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountAfrRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-a').textContent = s.afr.toFixed(1); $('m-l').textContent = s.lambda.toFixed(2); $('m-z').textContent = s.zone;
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

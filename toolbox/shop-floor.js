@@ -1,6 +1,6 @@
 // Site shell: skip link, header + breadcrumb, footer, theme toggle, home bay cards.
 // Pages set <body data-root="../" data-bay="hydraulics" data-station="2" data-station-title="..." data-math>.
-import { BAYS } from './bay-board.js';
+import { BAYS, CATEGORIES } from './bay-board.js';
 import { mountMathToggle } from './tools/math-toggle.js';
 
 const root = document.body.dataset.root || './';
@@ -51,18 +51,49 @@ function buildFooter() {
   return f;
 }
 
-function renderHome(list) {
-  list.innerHTML = '';
-  for (const b of BAYS) {
-    const li = document.createElement('li');
-    const open = b.status === 'open';
-    const inner = `<img src="${root}${b.decal}" alt="" width="56" height="56">
-      <h2>${b.title}</h2><p>${b.blurb}</p>
-      <span class="tag">${open ? 'Open' : 'Bay under construction'}</span>`;
-    if (open) li.innerHTML = `<a class="card" href="${root}${b.path}index.html">${inner}</a>`;
-    else li.innerHTML = `<div class="card coming-soon" aria-disabled="true">${inner}</div>`;
-    list.append(li);
+function cardFor(b) {
+  const li = document.createElement('li');
+  const open = b.status === 'open';
+  const inner = `<img src="${root}${b.decal}" alt="" width="56" height="56">
+    <h3>${b.title}</h3><p>${b.blurb}</p>
+    <span class="tag">${open ? 'Open' : 'Bay under construction'}</span>`;
+  if (open) li.innerHTML = `<a class="card" href="${root}${b.path}index.html">${inner}</a>`;
+  else li.innerHTML = `<div class="card coming-soon" aria-disabled="true">${inner}</div>`;
+  return li;
+}
+
+function renderHome(host) {
+  host.innerHTML = '';
+  for (const c of CATEGORIES) {
+    const bays = BAYS.filter((b) => b.category === c.id);
+    if (!bays.length) continue;
+    const sec = document.createElement('section');
+    sec.className = 'category';
+    sec.setAttribute('aria-labelledby', 'cat-' + c.id);
+    sec.innerHTML = `<h2 id="cat-${c.id}">${c.label}</h2><ul class="card-grid"></ul>`;
+    const ul = sec.querySelector('ul');
+    bays.forEach((b) => ul.append(cardFor(b)));
+    host.append(sec);
   }
+}
+
+// "Related bays" strip on a bay overview page (body has data-bay but no data-station).
+function renderRelated() {
+  const d = document.body.dataset;
+  if (!d.bay || d.station) return;
+  const bay = BAYS.find((b) => b.id === d.bay);
+  const main = document.getElementById('main');
+  if (!bay || !main || !(bay.related || []).length) return;
+  const sec = document.createElement('section');
+  sec.className = 'related-bays';
+  sec.setAttribute('aria-labelledby', 'related-h');
+  sec.innerHTML = '<h2 id="related-h">Related bays</h2><ul class="card-grid"></ul>';
+  const ul = sec.querySelector('ul');
+  for (const id of bay.related) {
+    const r = BAYS.find((b) => b.id === id);
+    if (r) ul.append(cardFor(r));
+  }
+  main.append(sec);
 }
 
 const skip = document.createElement('a');
@@ -71,3 +102,4 @@ document.body.prepend(skip, buildHeader());
 document.body.append(buildFooter());
 const home = document.getElementById('bay-cards');
 if (home) renderHome(home);
+renderRelated();

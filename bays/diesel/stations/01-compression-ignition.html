@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Compression ignition — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="diesel" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Compression ignition</h1>
+  <div class="big-idea"><strong>Big idea</strong> A diesel engine has no spark plug. It squeezes air so hard that the air gets hot enough to light the fuel the moment it is sprayed in.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Squeezing air heats it, just like a bicycle pump gets warm when you pump the tyre. A gasoline engine squeezes a mix of fuel and air, so it must squeeze gently or the mix lights too early (<dfn data-term="autoignition">knock</dfn>). A spark plug lights it at the right time.</p>
+      <p>A diesel engine squeezes <em>only air</em>, with a much higher <dfn data-term="compression-ratio">compression ratio</dfn> (around 15 to 20 to 1). At the top of the stroke a <dfn data-term="diesel-injector">high-pressure injector</dfn> sprays fuel into air hot enough to light it by itself. This is <dfn data-term="compression-ignition">compression ignition</dfn>.</p>
+      <p>The higher squeeze also wrings more work out of each drop of fuel, which is why diesels are efficient. On a very cold day the engine walls steal heat and the air may not get hot enough. A <dfn data-term="glow-plug">glow plug</dfn> gives it extra heat.</p>
+      <p>Try it: change the compression ratios, the outside temperature and whether the engine is warm. Then switch on the glow plug in the cold.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Air temperature at the top ≈ starting temperature × (compression ratio)<sup>0.35</sup>, measured in kelvin (°C + 273).</p>
+<p>Diesel: <span id="m-d">0</span> °C. Fuel lights by itself above <span id="m-dl">350</span> °C.</p>
+<p>Gasoline: <span id="m-g">0</span> °C. It would knock above <span id="m-gl">420</span> °C.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Squeezing air heats it.</li>
+    <li>Diesels squeeze only air, to a much higher ratio, and the fuel lights by itself.</li>
+    <li>Gasoline engines squeeze fuel and air gently and need a spark.</li>
+    <li>Cold engines may need glow plugs to start.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountIgnitionRig } from '../rigs/ignition-rig.js';
+
+  const BAY_ID = 'diesel', CURRENT = 'compression-ignition';
+  const STATIONS = [
+    { id: 'compression-ignition', title: 'Compression ignition', href: '01-compression-ignition.html' },
+    { id: 'turbocharger', title: 'The turbocharger', href: '02-turbocharger.html' },
+    { id: 'heavy-duty', title: 'Heavy-duty systems', href: '03-heavy-duty-systems.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountIgnitionRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-d').textContent = Math.round(s.td + (s.glow ? 90 : 0)); $('m-g').textContent = Math.round(s.tg);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

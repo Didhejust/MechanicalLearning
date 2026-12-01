@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Service brakes — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="pneumatics" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: Service brakes</h1>
+  <div class="big-idea"><strong>Big idea</strong> Press the pedal and air flows to a brake chamber that pushes a rod, which twists a cam that spreads the shoes against the drum. The harder you press, the more air pressure you send.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Here is the chain on a typical truck drum brake. Click or tab to each part in the diagram for details.</p>
+      <ol>
+        <li>The <dfn data-term="treadle-valve">treadle valve</dfn> (brake pedal) sends air in proportion to how far you press.</li>
+        <li>Air fills the <dfn data-term="brake-chamber">brake chamber</dfn> and pushes the <dfn data-term="pushrod">pushrod</dfn> out.</li>
+        <li>The <dfn data-term="slack-adjuster">slack adjuster</dfn> turns that push into a twist on the camshaft.</li>
+        <li>The <dfn data-term="s-cam">S-cam</dfn> spreads the <dfn data-term="brake-shoe">brake shoes</dfn> against the drum.</li>
+      </ol>
+      <p>As the lining wears, the pushrod has to travel farther. Past about 2 inches the brake is <dfn data-term="out-of-adjustment">out of adjustment</dfn> and loses force. Air brakes also have <dfn data-term="brake-lag">brake lag</dfn>: it takes a moment for air to reach the last chamber on a long trailer.</p>
+      <p>Try it: press the pedal, change the chamber size, then increase the pushrod stroke until the brake goes out of adjustment.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Pushrod force = air pressure × chamber area = <span id="m-psi">0</span> psi × <span id="m-a">0</span> sq in = <span id="m-f">0</span> lbf</p>
+<p>Slack adjuster torque = force × lever length (5.5 in). Shoe force = torque ÷ cam radius (0.6 in).</p>
+<p>Braking torque at the wheel = shoe force × friction (0.4) × drum radius (8 in) ÷ 12 = <span id="m-t">0</span> lb-ft</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>The treadle valve sends air in proportion to pedal travel.</li>
+    <li>Chamber force = pressure × diaphragm area.</li>
+    <li>A slack adjuster and S-cam multiply the push into a strong clamp on the drum.</li>
+    <li>Worn, out-of-adjustment brakes lose force. Air brakes also have a short lag.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountBrakeRig } from '../rigs/brake-rig.js';
+
+  const BAY_ID = 'pneumatics', CURRENT = 'service-brakes';
+  const STATIONS = [
+    { id: 'air-vs-oil', title: 'Air vs oil', href: '01-air-vs-oil.html' },
+    { id: 'service-brakes', title: 'Service brakes', href: '02-service-brakes.html' },
+    { id: 'spring-brakes', title: 'Spring brakes and fail-safe', href: '03-spring-brakes-fail-safe.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountBrakeRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-psi').textContent = s.psi.toFixed(0); $('m-a').textContent = s.area; $('m-f').textContent = Math.round(s.force).toLocaleString(); $('m-t').textContent = Math.round(s.wheel).toLocaleString();
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+// Parts of the S-cam drum air brake (station 2).
+export const PARTS = {
+  treadle: { name: 'Treadle valve (brake pedal)', does: 'Sends air from the tanks to the brake chambers. The harder you press, the higher the pressure it lets through.',
+    analogy: 'Like the tap on a garden hose, but the pedal sets the pressure, not just on or off.',
+    wrong: 'A sticking valve can leave the brakes dragging or slow to release.' },
+  chamber: { name: 'Brake chamber', does: 'Air pushes a flexible diaphragm inside the can. The diaphragm pushes the pushrod out. Force = pressure × diaphragm area.',
+    analogy: 'Like blowing into a balloon pressed against a plate: the balloon pushes the plate.',
+    wrong: 'A torn diaphragm leaks air with a hiss when you brake, and that wheel loses braking.' },
+  pushrod: { name: 'Pushrod', does: 'Carries the chamber’s push to the slack adjuster. How far it travels (its stroke) tells you how worn the brakes are.',
+    analogy: 'Like your forearm pushing a lever.',
+    wrong: 'If it travels past the legal limit, the brake is out of adjustment and gets weak.' },
+  slack: { name: 'Slack adjuster', does: 'A lever that turns the push into a twist on the camshaft. It also adjusts itself to keep the stroke short as the lining wears.',
+    analogy: 'Like a wrench: a long handle turns a bolt with more twist.',
+    wrong: 'A stuck adjuster lets the stroke grow until the brake barely works.' },
+  cam: { name: 'S-cam', does: 'As it twists, the S shape forces the two brake shoes apart, pressing them against the drum.',
+    analogy: 'Like opening a pair of doors by turning a wedge between them.',
+    wrong: 'A dry or seized camshaft makes the brake grab or drag.' },
+  shoes: { name: 'Brake shoes and drum', does: 'The shoes have friction lining. They press on the inside of the spinning drum and turn motion into heat.',
+    analogy: 'Like rubbing your hands together to slow them down.',
+    wrong: 'Overheated drums fade, so the brakes stop working well on long downhills.' },
+};
