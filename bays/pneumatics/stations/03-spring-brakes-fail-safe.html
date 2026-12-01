@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Spring brakes and fail-safe — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="pneumatics" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Spring brakes and fail-safe</h1>
+  <div class="big-idea"><strong>Big idea</strong> On a truck, air releases the parking brake and a big spring applies it. If the air is lost, the spring wins and the brakes come on by themselves. That is called fail-safe.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>A <dfn data-term="spring-brake">spring brake</dfn> chamber holds a powerful spring. When the tank has plenty of air, the air pushes against the spring and holds it back, so the brakes are released. Take the air away and the spring pushes the rod and applies the brake. This is <dfn data-term="fail-safe">fail-safe</dfn> design: losing air makes the truck stop, not roll away.</p>
+      <p>When the tank falls below about 60 psi a <dfn data-term="low-air-warning">low-air warning</dfn> light and buzzer come on. Around 45 psi the springs begin to apply, and by about 20 psi they are fully on.</p>
+      <p>The yellow knob on the dash is the <dfn data-term="parking-brake-valve">parking brake valve</dfn>. Pull it and air leaves the spring chambers with a hiss, so the springs apply. Push it in and, with enough air, the springs are pushed back and the brakes release.</p>
+      <p>Try it: add a leak and watch the pressure fall, the warning come on, and the springs stop the truck. Then reset and pull the yellow knob to hear (read) the hiss.</p>
+      <p class="callout"><strong>Safety:</strong> compressed air stores a lot of energy. Never loosen fittings or brake chambers on a system that still has air in it, and never open a spring brake chamber, because the spring is powerful enough to cause serious injury. Before getting under a parked truck, chock the wheels so it cannot move even if a brake fails.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Spring brake force fraction: 0 above 45 psi, 1 below 20 psi, and in between = (45 − psi) ÷ 25.</p>
+<p>Now: <span id="m-psi">0</span> psi gives <span id="m-f">0</span>% of the spring force.</p>
+<p>Deceleration from the springs = 4 m/s² × that fraction.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Spring brakes are held off by air and applied by a spring.</li>
+    <li>Losing air applies the brakes automatically: fail-safe.</li>
+    <li>The low-air warning at about 60 psi comes before the springs start to apply.</li>
+    <li>The hiss is air leaving the spring chambers when you set the parking brake.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountSpringRig } from '../rigs/spring-rig.js';
+
+  const BAY_ID = 'pneumatics', CURRENT = 'spring-brakes';
+  const STATIONS = [
+    { id: 'air-vs-oil', title: 'Air vs oil', href: '01-air-vs-oil.html' },
+    { id: 'service-brakes', title: 'Service brakes', href: '02-service-brakes.html' },
+    { id: 'spring-brakes', title: 'Spring brakes and fail-safe', href: '03-spring-brakes-fail-safe.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountSpringRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const psi = s.park ? 0 : s.tank; $('m-psi').textContent = Math.round(psi); $('m-f').textContent = Math.round(s.frac * 100);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

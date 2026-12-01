@@ -11,6 +11,7 @@ import * as P from '../bays/hydraulics/rigs/physics.js';
 import * as B from '../bays/brakes/rigs/physics.js';
 import * as FI from '../bays/fuel-ignition/rigs/physics.js';
 import * as DI from '../bays/diesel/rigs/physics.js';
+import * as PN from '../bays/pneumatics/rigs/physics.js';
 import * as EN from '../bays/engine/rigs/physics.js';
 
 import { BAYS, CATEGORIES } from '../toolbox/bay-board.js';
@@ -35,7 +36,9 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/fuel-ignition/index.html', 'bays/fuel-ignition/stations/01-air-fuel-ratio.html', 'bays/fuel-ignition/stations/02-spark-and-injection.html',
   'bays/fuel-ignition/stations/03-emissions-and-check-engine.html', 'bays/fuel-ignition/stations/04-final-inspection.html',
   'bays/diesel/index.html', 'bays/diesel/stations/01-compression-ignition.html', 'bays/diesel/stations/02-turbocharger.html',
-  'bays/diesel/stations/03-heavy-duty-systems.html', 'bays/diesel/stations/04-final-inspection.html'];
+  'bays/diesel/stations/03-heavy-duty-systems.html', 'bays/diesel/stations/04-final-inspection.html',
+  'bays/pneumatics/index.html', 'bays/pneumatics/stations/01-air-vs-oil.html', 'bays/pneumatics/stations/02-service-brakes.html',
+  'bays/pneumatics/stations/03-spring-brakes-fail-safe.html', 'bays/pneumatics/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -235,6 +238,30 @@ async function scenarios(page, failures) {
   check(soot2 < soot1, `soot burns off when hot (${soot2}% < ${soot1}%)`);
   await page.click('#tab-pto'); await page.click('#pto-engage');
   check((await page.textContent('#panel-pto #ro-flow')) === `${DI.pumpFlowLpm(50, 1400).toFixed(0)} L/min`, 'PTO pump flow matches physics');
+  // Pneumatics bay: air squeezes, governor cycle, brake chain matches physics, spring brakes stop a leaking truck
+  await page.goto(BASE + 'bays/pneumatics/stations/01-air-vs-oil.html');
+  await page.fill('#sl-push input', '10');
+  check((await page.textContent('#ro-air')) === `${(PN.airVolumeFraction(10) * 100).toFixed(0)}%`, 'air volume left matches physics');
+  check(Number((await page.textContent('#ro-oil')).replace('%', '')) > 99.9, 'oil barely compresses');
+  await page.click('#tab-tank');
+  const mbp = page.locator('.motion-btn'); if ((await mbp.textContent()).startsWith('Play')) await mbp.click();
+  await page.click('#drain');
+  check((await page.textContent('#panel-tank #ro-comp')) === 'PUMPING', 'compressor pumps when tank is drained');
+  await page.waitForTimeout(6000);
+  check(Number((await page.textContent('#panel-tank #ro-psi')).replace(/[^\d]/g, '')) > 95, 'tank refills toward cut-out');
+  await page.goto(BASE + 'bays/pneumatics/stations/02-service-brakes.html');
+  await page.fill('#sl-pedal input', '50'); await page.click('#chamber-30');
+  const fShown = Number((await page.textContent('#ro-force')).replace(/[^\d]/g, ''));
+  check(fShown === Math.round(PN.brakeChain({ pedal: 0.5, supplyPsi: 120, areaSqIn: 30, strokeIn: 1 }).force), `chamber force ${fShown} matches physics`);
+  await page.fill('#sl-stroke input', '2.4');
+  check((await page.textContent('#ro-adj')) === 'OUT OF ADJUSTMENT', 'long pushrod stroke is out of adjustment');
+  await page.goto(BASE + 'bays/pneumatics/stations/03-spring-brakes-fail-safe.html');
+  await page.fill('#sl-leak input', '2');
+  await page.waitForTimeout(15000);
+  check((await page.textContent('#ro-springs')) !== '0%' && (await page.textContent('#ro-warn')) === 'LOW AIR', 'springs apply and low-air warning shows after a big leak');
+  check((await page.textContent('#ro-state')) === 'Stopped', 'spring brakes stop the truck');
+  await page.click('#reset'); await page.fill('#sl-leak input', '0'); await page.click('#park');
+  check((await page.textContent('#spring-msg')).includes('hiss'), 'parking knob explains the hiss');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

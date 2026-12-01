@@ -1,0 +1,23 @@
+// Plain-language definitions used by <dfn data-term="..."> in the pneumatics and air brakes bay.
+export const GLOSSARY = {
+  pneumatics: 'Using compressed air, instead of liquid, to move things and carry force.',
+  compressible: 'Able to be squeezed into a smaller space. Air is compressible, oil is almost not.',
+  'air-compressor': 'An engine-driven pump that squeezes air and sends it to the tanks.',
+  governor: 'A valve that tells the compressor to stop pumping (cut-out) when the tank is full and start again (cut-in) when pressure drops.',
+  'cut-out': 'The tank pressure, about 125 psi, at which the governor stops the compressor from pumping.',
+  'cut-in': 'The tank pressure, about 100 psi, at which the governor lets the compressor start pumping again.',
+  psi: 'Pounds per square inch, a common unit of pressure. Truck air systems run at about 100 to 125 psi.',
+  'air-tank': 'A steel tank that stores compressed air for the brakes.',
+  'treadle-valve': 'The brake pedal valve. The harder you press, the more air pressure it sends to the brake chambers.',
+  'brake-chamber': 'A round can with a flexible diaphragm. Air pushes the diaphragm, which pushes a rod.',
+  pushrod: 'The rod that the brake chamber pushes out. It turns the slack adjuster.',
+  'slack-adjuster': 'A lever on the brake camshaft. The pushrod swings it, and it adjusts to take up lining wear.',
+  's-cam': 'An S-shaped cam that spreads the brake shoes apart against the drum when it turns.',
+  'brake-shoe': 'A curved block with friction lining that presses on the inside of the drum.',
+  'brake-lag': 'The short delay before air brakes apply, because air has to travel along the lines and fill the chambers.',
+  'out-of-adjustment': 'When lining wear makes the pushrod travel too far, so the brake loses force. A common reason trucks fail inspection.',
+  'spring-brake': 'A powerful spring in the brake chamber that applies the brake when air is released. It is the parking brake and the fail-safe.',
+  'fail-safe': 'A design that goes to the safe condition (brakes on) when something fails (air lost).',
+  'low-air-warning': 'A light and buzzer that come on when air pressure falls below about 60 psi.',
+  'parking-brake-valve': 'The yellow knob on the dash. Pull it out and the spring brakes apply. Push it in with enough air and they release.',
+};

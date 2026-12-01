@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Air vs oil — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="pneumatics" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Air vs oil</h1>
+  <div class="big-idea"><strong>Big idea</strong> Air can carry force like oil can, but air squeezes into a smaller space and oil does not. Trucks store compressed air in tanks, and a governor keeps the pressure in the right range.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>In the <a href="../../hydraulics/stations/01-why-liquids.html">Hydraulics bay</a> you saw that oil cannot be squeezed, so it passes force straight along. <dfn data-term="pneumatics">Pneumatics</dfn> uses air instead. Air is <dfn data-term="compressible">compressible</dfn>: squeeze it and it shrinks, like a spring.</p>
+      <p>Why would a truck use air? Air is free, it never runs out or drips oil, and a leak just hisses. Long trailers can be connected and disconnected easily because there is no fluid to spill. The price is a slower response, because the air has to fill the lines first.</p>
+      <p>An engine-driven <dfn data-term="air-compressor">air compressor</dfn> pumps air into <dfn data-term="air-tank">air tanks</dfn>. A <dfn data-term="governor">governor</dfn> watches the pressure. At <dfn data-term="cut-out">cut-out</dfn> (about 125 <dfn data-term="psi">psi</dfn>) the compressor stops pumping. When the tank falls to <dfn data-term="cut-in">cut-in</dfn> (about 100 psi) it starts again.</p>
+      <p>Try it: on the first tab, push on both pistons. On the second tab, press the brake pedal to use some air, add a leak, or drain the tank and watch the compressor refill it.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Boyle's law: volume of air = starting volume × (outside pressure ÷ absolute pressure), where absolute pressure = gauge pressure + about 1 bar.</p>
+<p>At 10 bar gauge, air is squeezed to about 1.013 ÷ 11.013 = 9% of its volume. Oil changes by only about 0.07%.</p>
+<p>Time to fill = (target psi − current psi) ÷ fill rate. At 1000 rpm the compressor adds about 0.45 psi per second, so 100 to 125 psi takes about 55 seconds.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Air is compressible. Oil is almost not.</li>
+    <li>A compressor fills the tanks and a governor keeps pressure between about 100 and 125 psi.</li>
+    <li>Every brake application uses air that the compressor has to replace.</li>
+    <li>Air brakes respond a little slower than hydraulic brakes because the lines have to fill.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountAirRig } from '../rigs/air-rig.js';
+
+  const BAY_ID = 'pneumatics', CURRENT = 'air-vs-oil';
+  const STATIONS = [
+    { id: 'air-vs-oil', title: 'Air vs oil', href: '01-air-vs-oil.html' },
+    { id: 'service-brakes', title: 'Service brakes', href: '02-service-brakes.html' },
+    { id: 'spring-brakes', title: 'Spring brakes and fail-safe', href: '03-spring-brakes-fail-safe.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  mountAirRig(document.getElementById('rig'));
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

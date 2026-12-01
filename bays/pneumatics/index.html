@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pneumatics & Air Brakes — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="pneumatics">
+<main id="main" class="wrap">
+  <h1>Pneumatics & Air Brakes</h1>
+  <p>Heavy trucks stop with compressed air instead of oil. Three short stations with interactive demos and a quick inspection (quiz) after each. It helps to know how liquids carry force from the <a href="../hydraulics/index.html">Hydraulics bay</a> and how brakes work from the <a href="../brakes/index.html">Braking bay</a>, but neither is required.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'pneumatics';
+  const STATIONS = [
+    { id: 'air-vs-oil', title: 'Air vs oil', href: 'stations/01-air-vs-oil.html', blurb: 'Squeeze air and oil, then watch a compressor and governor fill the tank.' },
+    { id: 'service-brakes', title: 'Service brakes', href: 'stations/02-service-brakes.html', blurb: 'Follow the air from the pedal to the drum, and see why adjustment matters.' },
+    { id: 'spring-brakes', title: 'Spring brakes and fail-safe', href: 'stations/03-spring-brakes-fail-safe.html', blurb: 'Leak the air and watch the springs take over, and learn what the hiss means.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/04-final-inspection.html', blurb: 'Ten questions to show what you learned.' }
+  ];
+  const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>

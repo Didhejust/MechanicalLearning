@@ -27,7 +27,7 @@ export const BAYS = [
   { id: 'diesel', category: 'engine', related: ['engine', 'hydraulics', 'pneumatics', 'fuel-ignition'], title: 'Diesel & Turbochargers', blurb: 'Compression ignition, boost and heavy-duty exhaust systems.',
     decal: 'toolbox/decals/diesel.svg', path: 'bays/diesel/', status: 'open' },
   { id: 'pneumatics', category: 'fluid-power', related: ['hydraulics', 'brakes', 'diesel'], title: 'Pneumatics & Air Brakes', blurb: 'Compressed air, truck brakes and why spring brakes fail safe.',
-    decal: 'toolbox/decals/pneumatics.svg', path: 'bays/pneumatics/', status: 'coming-soon' },
+    decal: 'toolbox/decals/pneumatics.svg', path: 'bays/pneumatics/', status: 'open' },
   { id: 'suspension', category: 'chassis', related: ['hydraulics', 'brakes', 'driveline'], title: 'Suspension & Steering', blurb: 'Springs, shocks, alignment and how the wheels turn.',
     decal: 'toolbox/decals/suspension.svg', path: 'bays/suspension/', status: 'coming-soon' },
   { id: 'driveline', category: 'drivetrain', related: ['transmission', 'suspension', 'ev-hybrid'], title: 'Driveline & Differentials', blurb: 'Driveshafts, differentials and 4WD/AWD layouts.',
