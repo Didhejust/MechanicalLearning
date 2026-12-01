@@ -13,6 +13,7 @@ import * as FI from '../bays/fuel-ignition/rigs/physics.js';
 import * as DI from '../bays/diesel/rigs/physics.js';
 import * as PN from '../bays/pneumatics/rigs/physics.js';
 import * as SU from '../bays/suspension/rigs/physics.js';
+import * as DL from '../bays/driveline/rigs/physics.js';
 import * as EN from '../bays/engine/rigs/physics.js';
 
 import { BAYS, CATEGORIES } from '../toolbox/bay-board.js';
@@ -41,7 +42,9 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/pneumatics/index.html', 'bays/pneumatics/stations/01-air-vs-oil.html', 'bays/pneumatics/stations/02-service-brakes.html',
   'bays/pneumatics/stations/03-spring-brakes-fail-safe.html', 'bays/pneumatics/stations/04-final-inspection.html',
   'bays/suspension/index.html', 'bays/suspension/stations/01-springs-and-shocks.html', 'bays/suspension/stations/02-alignment.html',
-  'bays/suspension/stations/03-steering-systems.html', 'bays/suspension/stations/04-final-inspection.html'];
+  'bays/suspension/stations/03-steering-systems.html', 'bays/suspension/stations/04-final-inspection.html',
+  'bays/driveline/index.html', 'bays/driveline/stations/01-driveshafts-and-u-joints.html', 'bays/driveline/stations/02-the-differential.html',
+  'bays/driveline/stations/03-4wd-and-awd.html', 'bays/driveline/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -289,6 +292,35 @@ async function scenarios(page, failures) {
   await page.click('#power');
   const effOff = Number((await page.textContent('#panel-assist #ro-effort')).replace(/[^\d.]/g, ''));
   check(effOff > effOn * 4, `engine off makes hydraulic steering much heavier (${effOn} -> ${effOff})`);
+  // Driveline bay: u-joint variation, paired joints, diff speeds and ice, 4WD binding
+  await page.goto(BASE + 'bays/driveline/stations/01-driveshafts-and-u-joints.html');
+  await page.fill('#sl-angle input', '20');
+  const varShown = Number((await page.textContent('#ro-var')).replace('%', ''));
+  check(Math.abs(varShown - DL.speedVariationPct(20)) < 0.6, `u-joint variation ${varShown}% matches physics`);
+  await page.click('#second');
+  check(Number((await page.textContent('#ro-var')).replace('%', '')) < 0.5, 'a second aligned joint cancels the variation');
+  await page.click('#phase-bad');
+  check(Number((await page.textContent('#ro-var')).replace('%', '')) > varShown, 'twisted yokes make it worse');
+  await page.fill('#sl-speed input', '100'); await page.fill('#sl-ratio input', '3.5');
+  check((await page.textContent('#ro-shaft')).replace(/[^\d]/g, '') === String(Math.round(DL.driveshaftRpm(DL.wheelRpmFromSpeed(100), 3.5))), 'driveshaft rpm matches physics');
+  await page.goto(BASE + 'bays/driveline/stations/02-the-differential.html');
+  await page.fill('#sl-radius input', '10');
+  const lw = Number((await page.textContent('#ro-left')).replace(/[^\d]/g, '')), rw = Number((await page.textContent('#ro-right')).replace(/[^\d]/g, ''));
+  check(rw > lw, `outer (right) wheel ${rw} rpm is faster than inner ${lw} rpm in a left turn`);
+  await page.click('#dt-locker');
+  check((await page.textContent('#ro-left')) === (await page.textContent('#ro-right')), 'locker forces equal wheel speeds');
+  await page.click('#sc-ice'); await page.click('#dt-open');
+  check((await page.textContent('#ro-go')) === 'STUCK', 'open diff with one wheel on ice is stuck');
+  await page.click('#dt-lsd');
+  check((await page.textContent('#ro-go')) === 'Moves', 'limited-slip pulls away from ice');
+  await page.goto(BASE + 'bays/driveline/stations/03-4wd-and-awd.html');
+  await page.click('#lay-4wd'); await page.click('#sf-pavement'); await page.fill('#sl-radius input', '8');
+  check((await page.textContent('#ro-bind')) === 'BINDING', 'part-time 4WD binds on pavement in a tight turn');
+  await page.click('#sf-snow'); await page.fill('#sl-radius input', '20');
+  check((await page.textContent('#ro-bind')) === 'Fine', 'part-time 4WD is fine on snow in a gentle turn');
+  await page.click('#lay-awd'); await page.click('#ice-front');
+  const split = (await page.textContent('#ro-split')).split('/').map((x) => Number(x.replace(/[^\d]/g, '')));
+  check(split[1] > split[0], 'AWD sends more torque to the rear when the front is on ice');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

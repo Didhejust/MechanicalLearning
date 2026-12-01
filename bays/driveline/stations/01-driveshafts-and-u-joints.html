@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Driveshafts and U-joints — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="driveline" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Driveshafts and U-joints</h1>
+  <div class="big-idea"><strong>Big idea</strong> A driveshaft carries power from the gearbox to the axle, and U-joints let it bend. But one bent joint makes the speed wobble, and two joints can cancel that out.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>The <dfn data-term="driveshaft">driveshaft</dfn> is a spinning tube from the transmission to the differential. The rear axle moves up and down on its springs, so the shaft has to bend. A <dfn data-term="u-joint">universal joint</dfn> lets it spin while bent.</p>
+      <p>There is a catch. If a shaft turns steadily into a bent U-joint, the output speeds up and slows down twice every turn. The bigger the <dfn data-term="joint-angle">joint angle</dfn>, the bigger this <dfn data-term="speed-variation">speed variation</dfn> and the stronger the vibration.</p>
+      <p>The cure is a second joint with the same angle and the yokes lined up. The second joint undoes the wobble of the first, so the output is steady. If the yokes are twisted 90° out of phase, the wobbles add up instead. Front-wheel-drive cars use <dfn data-term="cv-joint">CV joints</dfn>, which are built to stay smooth even at big angles.</p>
+      <p>At the other end of the driveshaft sits the <dfn data-term="final-drive">final drive</dfn>. Its gear ratio slows the rotation and multiplies the torque. At 100 km/h with a 3.5 to 1 ratio the wheels turn at about 800 rpm, so the driveshaft turns at about 2,800 rpm.</p>
+      <p>Try it: bend the joint, add a second one, then twist the yokes out of phase.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>One joint, output ÷ input speed = cos α ÷ (1 − sin² α × cos² θ). At θ = 0 it is 1 ÷ cos α = <span id="m-max">0</span>, and at 90° it is cos α = <span id="m-min">0</span> (α = <span id="m-a">0</span>°).</p>
+<p>Peak-to-peak speed variation ≈ (1 ÷ cos α − cos α) × 100 = <span id="m-v">0</span>%</p>
+<p>Wheel speed = speed ÷ (2π × tire radius). Driveshaft speed = wheel speed × final drive ratio = <span id="m-w">0</span> × <span id="m-r">0</span> = <span id="m-s">0</span> rpm</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>U-joints let a shaft spin while it bends.</li>
+    <li>One bent joint makes the output speed up and slow down twice per turn. A bigger angle means a bigger wobble.</li>
+    <li>Two joints with equal angles and aligned yokes cancel the wobble.</li>
+    <li>The final drive multiplies torque and divides speed by its ratio.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountUJointRig } from '../rigs/ujoint-rig.js';
+
+  const BAY_ID = 'driveline', CURRENT = 'ujoints';
+  const STATIONS = [
+    { id: 'ujoints', title: 'Driveshafts and U-joints', href: '01-driveshafts-and-u-joints.html' },
+    { id: 'differential', title: 'The differential', href: '02-the-differential.html' },
+    { id: '4wd-awd', title: '4WD and AWD', href: '03-4wd-and-awd.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountUJointRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const a = s.alpha * Math.PI / 180;
+    $('m-a').textContent = s.alpha; $('m-max').textContent = (1 / Math.cos(a)).toFixed(3); $('m-min').textContent = Math.cos(a).toFixed(3);
+    $('m-v').textContent = ((1 / Math.cos(a) - Math.cos(a)) * 100).toFixed(1);
+    $('m-w').textContent = Math.round(s.wheel); $('m-r').textContent = s.ratio.toFixed(1); $('m-s').textContent = Math.round(s.shaftRpm);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>
