@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import * as P from '../bays/hydraulics/rigs/physics.js';
 import * as B from '../bays/brakes/rigs/physics.js';
 import * as FI from '../bays/fuel-ignition/rigs/physics.js';
+import * as DI from '../bays/diesel/rigs/physics.js';
 import * as EN from '../bays/engine/rigs/physics.js';
 
 import { BAYS, CATEGORIES } from '../toolbox/bay-board.js';
@@ -32,7 +33,9 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/engine/index.html', 'bays/engine/stations/01-four-strokes.html', 'bays/engine/stations/02-compression-and-displacement.html',
   'bays/engine/stations/03-torque-and-horsepower.html', 'bays/engine/stations/04-final-inspection.html',
   'bays/fuel-ignition/index.html', 'bays/fuel-ignition/stations/01-air-fuel-ratio.html', 'bays/fuel-ignition/stations/02-spark-and-injection.html',
-  'bays/fuel-ignition/stations/03-emissions-and-check-engine.html', 'bays/fuel-ignition/stations/04-final-inspection.html'];
+  'bays/fuel-ignition/stations/03-emissions-and-check-engine.html', 'bays/fuel-ignition/stations/04-final-inspection.html',
+  'bays/diesel/index.html', 'bays/diesel/stations/01-compression-ignition.html', 'bays/diesel/stations/02-turbocharger.html',
+  'bays/diesel/stations/03-heavy-duty-systems.html', 'bays/diesel/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -203,6 +206,35 @@ async function scenarios(page, failures) {
   check((await page.textContent('#mil')).includes('P0420') && (await page.textContent('#codes')).includes('Catalyst'), 'failing converter sets P0420');
   await page.click('#fault-failingCat'); await page.click('#fault-vacuumLeak');
   check((await page.textContent('#codes')).includes('P0171'), 'vacuum leak sets P0171');
+  // Diesel bay: compression ignition vs glow plug, turbo lag + boost, SCR/DPF/PTO tabs
+  await page.goto(BASE + 'bays/diesel/stations/01-compression-ignition.html');
+  check((await page.textContent('#ro-result')) === 'Ignites', 'warm diesel at 16:1 ignites');
+  await page.click('#blk-cold'); await page.fill('#sl-air input', '-20');
+  check((await page.textContent('#ro-result')) === 'No ignition', 'deep-cold diesel does not ignite');
+  await page.click('#glow');
+  check((await page.textContent('#ro-result')) === 'Ignites', 'glow plug fixes the cold start');
+  await page.fill('#sl-cr-gas input', '14');
+  const tgShown = Number((await page.textContent('#ro-tg')).replace(/[^\d-]/g, ''));
+  check(tgShown === Math.round(DI.compressionTempC({ intakeC: -20, ratio: 14, blockC: -20 })), `gasoline end temp ${tgShown} matches physics`);
+  await page.goto(BASE + 'bays/diesel/stations/02-turbocharger.html');
+  await page.fill('#sl-rpm input', '3500'); await page.click('#floor');
+  await page.waitForTimeout(8000);
+  const boost = Number((await page.textContent('#ro-boost')).replace(' bar', ''));
+  check(boost > 0.6 && boost <= 0.81, `turbo boost ${boost} reaches the wastegate limit`);
+  check(/\d/.test(await page.textContent('#ro-lag')) && (await page.textContent('#ro-lag')).endsWith('s'), 'turbo lag time is reported');
+  await page.goto(BASE + 'bays/diesel/stations/03-heavy-duty-systems.html');
+  await page.fill('#sl-def input', '0');
+  check((await page.textContent('#ro-defs')) === 'EMPTY', 'DEF empty shows EMPTY');
+  await page.click('#tab-dpf'); await page.fill('#sl-dpf-egt input', '250'); await page.click('#dpf-fill');
+  const mb = page.locator('.motion-btn'); if ((await mb.textContent()).startsWith('Play')) await mb.click();
+  await page.waitForTimeout(2500);
+  const soot1 = Number((await page.textContent('#panel-dpf #ro-soot')).replace('%', ''));
+  check(soot1 > 75, `soot builds up when the exhaust is cold (${soot1}%)`);
+  await page.fill('#sl-dpf-egt input', '650'); await page.waitForTimeout(2500);
+  const soot2 = Number((await page.textContent('#panel-dpf #ro-soot')).replace('%', ''));
+  check(soot2 < soot1, `soot burns off when hot (${soot2}% < ${soot1}%)`);
+  await page.click('#tab-pto'); await page.click('#pto-engage');
+  check((await page.textContent('#panel-pto #ro-flow')) === `${DI.pumpFlowLpm(50, 1400).toFixed(0)} L/min`, 'PTO pump flow matches physics');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

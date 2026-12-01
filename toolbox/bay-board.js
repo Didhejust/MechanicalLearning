@@ -25,7 +25,7 @@ export const BAYS = [
   { id: 'fuel-ignition', category: 'engine', related: ['engine', 'diagnostics', 'diesel'], title: 'Fuel, Ignition & Emissions', blurb: 'Air-fuel ratio, spark timing and how the exhaust gets cleaned.',
     decal: 'toolbox/decals/fuel-ignition.svg', path: 'bays/fuel-ignition/', status: 'open' },
   { id: 'diesel', category: 'engine', related: ['engine', 'hydraulics', 'pneumatics', 'fuel-ignition'], title: 'Diesel & Turbochargers', blurb: 'Compression ignition, boost and heavy-duty exhaust systems.',
-    decal: 'toolbox/decals/diesel.svg', path: 'bays/diesel/', status: 'coming-soon' },
+    decal: 'toolbox/decals/diesel.svg', path: 'bays/diesel/', status: 'open' },
   { id: 'pneumatics', category: 'fluid-power', related: ['hydraulics', 'brakes', 'diesel'], title: 'Pneumatics & Air Brakes', blurb: 'Compressed air, truck brakes and why spring brakes fail safe.',
     decal: 'toolbox/decals/pneumatics.svg', path: 'bays/pneumatics/', status: 'coming-soon' },
   { id: 'suspension', category: 'chassis', related: ['hydraulics', 'brakes', 'driveline'], title: 'Suspension & Steering', blurb: 'Springs, shocks, alignment and how the wheels turn.',

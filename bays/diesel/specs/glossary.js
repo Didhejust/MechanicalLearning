@@ -1,0 +1,23 @@
+// Plain-language definitions used by <dfn data-term="..."> in the diesel and turbocharger bay.
+export const GLOSSARY = {
+  'compression-ignition': 'Lighting the fuel with heat from squeezing air, with no spark plug. This is how a diesel engine works.',
+  'compression-ratio': 'How much the air is squeezed. Diesels use about 15 to 20 to 1, gasoline engines about 9 to 12 to 1.',
+  'glow-plug': 'A small electric heater in each diesel cylinder. It warms the air on cold starts so the fuel will ignite.',
+  'diesel-injector': 'A very high-pressure nozzle that sprays fuel into hot compressed air at just the right moment.',
+  autoignition: 'When a fuel lights by itself because it is hot enough, without a spark or flame.',
+  turbocharger: 'A fan driven by exhaust gas that packs extra air into the engine, so the engine can burn more fuel and make more power.',
+  turbine: 'The exhaust-driven wheel of a turbo. Hot gas leaving the engine spins it.',
+  compressor: 'The wheel on the other end of the turbo shaft. It squeezes incoming air.',
+  boost: 'How much the turbo raises the air pressure above normal atmospheric pressure, measured in bar (or psi).',
+  wastegate: 'A valve that lets exhaust bypass the turbine when boost reaches the limit, so the turbo does not over-speed.',
+  intercooler: 'A radiator for the air after the compressor. Cooler air is denser, so more of it fits in each cylinder.',
+  'turbo-lag': 'The delay between pressing the throttle and the turbo reaching full boost, because the turbo needs time to spin up.',
+  def: 'Diesel exhaust fluid (urea and water). It is sprayed into the exhaust so the SCR catalyst can remove NOx.',
+  scr: 'Selective catalytic reduction. A catalyst that uses DEF to turn NOx into harmless nitrogen and water.',
+  nox: 'Nitrogen oxides. Smog-forming gases made when combustion is very hot.',
+  dpf: 'Diesel particulate filter. A filter in the exhaust that traps soot.',
+  regeneration: 'Burning off the soot trapped in the DPF by making the exhaust very hot.',
+  soot: 'Tiny black particles of unburned carbon in diesel exhaust.',
+  pto: 'Power take-off. A gearbox output that lets the engine drive extra equipment such as a hydraulic pump.',
+  'hydraulic-pump': 'A pump that pushes hydraulic oil to make cylinders and motors move.',
+};
