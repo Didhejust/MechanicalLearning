@@ -14,6 +14,7 @@ import * as DI from '../bays/diesel/rigs/physics.js';
 import * as PN from '../bays/pneumatics/rigs/physics.js';
 import * as SU from '../bays/suspension/rigs/physics.js';
 import * as DL from '../bays/driveline/rigs/physics.js';
+import * as EV from '../bays/ev-hybrid/rigs/physics.js';
 import * as EN from '../bays/engine/rigs/physics.js';
 
 import { BAYS, CATEGORIES } from '../toolbox/bay-board.js';
@@ -44,7 +45,9 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/suspension/index.html', 'bays/suspension/stations/01-springs-and-shocks.html', 'bays/suspension/stations/02-alignment.html',
   'bays/suspension/stations/03-steering-systems.html', 'bays/suspension/stations/04-final-inspection.html',
   'bays/driveline/index.html', 'bays/driveline/stations/01-driveshafts-and-u-joints.html', 'bays/driveline/stations/02-the-differential.html',
-  'bays/driveline/stations/03-4wd-and-awd.html', 'bays/driveline/stations/04-final-inspection.html'];
+  'bays/driveline/stations/03-4wd-and-awd.html', 'bays/driveline/stations/04-final-inspection.html',
+  'bays/ev-hybrid/index.html', 'bays/ev-hybrid/stations/01-battery-pack.html', 'bays/ev-hybrid/stations/02-electric-motor.html',
+  'bays/ev-hybrid/stations/03-regen-and-hybrids.html', 'bays/ev-hybrid/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -321,6 +324,34 @@ async function scenarios(page, failures) {
   await page.click('#lay-awd'); await page.click('#ice-front');
   const split = (await page.textContent('#ro-split')).split('/').map((x) => Number(x.replace(/[^\d]/g, '')));
   check(split[1] > split[0], 'AWD sends more torque to the rear when the front is on ice');
+  // EV & hybrid bay: pack numbers match physics, motor torque from zero rpm, regen and hybrid flows
+  await page.goto(BASE + 'bays/ev-hybrid/stations/01-battery-pack.html');
+  await page.fill('#sl-series input', '108'); await page.fill('#sl-parallel input', '36'); await page.fill('#sl-speed input', '90');
+  check((await page.textContent('#ro-kwh')) === `${EV.packKwh(108, 36).toFixed(1)} kWh`, 'pack energy matches physics');
+  check((await page.textContent('#ro-volts')) === `${Math.round(EV.packVoltage(108))} V` && (await page.textContent('#ro-hv')) === 'HIGH VOLTAGE', 'pack voltage and HV label');
+  const rng = (t) => Number(t.replace(/[^\d]/g, ''));
+  const r1 = rng(await page.textContent('#ro-range')); await page.fill('#sl-parallel input', '70');
+  check(rng(await page.textContent('#ro-range')) > r1, 'more parallel cells gives more range');
+  await page.goto(BASE + 'bays/ev-hybrid/stations/02-electric-motor.html');
+  await page.fill('#sl-rpm input', '0');
+  check((await page.textContent('#ro-mtq')) === '320 N·m' && (await page.textContent('#ro-etq')).includes('Idling'), 'motor torque is full at zero rpm while the engine idles');
+  await page.fill('#sl-rpm input', '9000');
+  check(rng(await page.textContent('#ro-mtq')) < 160, 'motor torque falls above base speed');
+  await page.goto(BASE + 'bays/ev-hybrid/stations/03-regen-and-hybrids.html');
+  await page.click('#p-reset'); await page.click('#p-accel'); await page.waitForTimeout(4500);
+  check(rng(await page.textContent('#panel-drive #ro-speed')) > 5, 'EV accelerates');
+  await page.click('#p-gentle'); await page.waitForTimeout(1500);
+  check(rng(await page.textContent('#panel-drive #ro-regen')) > 0, 'regen force while braking');
+  await page.click('#regen'); await page.waitForTimeout(600);
+  check((await page.textContent('#panel-drive #ro-regen')) === '0 N', 'no regen when it is turned off');
+  await page.click('#tab-hybrid'); await page.click('#hy-series'); await page.click('#hm-launch');
+  check((await page.textContent('#panel-hybrid #ro-eng')) === 'OFF', 'series hybrid launches electric with the engine off');
+  await page.click('#hm-cruise');
+  check((await page.textContent('#panel-hybrid #ro-bat')).includes('charging'), 'series hybrid engine charges the battery at cruise');
+  await page.click('#hy-parallel');
+  check((await page.textContent('#panel-hybrid #ro-path')) === 'Engine only', 'parallel hybrid cruises on the engine');
+  await page.click('#hm-brake');
+  check((await page.textContent('#panel-hybrid #ro-bat')).includes('charging'), 'braking charges the battery');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

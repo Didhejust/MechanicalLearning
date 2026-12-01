@@ -33,7 +33,7 @@ export const BAYS = [
   { id: 'driveline', category: 'drivetrain', related: ['transmission', 'suspension', 'ev-hybrid'], title: 'Driveline & Differentials', blurb: 'Driveshafts, differentials and 4WD/AWD layouts.',
     decal: 'toolbox/decals/driveline.svg', path: 'bays/driveline/', status: 'open' },
   { id: 'ev-hybrid', category: 'electrical', related: ['electrical', 'brakes', 'engine', 'driveline'], title: 'EV & Hybrid', blurb: 'Battery packs, electric motors and regenerative braking.',
-    decal: 'toolbox/decals/ev-hybrid.svg', path: 'bays/ev-hybrid/', status: 'coming-soon' },
+    decal: 'toolbox/decals/ev-hybrid.svg', path: 'bays/ev-hybrid/', status: 'open' },
   { id: 'diagnostics', category: 'diagnostics', related: ['hydraulics', 'brakes', 'transmission', 'cooling', 'electrical', 'engine', 'fuel-ignition', 'diesel', 'pneumatics', 'suspension', 'driveline', 'ev-hybrid'], title: 'Diagnostics', blurb: 'Think like a tech: read codes and solve case files.',
     decal: 'toolbox/decals/diagnostics.svg', path: 'bays/diagnostics/', status: 'coming-soon' },
 ];

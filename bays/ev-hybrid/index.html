@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EV & Hybrid — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="ev-hybrid">
+<main id="main" class="wrap">
+  <h1>EV & Hybrid</h1>
+  <p>Electric and hybrid vehicles store energy in a big battery, drive with electric motors, and win back energy when braking. Three short stations with interactive demos and a quick inspection (quiz) after each. It helps to know the batteries and wiring from the <a href="../electrical/index.html">Electrical bay</a> and the friction brakes in the <a href="../brakes/index.html">Braking bay</a>.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'ev-hybrid';
+  const STATIONS = [
+    { id: 'battery-pack', title: 'The battery pack', href: 'stations/01-battery-pack.html', blurb: 'Wire cells in series and parallel, and see voltage, energy, range and charging.' },
+    { id: 'electric-motor', title: 'The electric motor', href: 'stations/02-electric-motor.html', blurb: 'Watch a rotating field turn a magnet, and compare the motor’s torque with an engine’s.' },
+    { id: 'regen-hybrids', title: 'Regeneration and hybrids', href: 'stations/03-regen-and-hybrids.html', blurb: 'Brake with the motor, then compare series and parallel hybrids.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/04-final-inspection.html', blurb: 'Ten questions to show what you learned.' }
+  ];
+  const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>
