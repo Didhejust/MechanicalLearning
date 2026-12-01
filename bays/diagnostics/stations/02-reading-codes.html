@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Reading codes — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="diagnostics" data-station="2">
+<main id="main" class="wrap">
+  <h1>Station 2: Reading codes</h1>
+  <div class="big-idea"><strong>Big idea</strong> A trouble code is a clue. Its five characters tell you which system noticed a problem, whether the code is generic or manufacturer-specific, and roughly where to look.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Every modern vehicle watches itself through <dfn data-term="obd">on-board diagnostics</dfn>. When it sees a fault, it stores a <dfn data-term="dtc">diagnostic trouble code</dfn> that a <dfn data-term="scan-tool">scan tool</dfn> can read. A code like <strong>P0420</strong> has parts:</p>
+      <ul>
+        <li><strong>P</strong>: the system. P is powertrain, B is body, C is chassis (brakes, steering, suspension) and U is network (modules talking to each other).</li>
+        <li><strong>0</strong>: 0 is a <dfn data-term="generic-code">generic code</dfn> that means the same on every make. 1 is a <dfn data-term="manufacturer-code">manufacturer code</dfn> that you must look up for that make.</li>
+        <li><strong>4</strong>: the subsystem. In P-codes, 3 is ignition or misfire and 4 is emission controls.</li>
+        <li><strong>20</strong>: the specific fault.</li>
+      </ul>
+      <p>A <dfn data-term="stored-code">stored code</dfn> is confirmed, while a <dfn data-term="pending-code">pending code</dfn> has been seen once. Scan tools can also show <dfn data-term="freeze-frame">freeze-frame</dfn> and <dfn data-term="live-data">live data</dfn>.</p>
+      <p>Try it: pick a vehicle, click its codes, and decode any code you like. Every known code links back to the station that explains the system. You can also clear the codes, but notice what happens when you drive again.</p>
+    </div>
+  </div>
+  
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>A code has five characters: system, generic or manufacturer, subsystem, and fault number.</li>
+    <li>P, B, C and U mean powertrain, body, chassis and network.</li>
+    <li>A code points to a system or circuit, not to the part to replace.</li>
+    <li>Clearing a code does not fix the fault. It comes back.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountScanToolRig } from '../rigs/scan-tool-rig.js';
+
+  const BAY_ID = 'diagnostics', CURRENT = 'reading-codes';
+  const STATIONS = [
+    { id: 'thinking', title: 'Thinking like a tech', href: '01-thinking-like-a-tech.html' },
+    { id: 'reading-codes', title: 'Reading codes', href: '02-reading-codes.html' },
+    { id: 'case-files', title: 'Case files', href: '03-case-files.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  mountScanToolRig(document.getElementById('rig'));
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

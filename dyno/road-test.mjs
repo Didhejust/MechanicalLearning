@@ -15,6 +15,8 @@ import * as PN from '../bays/pneumatics/rigs/physics.js';
 import * as SU from '../bays/suspension/rigs/physics.js';
 import * as DL from '../bays/driveline/rigs/physics.js';
 import * as EV from '../bays/ev-hybrid/rigs/physics.js';
+import * as DG from '../bays/diagnostics/rigs/physics.js';
+import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
 import * as EN from '../bays/engine/rigs/physics.js';
 
 import { BAYS, CATEGORIES } from '../toolbox/bay-board.js';
@@ -47,7 +49,9 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/driveline/index.html', 'bays/driveline/stations/01-driveshafts-and-u-joints.html', 'bays/driveline/stations/02-the-differential.html',
   'bays/driveline/stations/03-4wd-and-awd.html', 'bays/driveline/stations/04-final-inspection.html',
   'bays/ev-hybrid/index.html', 'bays/ev-hybrid/stations/01-battery-pack.html', 'bays/ev-hybrid/stations/02-electric-motor.html',
-  'bays/ev-hybrid/stations/03-regen-and-hybrids.html', 'bays/ev-hybrid/stations/04-final-inspection.html'];
+  'bays/ev-hybrid/stations/03-regen-and-hybrids.html', 'bays/ev-hybrid/stations/04-final-inspection.html',
+  'bays/diagnostics/index.html', 'bays/diagnostics/stations/01-thinking-like-a-tech.html', 'bays/diagnostics/stations/02-reading-codes.html',
+  'bays/diagnostics/stations/03-case-files.html', 'bays/diagnostics/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -352,6 +356,39 @@ async function scenarios(page, failures) {
   check((await page.textContent('#panel-hybrid #ro-path')) === 'Engine only', 'parallel hybrid cruises on the engine');
   await page.click('#hm-brake');
   check((await page.textContent('#panel-hybrid #ro-bat')).includes('charging'), 'braking charges the battery');
+  // Diagnostics bay: loop flowchart and example, scan tool decode + links, case 1 completes with the physics score
+  await page.goto(BASE + 'bays/diagnostics/stations/01-thinking-like-a-tech.html');
+  await page.click('[data-node="test"]');
+  check((await page.textContent('#loop-detail')).includes('Test the theory'), 'clicking a loop step explains it');
+  await page.click('#example-next'); await page.click('#example-next');
+  await page.click('#example-choice-1');
+  check((await page.textContent('#example-text')).includes('not a test'), 'replacing a part is called out as a bad test');
+  await page.click('#example-next');
+  for (let i = 0; i < 4; i++) await page.click('#example-choice-0');
+  await page.click('#example-next'); await page.click('#example-next');
+  check((await page.textContent('#example-text')).includes('Loop complete'), 'the worked example reaches the end');
+  await page.goto(BASE + 'bays/diagnostics/stations/02-reading-codes.html');
+  await page.click('#code-P0420');
+  check((await page.textContent('#decoded')).includes('Catalyst') && (await page.textContent('#decoded')).includes('Generic'), 'P0420 decodes as a generic catalyst code');
+  check((await page.getAttribute('#learn-link', 'href')) === '../../fuel-ignition/stations/03-emissions-and-check-engine.html', 'the code links to its station');
+  await page.fill('#code-input', 'P1000'); await page.click('#decode');
+  check((await page.textContent('#decoded')).includes('Manufacturer'), 'P1000 is manufacturer-specific');
+  await page.fill('#code-input', 'ZZ'); await page.click('#decode');
+  check((await page.textContent('#decoded')).includes('not a valid'), 'an invalid code is rejected politely');
+  await page.click('#clear');
+  check((await page.textContent('#code-list')).includes('No codes stored'), 'clearing codes empties the list');
+  await page.click('#rescan');
+  check((await page.locator('#code-P0420').count()) === 1, 'codes return after driving');
+  await page.goto(BASE + 'bays/diagnostics/stations/03-case-files.html');
+  await page.click('#case-spongy-brake');
+  check(await page.locator('#test-bleed').isDisabled(), 'bleeding is locked until the pedal is pumped');
+  await page.click('#test-pump');
+  check(!(await page.locator('#test-bleed').isDisabled()), 'bleeding unlocks after pumping');
+  await page.click('#test-bleed');
+  await page.check('#dx-air'); await page.click('#submit');
+  const dc = DCASES.find((c) => c.id === 'spongy-brake'), want = DG.scoreCase(dc, ['pump', 'bleed'], 'air').total;
+  check((await page.textContent('#score')).includes(`Score: ${want} out of 100`), `case 1 score matches the scoring logic (${want})`);
+  check((await page.locator('#result a[href$="hydraulics/stations/01-why-liquids.html"]').count()) === 1, 'the result links back to the matching station');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

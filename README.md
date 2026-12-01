@@ -1,6 +1,6 @@
 # MechanicalLearning
 
-Interactive lessons that teach how vehicle systems work, starting with **hydraulics** (how liquid under pressure lifts tons, stops cars and moves excavator arms). Built for people with no hydraulics background. The math is optional: flip the "Show the math" switch to see formulas with live numbers.
+Interactive lessons that teach how vehicle systems work, covering hydraulics, engines, brakes, drivetrains, electrical systems, EVs and diagnostics. Built for people with no hydraulics background. The math is optional: flip the "Show the math" switch to see formulas with live numbers.
 
 **Live site:** https://didhejust.github.io/MechanicalLearning/ (after GitHub Pages is enabled, see below)
 
@@ -8,13 +8,23 @@ Plain HTML, CSS and JavaScript (ES modules). No build step, no framework, no run
 
 ## Bays
 
-| Bay | What you can play with |
-| --- | --- |
-| [Hydraulic Systems](bays/hydraulics/) | Pascal's law, a full hydraulic circuit, jack, brakes, excavator, dump truck |
-| [Braking Systems](bays/brakes/) | Stopping distance, discs vs drums and brake fade, ABS |
-| [Transmissions](bays/transmission/) | Gear ratios, a five-speed gearbox you shift yourself, clutch and torque converter |
-| [Engine Cooling](bays/cooling/) | Heat balance, the coolant loop and its failures, antifreeze and pressure |
-| [Electrical & Charging](bays/electrical/) | Ohm's law, series/parallel circuits and fuses, battery and alternator |
+Thirteen bays, grouped on the home page by category.
+
+| Category | Bay | What you can play with |
+| --- | --- | --- |
+| Fluid Power | [Hydraulic Systems](bays/hydraulics/) | Pascal's law, a full hydraulic circuit, jack, brakes, excavator, dump truck |
+| Fluid Power | [Pneumatics & Air Brakes](bays/pneumatics/) | Air vs oil, compressor and governor, truck brake chain, spring brakes and fail-safe |
+| Engine | [Engine Basics](bays/engine/) | The four strokes, displacement and compression, torque and horsepower curves |
+| Engine | [Fuel, Ignition & Emissions](bays/fuel-ignition/) | Air-fuel ratio, spark timing and injection, oxygen sensors, converter and check-engine light |
+| Engine | [Diesel & Turbochargers](bays/diesel/) | Compression ignition, turbo lag and boost, DEF/SCR, soot filter and PTO |
+| Engine | [Engine Cooling](bays/cooling/) | Heat balance, the coolant loop and its failures, antifreeze and pressure |
+| Drivetrain | [Transmissions](bays/transmission/) | Gear ratios, a five-speed gearbox you shift yourself, clutch and torque converter |
+| Drivetrain | [Driveline & Differentials](bays/driveline/) | U-joint speed variation, the differential on a corner and on ice, 4WD and AWD |
+| Chassis | [Braking Systems](bays/brakes/) | Stopping distance, discs vs drums and brake fade, ABS |
+| Chassis | [Suspension & Steering](bays/suspension/) | Springs and shocks over a curb, alignment and tire wear, rack-and-pinion and power assist |
+| Electrical & EV | [Electrical & Charging](bays/electrical/) | Ohm's law, series/parallel circuits and fuses, battery and alternator |
+| Electrical & EV | [EV & Hybrid](bays/ev-hybrid/) | Battery pack, electric motor torque, regenerative braking, series vs parallel hybrids |
+| Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, six case files with scoring |
 
 ## Run locally
 

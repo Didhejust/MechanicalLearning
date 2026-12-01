@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Thinking like a tech — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="diagnostics" data-station="1">
+<main id="main" class="wrap">
+  <h1>Station 1: Thinking like a tech</h1>
+  <div class="big-idea"><strong>Big idea</strong> Good technicians do not guess. They run a loop: verify the problem, gather information, form a theory, test it, repair, and check the repair. When a test fails, they go around again.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p><dfn data-term="diagnosis">Diagnosis</dfn> means finding what is actually wrong. Owners report <dfn data-term="symptom">symptoms</dfn>, such as a noise or a light. The job is to find the <dfn data-term="root-cause">root cause</dfn> behind them.</p>
+      <p>That happens in a loop, the <dfn data-term="diagnostic-loop">diagnostic loop</dfn>: verify the complaint, gather information, form a <dfn data-term="theory">theory</dfn>, test the theory, repair, and verify the repair. If a test shows your theory was wrong, you go back to forming a new theory with the new evidence. That is not failure. It is the process working.</p>
+      <p>A good test can prove a theory right or wrong. Swapping parts to see what happens is not testing: it costs money and tells you little. Some tests, like a <dfn data-term="voltage-drop">voltage drop</dfn> reading, point straight at the problem.</p>
+      <p>Try it: click each step of the flowchart to read about it, then walk through the example. Make a wrong choice on purpose to see how the loop sends you back.</p>
+      <p class="callout"><strong>Safety first:</strong> before any test, make the vehicle safe. Park on level ground, chock the wheels, let hot parts cool, support lifted vehicles on jack stands, and treat the orange cables of an electric or hybrid car as live.</p>
+    </div>
+  </div>
+  
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Verify the complaint before you do anything else.</li>
+    <li>The loop is verify, gather information, theory, test, repair, verify.</li>
+    <li>A failed test sends you back to a new theory. That is normal.</li>
+    <li>Test before you replace parts, and always verify the repair.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountLoopRig } from '../rigs/loop-rig.js';
+
+  const BAY_ID = 'diagnostics', CURRENT = 'thinking';
+  const STATIONS = [
+    { id: 'thinking', title: 'Thinking like a tech', href: '01-thinking-like-a-tech.html' },
+    { id: 'reading-codes', title: 'Reading codes', href: '02-reading-codes.html' },
+    { id: 'case-files', title: 'Case files', href: '03-case-files.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  mountLoopRig(document.getElementById('rig'));
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

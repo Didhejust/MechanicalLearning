@@ -35,5 +35,5 @@ export const BAYS = [
   { id: 'ev-hybrid', category: 'electrical', related: ['electrical', 'brakes', 'engine', 'driveline'], title: 'EV & Hybrid', blurb: 'Battery packs, electric motors and regenerative braking.',
     decal: 'toolbox/decals/ev-hybrid.svg', path: 'bays/ev-hybrid/', status: 'open' },
   { id: 'diagnostics', category: 'diagnostics', related: ['hydraulics', 'brakes', 'transmission', 'cooling', 'electrical', 'engine', 'fuel-ignition', 'diesel', 'pneumatics', 'suspension', 'driveline', 'ev-hybrid'], title: 'Diagnostics', blurb: 'Think like a tech: read codes and solve case files.',
-    decal: 'toolbox/decals/diagnostics.svg', path: 'bays/diagnostics/', status: 'coming-soon' },
+    decal: 'toolbox/decals/diagnostics.svg', path: 'bays/diagnostics/', status: 'open' },
 ];
