@@ -21,7 +21,7 @@ export const BAYS = [
   { id: 'electrical', category: 'electrical', related: ['ev-hybrid', 'diagnostics'], title: 'Electrical & Charging', blurb: 'Batteries, alternators and the wiring that ties it together.',
     decal: 'toolbox/decals/electrical.svg', path: 'bays/electrical/', status: 'open' },
   { id: 'engine', category: 'engine', related: ['fuel-ignition', 'cooling', 'diesel', 'transmission'], title: 'Engine Basics', blurb: 'Four strokes, compression and what makes torque and horsepower.',
-    decal: 'toolbox/decals/engine.svg', path: 'bays/engine/', status: 'coming-soon' },
+    decal: 'toolbox/decals/engine.svg', path: 'bays/engine/', status: 'open' },
   { id: 'fuel-ignition', category: 'engine', related: ['engine', 'diagnostics', 'diesel'], title: 'Fuel, Ignition & Emissions', blurb: 'Air-fuel ratio, spark timing and how the exhaust gets cleaned.',
     decal: 'toolbox/decals/fuel-ignition.svg', path: 'bays/fuel-ignition/', status: 'coming-soon' },
   { id: 'diesel', category: 'engine', related: ['engine', 'hydraulics', 'pneumatics', 'fuel-ignition'], title: 'Diesel & Turbochargers', blurb: 'Compression ignition, boost and heavy-duty exhaust systems.',

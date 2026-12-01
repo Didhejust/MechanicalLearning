@@ -1,0 +1,21 @@
+// Parts of the single-cylinder cutaway (station 1).
+export const PARTS = {
+  piston: { name: 'Piston', does: 'Slides up and down in the cylinder. It squeezes the air-fuel mixture, then gets shoved down by the burning gas.',
+    analogy: 'Like the plunger of a bicycle pump, but pushed by an explosion instead of your hand.',
+    wrong: 'Worn rings let gas leak past the piston, so the engine loses power and burns oil.' },
+  crank: { name: 'Crankshaft and connecting rod', does: 'The rod joins the piston to the crankshaft. Together they turn up-and-down pushes into spinning.',
+    analogy: 'Like your leg pedalling a bicycle: your knee goes up and down, the pedals go round.',
+    wrong: 'A worn crankshaft bearing makes a deep knocking sound and can wreck the engine.' },
+  cam: { name: 'Camshaft', does: 'An egg-shaped lobe on the camshaft pushes each valve open at the right moment, then lets a spring close it. It turns once for every two turns of the crankshaft.',
+    analogy: 'Like the bumps on a music box cylinder, each bump plucks a note at exactly the right time.',
+    wrong: 'If the timing belt or chain slips, the valves open at the wrong time and the engine runs badly or not at all.' },
+  intake: { name: 'Intake valve', does: 'Opens to let fresh air and fuel into the cylinder, then closes tightly for compression and power.',
+    analogy: 'Like a front door that opens to let guests in, then locks.',
+    wrong: 'A valve that does not seal leaks pressure and loses compression, causing misfires.' },
+  exhaust: { name: 'Exhaust valve', does: 'Opens at the end of the power stroke so the piston can push the burned gas out.',
+    analogy: 'Like the back door that opens to let the smoke out.',
+    wrong: 'Exhaust valves run very hot. A burned valve causes a misfire and weak power.' },
+  plug: { name: 'Spark plug', does: 'Makes a spark that lights the squeezed mixture near the top of the compression stroke.',
+    analogy: 'Like the match that lights a campfire.',
+    wrong: 'A worn plug gives a weak spark, causing misfires and wasted fuel.' },
+};

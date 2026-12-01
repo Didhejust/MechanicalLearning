@@ -1,0 +1,21 @@
+// Plain-language definitions used by <dfn data-term="..."> in the engine bay.
+export const GLOSSARY = {
+  cylinder: 'A round tube in the engine block. The piston slides up and down inside it.',
+  piston: 'A metal plug that moves up and down in the cylinder. Burning fuel pushes it down.',
+  crankshaft: 'A bent shaft that turns the piston’s up-and-down motion into spinning motion.',
+  camshaft: 'A shaft with egg-shaped lobes that push the valves open at the right moments.',
+  valve: 'A plug-shaped door that opens to let air in (intake) or exhaust out (exhaust).',
+  'four-stroke': 'An engine cycle with four piston strokes: intake, compression, power, exhaust.',
+  tdc: 'Top dead centre. The highest point of the piston’s travel.',
+  bdc: 'Bottom dead centre. The lowest point of the piston’s travel.',
+  stroke: 'One trip of the piston from the top of the cylinder to the bottom, or back. Also the length of that trip.',
+  bore: 'The width (diameter) of the cylinder.',
+  displacement: 'The total volume the pistons sweep in all cylinders, usually in litres. A bigger number means a bigger engine.',
+  'compression-ratio': 'How much the air-fuel mixture is squeezed. 10:1 means it is squeezed to one tenth of its original volume.',
+  knock: 'A metallic pinging sound when fuel burns too early from heat and pressure instead of from the spark. It can damage the engine.',
+  octane: 'A fuel rating for how well it resists knock. Higher octane resists squeezing better.',
+  torque: 'A twisting force. It is what gets the car moving and what you feel as push.',
+  horsepower: 'A measure of how fast an engine does work. Horsepower = torque × rpm ÷ 5252 (torque in lb-ft).',
+  rpm: 'Revolutions per minute: how many times the crankshaft turns in a minute.',
+  redline: 'The highest rpm the maker says is safe for the engine.',
+};

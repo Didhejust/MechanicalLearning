@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Compression and displacement — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="engine" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: Compression and displacement</h1>
+  <div class="big-idea"><strong>Big idea</strong> Engine size (displacement) is how much air it can swallow. Compression ratio is how hard it squeezes that air. More of both means more power, until the fuel starts to knock.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p><dfn data-term="displacement">Displacement</dfn> is the volume the pistons sweep in all cylinders. A wider <dfn data-term="bore">bore</dfn>, a longer <dfn data-term="stroke">stroke</dfn> or more cylinders each make it bigger. A 2.0-litre four-cylinder sweeps about 2,000 cubic centimetres (cc).</p>
+      <p>The <dfn data-term="compression-ratio">compression ratio</dfn> compares the cylinder's volume with the piston at the bottom to its volume at the top. Squeezing harder pulls more energy out of each drop of fuel.</p>
+      <p>But hot, squeezed fuel can light by itself before the spark. That is <dfn data-term="knock">knock</dfn>, a pinging sound that can damage the engine. High-<dfn data-term="octane">octane</dfn> fuel resists knock, so high-compression engines need it.</p>
+      <p>Try it: change the sizes, then shrink the combustion chamber to raise the compression ratio. Switch fuels to see the knock limit move.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>One cylinder: V = π/4 × bore² × stroke = 0.7854 × <span id="m-b">0</span>² × <span id="m-s">0</span> ÷ 1000 = <span id="m-v">0</span> cc</p>
+<p>Engine: <span id="m-v2">0</span> cc × <span id="m-n">0</span> cylinders = <span id="m-d">0</span> cc = <span id="m-l">0</span> L</p>
+<p>Compression ratio = (swept + chamber) ÷ chamber = (<span id="m-v3">0</span> + <span id="m-c">0</span>) ÷ <span id="m-c2">0</span> = <span id="m-cr">0</span> : 1</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Displacement = swept volume of all cylinders.</li>
+    <li>Bigger bore, longer stroke or more cylinders all mean more displacement.</li>
+    <li>Compression ratio = (swept + chamber) ÷ chamber.</li>
+    <li>Too much squeeze for the fuel causes knock. Higher octane resists it.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountSizeRig } from '../rigs/size-rig.js';
+
+  const BAY_ID = 'engine', CURRENT = 'compression-displacement';
+  const STATIONS = [
+    { id: 'four-strokes', title: 'The four strokes', href: '01-four-strokes.html' },
+    { id: 'compression-displacement', title: 'Compression and displacement', href: '02-compression-and-displacement.html' },
+    { id: 'torque-power', title: 'Torque and horsepower', href: '03-torque-and-horsepower.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountSizeRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const set = (id, v) => { $(id).textContent = v; };
+    set('m-b', s.bore); set('m-s', s.stroke); set('m-v', s.swept.toFixed(0)); set('m-v2', s.swept.toFixed(0)); set('m-n', s.cyl);
+    set('m-d', s.disp.toFixed(0)); set('m-l', (s.disp / 1000).toFixed(2)); set('m-v3', s.swept.toFixed(0)); set('m-c', s.clear); set('m-c2', s.clear); set('m-cr', s.cr.toFixed(1));
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

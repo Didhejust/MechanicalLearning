@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Torque and horsepower — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="engine" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Torque and horsepower</h1>
+  <div class="big-idea"><strong>Big idea</strong> Torque is the twist that gets you moving. Horsepower is how fast the engine does work. Power is torque times engine speed.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p><dfn data-term="torque">Torque</dfn> is the twisting force at the crankshaft. <dfn data-term="horsepower">Horsepower</dfn> measures how quickly that force does work, so it also depends on the <dfn data-term="rpm">rpm</dfn>.</p>
+      <p>An engine's torque rises, peaks, then falls as it spins faster. Horsepower keeps climbing for longer because rpm keeps going up, until torque drops too fast. The top of the power curve is usually near the <dfn data-term="redline">redline</dfn>.</p>
+      <p>A pickup truck has big torque at low rpm for towing. A sports car makes its power high up the rev range. In lb-ft and hp the two lines always cross at 5252 rpm. That is a quirk of the units, not a magic number.</p>
+      <p>Try it: choose an engine, then drag on the chart or use the slider to move the cursor along the rpm axis.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Horsepower = torque (lb-ft) × rpm ÷ 5252</p>
+<p>= <span id="m-t">0</span> × <span id="m-r">0</span> ÷ 5252 = <span id="m-h">0</span> hp</p>
+<p>In kilowatts: <span id="m-h2">0</span> hp × 0.7457 = <span id="m-k">0</span> kW</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Power = torque × rpm (with a units constant of 5252 for lb-ft and hp).</li>
+    <li>Torque and horsepower lines cross at 5252 rpm.</li>
+    <li>Low-rpm torque is good for towing. High-rpm power is good for speed.</li>
+    <li>Peak power is at a higher rpm than peak torque.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountPowerRig } from '../rigs/power-rig.js';
+
+  const BAY_ID = 'engine', CURRENT = 'torque-power';
+  const STATIONS = [
+    { id: 'four-strokes', title: 'The four strokes', href: '01-four-strokes.html' },
+    { id: 'compression-displacement', title: 'Compression and displacement', href: '02-compression-and-displacement.html' },
+    { id: 'torque-power', title: 'Torque and horsepower', href: '03-torque-and-horsepower.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountPowerRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const set = (id, v) => { $(id).textContent = v; };
+    set('m-t', s.T.toFixed(0)); set('m-r', s.rpm.toLocaleString()); set('m-h', s.H.toFixed(0)); set('m-h2', s.H.toFixed(0)); set('m-k', s.KW.toFixed(0));
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

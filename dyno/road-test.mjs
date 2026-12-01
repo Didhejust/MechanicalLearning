@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import * as P from '../bays/hydraulics/rigs/physics.js';
 import * as B from '../bays/brakes/rigs/physics.js';
+import * as EN from '../bays/engine/rigs/physics.js';
 
 import { BAYS, CATEGORIES } from '../toolbox/bay-board.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -25,7 +26,10 @@ if (!BASE) {
 
 const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stations/01-why-liquids.html',
   'bays/hydraulics/stations/02-pascals-law.html', 'bays/hydraulics/stations/03-the-circuit.html',
-  'bays/hydraulics/stations/04-real-world.html', 'bays/hydraulics/stations/05-final-inspection.html'];
+  'bays/hydraulics/stations/04-real-world.html', 'bays/hydraulics/stations/05-final-inspection.html',
+  // phase 2 bays
+  'bays/engine/index.html', 'bays/engine/stations/01-four-strokes.html', 'bays/engine/stations/02-compression-and-displacement.html',
+  'bays/engine/stations/03-torque-and-horsepower.html', 'bays/engine/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -154,6 +158,26 @@ async function scenarios(page, failures) {
   check((await page.textContent('#ro-net')).startsWith('-'), 'battery drains at idle with heavy loads');
   await page.fill('#sl-rpm input', '5000'); await page.waitForTimeout(500);
   check(!(await page.textContent('#ro-net')).startsWith('-'), 'battery stops draining at high rpm');
+  // Engine bay: strokes step in order with valves closed during power; displacement + hp match physics
+  await page.goto(BASE + 'bays/engine/stations/01-four-strokes.html');
+  await page.click('#next-stroke');
+  check((await page.textContent('#ro-stroke')) === 'Compression', 'next stroke goes Intake -> Compression');
+  await page.click('#next-stroke');
+  check((await page.textContent('#ro-stroke')) === 'Power' && (await page.textContent('#ro-iv')) === 'Closed' && (await page.textContent('#ro-ev')) === 'Closed', 'power stroke has both valves closed');
+  await page.click('#next-stroke'); await page.click('#next-stroke');
+  check((await page.textContent('#ro-stroke')) === 'Intake', 'strokes wrap around after exhaust');
+  await page.goto(BASE + 'bays/engine/stations/02-compression-and-displacement.html');
+  await page.fill('#sl-bore input', '100'); await page.fill('#sl-stroke input', '90'); await page.fill('#sl-cyl input', '6'); await page.fill('#sl-clear input', '60');
+  const dispShown = Number((await page.textContent('#ro-disp')).match(/\((\d+) cc\)/)[1]);
+  check(dispShown === Math.round(EN.displacement(100, 90, 6)), `engine displacement ${dispShown} matches physics`);
+  check((await page.textContent('#ro-cr')).startsWith(EN.compressionRatio(EN.cylinderVolumeCc(100, 90), 60).toFixed(1)), 'compression ratio matches physics');
+  await page.fill('#sl-clear input', '35'); await page.click('#oct-87');
+  check((await page.textContent('#knock-msg')).includes('Knock risk'), 'knock warning at high compression on 87');
+  await page.goto(BASE + 'bays/engine/stations/03-torque-and-horsepower.html');
+  await page.click('#eng-sport'); await page.fill('#sl-rpm input', '6000');
+  const hpShown = Number((await page.textContent('#ro-hp')).replace(/[^\d]/g, ''));
+  check(hpShown === Math.round(EN.horsepower(EN.torqueFor('sport', 6000), 6000)), `hp readout ${hpShown} matches physics`);
+  // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');
   for (let i = 0; i < 3; i++) { await page.click('.inspection .choice >> nth=1'); await page.click('.inspection .btn'); }
