@@ -55,3 +55,5 @@ body.show-math .math { display: block; }
 dfn { font-style: normal; border-bottom: 2px dotted var(--accent); cursor: help; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 [hidden] { display: none !important; }
+.category, .related-bays { margin-top: 2rem; }
+.category > h2, .related-bays > h2 { font-size: 1.4rem; margin-bottom: .6rem; }

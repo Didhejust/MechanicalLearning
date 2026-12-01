@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import * as P from '../bays/hydraulics/rigs/physics.js';
 import * as B from '../bays/brakes/rigs/physics.js';
 
+import { BAYS, CATEGORIES } from '../toolbox/bay-board.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shots = process.env.SHOTS || mkdtempSync(join(tmpdir(), 'road-test-'));
@@ -56,8 +57,12 @@ async function scenarios(page, failures) {
   const check = (cond, msg) => { if (!cond) failures.push(msg); };
   // Home: coming-soon cards are not links
   await page.goto(BASE + 'index.html');
-  check((await page.locator('a.card').count()) === 5, 'all five bays are links on the home page');
-  check((await page.locator('.coming-soon').count()) === 0, 'no bays left under construction');
+  const nOpen = BAYS.filter((b) => b.status === 'open').length;
+  check((await page.locator('a.card').count()) === nOpen, `${nOpen} open bays are links on the home page`);
+  check((await page.locator('.coming-soon').count()) === BAYS.length - nOpen, 'coming-soon cards match registry');
+  check((await page.locator('section.category').count()) === CATEGORIES.filter((c) => BAYS.some((b) => b.category === c.id)).length, 'one section per category');
+  await page.goto(BASE + 'bays/brakes/index.html');
+  check((await page.locator('.related-bays .card').count()) >= 1, 'brakes overview has related bays');
 
   // Station 2: slider values match physics readout
   await page.goto(BASE + 'bays/hydraulics/stations/02-pascals-law.html');
