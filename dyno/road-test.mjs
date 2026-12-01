@@ -12,6 +12,11 @@ import * as B from '../bays/brakes/rigs/physics.js';
 import * as FI from '../bays/fuel-ignition/rigs/physics.js';
 import * as DI from '../bays/diesel/rigs/physics.js';
 import * as PN from '../bays/pneumatics/rigs/physics.js';
+import * as SU from '../bays/suspension/rigs/physics.js';
+import * as DL from '../bays/driveline/rigs/physics.js';
+import * as EV from '../bays/ev-hybrid/rigs/physics.js';
+import * as DG from '../bays/diagnostics/rigs/physics.js';
+import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
 import * as EN from '../bays/engine/rigs/physics.js';
 
 import { BAYS, CATEGORIES } from '../toolbox/bay-board.js';
@@ -38,7 +43,15 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/diesel/index.html', 'bays/diesel/stations/01-compression-ignition.html', 'bays/diesel/stations/02-turbocharger.html',
   'bays/diesel/stations/03-heavy-duty-systems.html', 'bays/diesel/stations/04-final-inspection.html',
   'bays/pneumatics/index.html', 'bays/pneumatics/stations/01-air-vs-oil.html', 'bays/pneumatics/stations/02-service-brakes.html',
-  'bays/pneumatics/stations/03-spring-brakes-fail-safe.html', 'bays/pneumatics/stations/04-final-inspection.html'];
+  'bays/pneumatics/stations/03-spring-brakes-fail-safe.html', 'bays/pneumatics/stations/04-final-inspection.html',
+  'bays/suspension/index.html', 'bays/suspension/stations/01-springs-and-shocks.html', 'bays/suspension/stations/02-alignment.html',
+  'bays/suspension/stations/03-steering-systems.html', 'bays/suspension/stations/04-final-inspection.html',
+  'bays/driveline/index.html', 'bays/driveline/stations/01-driveshafts-and-u-joints.html', 'bays/driveline/stations/02-the-differential.html',
+  'bays/driveline/stations/03-4wd-and-awd.html', 'bays/driveline/stations/04-final-inspection.html',
+  'bays/ev-hybrid/index.html', 'bays/ev-hybrid/stations/01-battery-pack.html', 'bays/ev-hybrid/stations/02-electric-motor.html',
+  'bays/ev-hybrid/stations/03-regen-and-hybrids.html', 'bays/ev-hybrid/stations/04-final-inspection.html',
+  'bays/diagnostics/index.html', 'bays/diagnostics/stations/01-thinking-like-a-tech.html', 'bays/diagnostics/stations/02-reading-codes.html',
+  'bays/diagnostics/stations/03-case-files.html', 'bays/diagnostics/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -262,6 +275,120 @@ async function scenarios(page, failures) {
   check((await page.textContent('#ro-state')) === 'Stopped', 'spring brakes stop the truck');
   await page.click('#reset'); await page.fill('#sl-leak input', '0'); await page.click('#park');
   check((await page.textContent('#spring-msg')).includes('hiss'), 'parking knob explains the hiss');
+  // Suspension bay: ride numbers match physics, alignment symptoms, steering ratio and assist
+  await page.goto(BASE + 'bays/suspension/stations/01-springs-and-shocks.html');
+  await page.fill('#sl-k input', '25'); await page.fill('#sl-c input', '300'); await page.fill('#sl-mass input', '400');
+  check((await page.textContent('#ro-hz')) === `${SU.naturalFreqHz(25000, 400).toFixed(2)} Hz`, 'bounce frequency matches physics');
+  check((await page.textContent('#ro-feel')) === 'Bouncy', 'low damping feels bouncy');
+  await page.fill('#sl-c input', '2200');
+  check((await page.textContent('#ro-feel')) === 'Well damped', 'moderate damping is well damped');
+  await page.click('#curb'); await page.waitForTimeout(500);
+  await page.goto(BASE + 'bays/suspension/stations/02-alignment.html');
+  await page.click('#p-curb');
+  check((await page.textContent('#ro-pull')) === 'To the left', 'curb hit pulls left');
+  check((await page.textContent('#ro-wearL')).includes('outer'), 'positive camber wears the outer edge');
+  await page.click('#p-toe');
+  check((await page.textContent('#ro-wearL')).includes('feathered'), 'toe causes feathered wear');
+  await page.click('#p-spec');
+  check((await page.textContent('#ro-pull')) === 'Straight' && (await page.textContent('#ro-life')) === '100%', 'factory settings track straight with full tire life');
+  await page.goto(BASE + 'bays/suspension/stations/03-steering-systems.html');
+  await page.fill('#sl-ratio input', '16'); await page.fill('#sl-hw input', '320');
+  check((await page.textContent('#ro-road')) === '20.0°', 'road wheel angle is steering wheel angle over ratio');
+  await page.click('#tab-assist'); await page.click('#as-hydraulic');
+  const effOn = Number((await page.textContent('#panel-assist #ro-effort')).replace(/[^\d.]/g, ''));
+  await page.click('#power');
+  const effOff = Number((await page.textContent('#panel-assist #ro-effort')).replace(/[^\d.]/g, ''));
+  check(effOff > effOn * 4, `engine off makes hydraulic steering much heavier (${effOn} -> ${effOff})`);
+  // Driveline bay: u-joint variation, paired joints, diff speeds and ice, 4WD binding
+  await page.goto(BASE + 'bays/driveline/stations/01-driveshafts-and-u-joints.html');
+  await page.fill('#sl-angle input', '20');
+  const varShown = Number((await page.textContent('#ro-var')).replace('%', ''));
+  check(Math.abs(varShown - DL.speedVariationPct(20)) < 0.6, `u-joint variation ${varShown}% matches physics`);
+  await page.click('#second');
+  check(Number((await page.textContent('#ro-var')).replace('%', '')) < 0.5, 'a second aligned joint cancels the variation');
+  await page.click('#phase-bad');
+  check(Number((await page.textContent('#ro-var')).replace('%', '')) > varShown, 'twisted yokes make it worse');
+  await page.fill('#sl-speed input', '100'); await page.fill('#sl-ratio input', '3.5');
+  check((await page.textContent('#ro-shaft')).replace(/[^\d]/g, '') === String(Math.round(DL.driveshaftRpm(DL.wheelRpmFromSpeed(100), 3.5))), 'driveshaft rpm matches physics');
+  await page.goto(BASE + 'bays/driveline/stations/02-the-differential.html');
+  await page.fill('#sl-radius input', '10');
+  const lw = Number((await page.textContent('#ro-left')).replace(/[^\d]/g, '')), rw = Number((await page.textContent('#ro-right')).replace(/[^\d]/g, ''));
+  check(rw > lw, `outer (right) wheel ${rw} rpm is faster than inner ${lw} rpm in a left turn`);
+  await page.click('#dt-locker');
+  check((await page.textContent('#ro-left')) === (await page.textContent('#ro-right')), 'locker forces equal wheel speeds');
+  await page.click('#sc-ice'); await page.click('#dt-open');
+  check((await page.textContent('#ro-go')) === 'STUCK', 'open diff with one wheel on ice is stuck');
+  await page.click('#dt-lsd');
+  check((await page.textContent('#ro-go')) === 'Moves', 'limited-slip pulls away from ice');
+  await page.goto(BASE + 'bays/driveline/stations/03-4wd-and-awd.html');
+  await page.click('#lay-4wd'); await page.click('#sf-pavement'); await page.fill('#sl-radius input', '8');
+  check((await page.textContent('#ro-bind')) === 'BINDING', 'part-time 4WD binds on pavement in a tight turn');
+  await page.click('#sf-snow'); await page.fill('#sl-radius input', '20');
+  check((await page.textContent('#ro-bind')) === 'Fine', 'part-time 4WD is fine on snow in a gentle turn');
+  await page.click('#lay-awd'); await page.click('#ice-front');
+  const split = (await page.textContent('#ro-split')).split('/').map((x) => Number(x.replace(/[^\d]/g, '')));
+  check(split[1] > split[0], 'AWD sends more torque to the rear when the front is on ice');
+  // EV & hybrid bay: pack numbers match physics, motor torque from zero rpm, regen and hybrid flows
+  await page.goto(BASE + 'bays/ev-hybrid/stations/01-battery-pack.html');
+  await page.fill('#sl-series input', '108'); await page.fill('#sl-parallel input', '36'); await page.fill('#sl-speed input', '90');
+  check((await page.textContent('#ro-kwh')) === `${EV.packKwh(108, 36).toFixed(1)} kWh`, 'pack energy matches physics');
+  check((await page.textContent('#ro-volts')) === `${Math.round(EV.packVoltage(108))} V` && (await page.textContent('#ro-hv')) === 'HIGH VOLTAGE', 'pack voltage and HV label');
+  const rng = (t) => Number(t.replace(/[^\d]/g, ''));
+  const r1 = rng(await page.textContent('#ro-range')); await page.fill('#sl-parallel input', '70');
+  check(rng(await page.textContent('#ro-range')) > r1, 'more parallel cells gives more range');
+  await page.goto(BASE + 'bays/ev-hybrid/stations/02-electric-motor.html');
+  await page.fill('#sl-rpm input', '0');
+  check((await page.textContent('#ro-mtq')) === '320 N·m' && (await page.textContent('#ro-etq')).includes('Idling'), 'motor torque is full at zero rpm while the engine idles');
+  await page.fill('#sl-rpm input', '9000');
+  check(rng(await page.textContent('#ro-mtq')) < 160, 'motor torque falls above base speed');
+  await page.goto(BASE + 'bays/ev-hybrid/stations/03-regen-and-hybrids.html');
+  await page.click('#p-reset'); await page.click('#p-accel'); await page.waitForTimeout(4500);
+  check(rng(await page.textContent('#panel-drive #ro-speed')) > 5, 'EV accelerates');
+  await page.click('#p-gentle'); await page.waitForTimeout(1500);
+  check(rng(await page.textContent('#panel-drive #ro-regen')) > 0, 'regen force while braking');
+  await page.click('#regen'); await page.waitForTimeout(600);
+  check((await page.textContent('#panel-drive #ro-regen')) === '0 N', 'no regen when it is turned off');
+  await page.click('#tab-hybrid'); await page.click('#hy-series'); await page.click('#hm-launch');
+  check((await page.textContent('#panel-hybrid #ro-eng')) === 'OFF', 'series hybrid launches electric with the engine off');
+  await page.click('#hm-cruise');
+  check((await page.textContent('#panel-hybrid #ro-bat')).includes('charging'), 'series hybrid engine charges the battery at cruise');
+  await page.click('#hy-parallel');
+  check((await page.textContent('#panel-hybrid #ro-path')) === 'Engine only', 'parallel hybrid cruises on the engine');
+  await page.click('#hm-brake');
+  check((await page.textContent('#panel-hybrid #ro-bat')).includes('charging'), 'braking charges the battery');
+  // Diagnostics bay: loop flowchart and example, scan tool decode + links, case 1 completes with the physics score
+  await page.goto(BASE + 'bays/diagnostics/stations/01-thinking-like-a-tech.html');
+  await page.click('[data-node="test"]');
+  check((await page.textContent('#loop-detail')).includes('Test the theory'), 'clicking a loop step explains it');
+  await page.click('#example-next'); await page.click('#example-next');
+  await page.click('#example-choice-1');
+  check((await page.textContent('#example-text')).includes('not a test'), 'replacing a part is called out as a bad test');
+  await page.click('#example-next');
+  for (let i = 0; i < 4; i++) await page.click('#example-choice-0');
+  await page.click('#example-next'); await page.click('#example-next');
+  check((await page.textContent('#example-text')).includes('Loop complete'), 'the worked example reaches the end');
+  await page.goto(BASE + 'bays/diagnostics/stations/02-reading-codes.html');
+  await page.click('#code-P0420');
+  check((await page.textContent('#decoded')).includes('Catalyst') && (await page.textContent('#decoded')).includes('Generic'), 'P0420 decodes as a generic catalyst code');
+  check((await page.getAttribute('#learn-link', 'href')) === '../../fuel-ignition/stations/03-emissions-and-check-engine.html', 'the code links to its station');
+  await page.fill('#code-input', 'P1000'); await page.click('#decode');
+  check((await page.textContent('#decoded')).includes('Manufacturer'), 'P1000 is manufacturer-specific');
+  await page.fill('#code-input', 'ZZ'); await page.click('#decode');
+  check((await page.textContent('#decoded')).includes('not a valid'), 'an invalid code is rejected politely');
+  await page.click('#clear');
+  check((await page.textContent('#code-list')).includes('No codes stored'), 'clearing codes empties the list');
+  await page.click('#rescan');
+  check((await page.locator('#code-P0420').count()) === 1, 'codes return after driving');
+  await page.goto(BASE + 'bays/diagnostics/stations/03-case-files.html');
+  await page.click('#case-spongy-brake');
+  check(await page.locator('#test-bleed').isDisabled(), 'bleeding is locked until the pedal is pumped');
+  await page.click('#test-pump');
+  check(!(await page.locator('#test-bleed').isDisabled()), 'bleeding unlocks after pumping');
+  await page.click('#test-bleed');
+  await page.check('#dx-air'); await page.click('#submit');
+  const dc = DCASES.find((c) => c.id === 'spongy-brake'), want = DG.scoreCase(dc, ['pump', 'bleed'], 'air').total;
+  check((await page.textContent('#score')).includes(`Score: ${want} out of 100`), `case 1 score matches the scoring logic (${want})`);
+  check((await page.locator('#result a[href$="hydraulics/stations/01-why-liquids.html"]').count()) === 1, 'the result links back to the matching station');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

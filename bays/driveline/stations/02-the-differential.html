@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: The differential — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="driveline" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: The differential</h1>
+  <div class="big-idea"><strong>Big idea</strong> When a car turns, the outside wheel travels farther than the inside wheel, so it has to spin faster. The differential lets both wheels turn at different speeds while still driving them.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Take a corner and the wheels follow two different circles. The outer wheel covers more distance in the same time, so it must turn faster. A solid axle would force both wheels to turn at the same speed, and one tire would have to drag.</p>
+      <p>The <dfn data-term="differential">differential</dfn> fixes this. The <dfn data-term="ring-and-pinion">pinion and ring gear</dfn> turn a <dfn data-term="carrier">carrier</dfn> that holds <dfn data-term="spider-gears">spider gears</dfn>. The carrier turns at the average of the two wheel speeds, and the spider gears spin to allow one side to go faster than the other.</p>
+      <p>The catch is that an <dfn data-term="open-differential">open differential</dfn> always sends equal torque to both wheels. If one wheel is on ice, that wheel can only take a tiny torque, so the wheel with grip gets the same tiny amount. A <dfn data-term="limited-slip">limited-slip</dfn> differential resists the speed difference so the grippy wheel can still deliver torque (its <dfn data-term="torque-bias">torque bias</dfn>). A <dfn data-term="locker">locker</dfn> forces both wheels to turn together, which is great for traction but makes tight turns on pavement scrub the tires.</p>
+      <p>Try it: in <em>Cornering</em>, shrink the radius and watch the wheel speeds and the spider gears. In <em>One wheel on ice</em>, compare the three differentials.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Wheel speeds in a turn: outer = v × (R + track ÷ 2) ÷ R and inner = v × (R − track ÷ 2) ÷ R, with the track 1.6 m.</p>
+<p>Carrier speed = (left + right) ÷ 2 = <span id="m-c">0</span> rpm. Spider gear spin = (left − right) ÷ 2 = <span id="m-sp">0</span> rpm.</p>
+<p>Open differential torque per wheel = the smaller of half the input torque and the grip limit of the weaker wheel: left <span id="m-tl">0</span> N·m, right <span id="m-tr">0</span> N·m.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>The outside wheel turns faster than the inside wheel in a turn.</li>
+    <li>The carrier turns at the average of the two wheel speeds. The spider gears spin only when the wheels differ.</li>
+    <li>An open differential gives equal torque to both wheels, so one wheel on ice can leave the car stuck.</li>
+    <li>Limited-slip and locking differentials send more torque to the wheel with grip, but a locker scrubs the tires in turns on pavement.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountDifferentialRig } from '../rigs/differential-rig.js';
+
+  const BAY_ID = 'driveline', CURRENT = 'differential';
+  const STATIONS = [
+    { id: 'ujoints', title: 'Driveshafts and U-joints', href: '01-driveshafts-and-u-joints.html' },
+    { id: 'differential', title: 'The differential', href: '02-the-differential.html' },
+    { id: '4wd-awd', title: '4WD and AWD', href: '03-4wd-and-awd.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountDifferentialRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-c').textContent = Math.round(s.carrier); $('m-sp').textContent = Math.round(Math.abs(s.spider));
+    $('m-tl').textContent = Math.round(s.tl); $('m-tr').textContent = Math.round(s.tr);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

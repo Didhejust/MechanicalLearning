@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Case files — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="diagnostics" data-station="3">
+<main id="main" class="wrap">
+  <h1>Station 3: Case files</h1>
+  <div class="big-idea"><strong>Big idea</strong> Now you do the diagnosing. Read the complaint, choose tests, and make your call. You are scored on being right, on gathering the key evidence, and on not wasting time.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Each case file starts with a customer complaint. You choose which tests to run. Every test takes workshop time, and some tests only unlock after an earlier one. A test result can either point toward the cause or <dfn data-term="rule-out">rule something out</dfn>, and both are useful. Tests that tell you nothing waste time.</p>
+      <p>When you are ready, choose your diagnosis. You get most of the points for being right, and extra for finding the key evidence without wasting minutes. A correct guess without the evidence earns only half marks. If you are wrong, you see what the evidence really pointed to.</p>
+      <p>Every case links back to the stations that explain the system. You might want to visit those bays first, or come back to them afterwards.</p>
+      <p class="callout"><strong>Safety:</strong> these cases are practice. In a real workshop each test involves safety steps: hot coolant, spinning fans, stored air pressure, jack stands and high-voltage cables all need the right procedure.</p>
+    </div>
+  </div>
+  
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Choose tests that can prove or rule out a theory.</li>
+    <li>Rule-out tests are valuable. Tests that tell you nothing waste time.</li>
+    <li>Gather the key evidence before you decide.</li>
+    <li>Every case links back to the stations that explain the system.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountCasePlayer } from '../rigs/case-player.js';
+  import { CASES } from '../specs/cases.js';
+
+  const BAY_ID = 'diagnostics', CURRENT = 'case-files';
+  const STATIONS = [
+    { id: 'thinking', title: 'Thinking like a tech', href: '01-thinking-like-a-tech.html' },
+    { id: 'reading-codes', title: 'Reading codes', href: '02-reading-codes.html' },
+    { id: 'case-files', title: 'Case files', href: '03-case-files.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  mountCasePlayer(document.getElementById('rig'), CASES);
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

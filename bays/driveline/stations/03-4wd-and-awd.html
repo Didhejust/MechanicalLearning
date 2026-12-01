@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: 4WD and AWD — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="driveline" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: 4WD and AWD</h1>
+  <div class="big-idea"><strong>Big idea</strong> Four-wheel drive and all-wheel drive send power to both axles for better grip. The way they share power decides where each one works best.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Which wheels get power? <strong>FWD</strong> drives the front axle, <strong>RWD</strong> drives the rear. <dfn data-term="four-wheel-drive">Four-wheel drive</dfn> (4WD) and <dfn data-term="all-wheel-drive">all-wheel drive</dfn> (AWD) drive both axles.</p>
+      <p>A <dfn data-term="transfer-case">transfer case</dfn> splits power between the front and rear driveshafts. In a part-time 4WD system it locks the two together, so front and rear always turn at the same speed. That is perfect on mud, snow and gravel.</p>
+      <p>But in a turn the front axle follows a bigger circle than the rear, so it needs to turn a little faster. On dry pavement the tires cannot slip enough, so the driveline winds up like a twisted rubber band. This is <dfn data-term="binding">binding</dfn>, and it can hop and damage parts.</p>
+      <p>AWD systems add a <dfn data-term="center-differential">center differential</dfn> or a clutch so the axles can turn at different speeds, and they send torque to the axle that has grip. That makes AWD safe on any surface.</p>
+      <p>Try it: choose each drivetrain, change the surface, tighten the turn, and put ice under the front wheels.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Front axle path ÷ rear axle path = √(R² + L²) ÷ R, where R is the turn radius and L is the wheelbase (2.7 m). For R = <span id="m-r">0</span> m that is <span id="m-m">0</span>% farther.</p>
+<p>Wind-up ≈ mismatch × grip = <span id="m-m2">0</span> × <span id="m-g">0</span> = <span id="m-l">0</span> (above about 2 it binds).</p>
+<p>AWD front share = front grip ÷ (front grip + rear grip), limited to 10–90%.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>FWD drives the front axle, RWD the rear, and 4WD and AWD drive both.</li>
+    <li>Part-time 4WD locks the axles together, so use it on slippery ground only.</li>
+    <li>A locked center binds on dry pavement in turns because the front axle travels farther.</li>
+    <li>AWD shifts torque to the axle with grip and lets the axles turn at different speeds.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountAwdRig } from '../rigs/awd-rig.js';
+
+  const BAY_ID = 'driveline', CURRENT = '4wd-awd';
+  const STATIONS = [
+    { id: 'ujoints', title: 'Driveshafts and U-joints', href: '01-driveshafts-and-u-joints.html' },
+    { id: 'differential', title: 'The differential', href: '02-the-differential.html' },
+    { id: '4wd-awd', title: '4WD and AWD', href: '03-4wd-and-awd.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountAwdRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-r').textContent = s.radius; $('m-m').textContent = s.mm.toFixed(1); $('m-m2').textContent = s.mm.toFixed(1);
+    $('m-g').textContent = ({ pavement: 0.9, gravel: 0.5, snow: 0.25 })[s.surface]; $('m-l').textContent = s.lvl.toFixed(1);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

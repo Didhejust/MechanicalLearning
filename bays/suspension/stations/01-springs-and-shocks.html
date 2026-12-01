@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Springs and shocks — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="suspension" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Springs and shocks</h1>
+  <div class="big-idea"><strong>Big idea</strong> A spring holds the car up and soaks up bumps. A shock absorber stops the spring bouncing. The two work together to keep the ride calm and the tire on the road.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>When a wheel hits a bump it moves up fast. The <dfn data-term="spring">spring</dfn> squashes so the car body does not have to jump with it. A stiffer spring (higher <dfn data-term="spring-rate">spring rate</dfn>) squashes less and bounces faster.</p>
+      <p>A spring alone would keep bouncing for a long time, like a pogo stick. The <dfn data-term="shock-absorber">shock absorber</dfn> pushes oil through small holes to provide <dfn data-term="damping">damping</dfn>, which removes the bounce energy as heat. The right amount, shown by the <dfn data-term="damping-ratio">damping ratio</dfn>, lets the body overshoot a little and then settle fast.</p>
+      <p>The heavy body is the <dfn data-term="sprung-mass">sprung mass</dfn>. The wheel and tire are <dfn data-term="unsprung-mass">unsprung mass</dfn>. How fast the body bounces on its own is its <dfn data-term="natural-frequency">natural frequency</dfn>.</p>
+      <p>Try it: press <em>Hit a curb</em>, then make the damping very low and very high and see how the black body line follows the road line.</p>
+      <p class="callout"><strong>Safety:</strong> a compressed coil spring stores a lot of energy. Never take a spring off a suspension without the proper spring compressor. Never get under a car supported only by a jack. Use jack stands on solid ground.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Natural frequency f = (1 ÷ 2π) × √(k ÷ m) = (1 ÷ 2π) × √(<span id="m-k">0</span> ÷ <span id="m-m">0</span>) = <span id="m-f">0</span> Hz</p>
+<p>Damping ratio ζ = c ÷ (2 × √(k × m)) = <span id="m-c">0</span> ÷ (2 × √(<span id="m-k2">0</span> × <span id="m-m2">0</span>)) = <span id="m-z">0</span></p>
+<p>Spring rate k is in newtons per metre (N/mm × 1000), mass m in kilograms and damping c in N·s/m.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>The spring holds the car up and absorbs bumps. The shock absorber stops the bouncing.</li>
+    <li>A stiffer spring raises the bounce frequency.</li>
+    <li>Too little damping is bouncy. Too much damping is harsh.</li>
+    <li>Lighter unsprung mass lets the tire follow the road better.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountRideRig } from '../rigs/ride-rig.js';
+
+  const BAY_ID = 'suspension', CURRENT = 'springs-shocks';
+  const STATIONS = [
+    { id: 'springs-shocks', title: 'Springs and shocks', href: '01-springs-and-shocks.html' },
+    { id: 'alignment', title: 'Wheel alignment', href: '02-alignment.html' },
+    { id: 'steering-systems', title: 'Steering systems', href: '03-steering-systems.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountRideRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const k = s.k * 1000; $('m-k').textContent = k.toLocaleString(); $('m-k2').textContent = k.toLocaleString(); $('m-m').textContent = s.m; $('m-m2').textContent = s.m;
+    $('m-f').textContent = s.hz.toFixed(2); $('m-c').textContent = s.c.toLocaleString(); $('m-z').textContent = s.zeta.toFixed(2);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

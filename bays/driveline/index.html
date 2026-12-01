@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driveline & Differentials — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="driveline">
+<main id="main" class="wrap">
+  <h1>Driveline & Differentials</h1>
+  <p>The driveline carries power from the transmission to the wheels, lets the wheels turn at different speeds in a corner, and shares power between axles in 4WD and AWD. Three short stations with interactive demos and a quick inspection (quiz) after each. It helps to know how the <a href="../transmission/index.html">Transmission bay</a> gets power out of the engine first.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'driveline';
+  const STATIONS = [
+    { id: 'ujoints', title: 'Driveshafts and U-joints', href: 'stations/01-driveshafts-and-u-joints.html', blurb: 'Bend a driveshaft and watch the speed wobble, then cancel it with a second joint.' },
+    { id: 'differential', title: 'The differential', href: 'stations/02-the-differential.html', blurb: 'Corner with an open, limited-slip or locking differential, then try one wheel on ice.' },
+    { id: '4wd-awd', title: '4WD and AWD', href: 'stations/03-4wd-and-awd.html', blurb: 'Compare FWD, RWD, 4WD and AWD, and feel part-time 4WD bind on pavement.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/04-final-inspection.html', blurb: 'Ten questions to show what you learned.' }
+  ];
+  const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>

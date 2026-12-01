@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: The battery pack — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="ev-hybrid" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: The battery pack</h1>
+  <div class="big-idea"><strong>Big idea</strong> An EV battery pack is thousands of small cells wired together. Cells in series add voltage and strings in parallel add energy, and the pack carries high voltage that needs special respect.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>A <dfn data-term="battery-pack">battery pack</dfn> is built from small <dfn data-term="cell">cells</dfn> of about 3.7 volts. Wiring cells end to end in <dfn data-term="series">series</dfn> adds their <dfn data-term="voltage">voltages</dfn>, so about 108 of them make roughly 400 V. Wiring strings side by side in <dfn data-term="parallel">parallel</dfn> adds <dfn data-term="capacity-kwh">capacity</dfn> without changing the voltage.</p>
+      <p>More energy means more <dfn data-term="range">range</dfn>, but the extra cells also add weight, and <dfn data-term="consumption">consumption</dfn> rises with speed and weight. That is why doubling the battery does not quite double the range.</p>
+      <p>A <dfn data-term="bms">battery management system</dfn> watches every group of cells. <dfn data-term="contactor">Contactors</dfn> connect the pack to the car and open when the car is off or after a crash. The cables are coloured orange, because anything above about 60 V is <dfn data-term="high-voltage">high voltage</dfn>.</p>
+      <p>Try it: change the series and parallel cell counts, the highway speed and the charger power. Click the parts in the diagram to learn about them.</p>
+      <p class="callout"><strong>Safety:</strong> the <dfn data-term="orange-cable">orange cables</dfn> in an EV or hybrid carry hundreds of volts and can kill. Never touch, cut or probe them. Only trained technicians should work on the high-voltage system, using a lockout, insulated gloves and a <dfn data-term="service-disconnect">service disconnect</dfn>. After a crash, treat the car as live even if it is switched off.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Pack voltage = cells in series × 3.7 V = <span id="m-s">0</span> × 3.7 = <span id="m-v">0</span> V</p>
+<p>Energy = series × parallel × 3.7 V × 5 Ah ÷ 1000 = <span id="m-s2">0</span> × <span id="m-p">0</span> × 3.7 × 5 ÷ 1000 = <span id="m-e">0</span> kWh</p>
+<p>Range = energy × 90% usable ÷ consumption = <span id="m-e2">0</span> × 0.9 ÷ <span id="m-c">0</span> kWh per 1000 km = <span id="m-r">0</span> km</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Cells in series add voltage. Cells in parallel add capacity.</li>
+    <li>Energy in kWh sets the range, but extra weight and speed use it up faster.</li>
+    <li>Above about 60 volts DC counts as high voltage. In an EV the cables are orange.</li>
+    <li>Only trained people should work on the high-voltage system, with it locked out.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountPackRig } from '../rigs/pack-rig.js';
+
+  const BAY_ID = 'ev-hybrid', CURRENT = 'battery-pack';
+  const STATIONS = [
+    { id: 'battery-pack', title: 'The battery pack', href: '01-battery-pack.html' },
+    { id: 'electric-motor', title: 'The electric motor', href: '02-electric-motor.html' },
+    { id: 'regen-hybrids', title: 'Regeneration and hybrids', href: '03-regen-and-hybrids.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountPackRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-s').textContent = s.s; $('m-s2').textContent = s.s; $('m-p').textContent = s.p; $('m-v').textContent = Math.round(s.volts); $('m-e').textContent = s.kwh.toFixed(1); $('m-e2').textContent = s.kwh.toFixed(1);
+    $('m-c').textContent = (s.wh).toFixed(0); $('m-r').textContent = Math.round(s.range);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

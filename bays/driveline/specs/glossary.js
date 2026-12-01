@@ -1,0 +1,23 @@
+// Plain-language definitions used by <dfn data-term="..."> in the driveline and differentials bay.
+export const GLOSSARY = {
+  driveline: 'Everything that carries power from the transmission to the wheels: driveshaft, joints, differential and axles.',
+  driveshaft: 'A spinning tube that carries power from the transmission to the differential at the back (or front) axle.',
+  'u-joint': 'Universal joint. A cross-shaped joint that lets a shaft keep spinning even when it bends at an angle.',
+  'joint-angle': 'How far a universal joint is bent. Bigger angles make the speed vary more.',
+  'speed-variation': 'The output of a bent U-joint speeds up and slows down twice every turn even though the input turns steadily.',
+  'cv-joint': 'Constant-velocity joint. A joint design that keeps the output speed steady even when bent. Used on front-wheel-drive axles.',
+  'final-drive': 'The last gear reduction in the driveline: a pinion gear driving a ring gear in the differential. It multiplies torque and slows rotation.',
+  'ring-and-pinion': 'The pair of gears at the heart of the final drive. The small pinion turns the large ring gear and turns the power through 90 degrees.',
+  differential: 'A gearbox between the two wheels on an axle that lets them turn at different speeds while both receive power.',
+  'spider-gears': 'Small gears inside the differential carrier. They spin only when the two wheels turn at different speeds.',
+  carrier: 'The cage that holds the spider gears. The ring gear drives it, so it turns at the average speed of the two wheels.',
+  'open-differential': 'A differential that always splits torque equally. If one wheel has little grip, both wheels get only that little torque.',
+  'limited-slip': 'A differential that resists a big speed difference, so the wheel with more grip can still deliver torque.',
+  locker: 'A differential that locks both wheels to turn at the same speed. Great for traction, but it makes tight turns on pavement scrub the tires.',
+  'torque-bias': 'How much more torque a limited-slip differential can send to the wheel with grip compared with the one without.',
+  'four-wheel-drive': '4WD. A driveline that sends power to both axles. Part-time systems lock the front and rear together for off-road use.',
+  'all-wheel-drive': 'AWD. A driveline that sends power to all four wheels all the time, using a center differential or clutch that can shift torque as needed.',
+  'transfer-case': 'A gearbox on a 4WD vehicle that splits power between the front and rear driveshafts.',
+  'center-differential': 'A differential between the front and rear axles that lets them turn at different speeds in a turn.',
+  binding: 'Driveline wind-up when front and rear axles are forced to turn together on grippy ground in a turn. It feels like the vehicle hopping or fighting you.',
+};

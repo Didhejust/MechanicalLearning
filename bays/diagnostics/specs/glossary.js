@@ -1,0 +1,21 @@
+// Plain-language definitions used by <dfn data-term="..."> in the diagnostics bay.
+export const GLOSSARY = {
+  diagnosis: 'Working out what is actually wrong with a vehicle, using evidence and tests instead of guesses.',
+  'diagnostic-loop': 'The repeating cycle of verify, gather information, form a theory, test it, repair and verify again.',
+  symptom: 'What the owner notices: a noise, a light, a vibration or a smell. It is not the same as the cause.',
+  'root-cause': 'The real reason a problem happens. Fixing the root cause stops it coming back.',
+  theory: 'Your best idea of what is wrong, based on the evidence so far. A good theory can be tested.',
+  'voltage-drop': 'The voltage lost along a wire or connection while current flows. A big drop means high resistance.',
+  obd: 'On-board diagnostics. The system in every modern car that watches itself and stores trouble codes.',
+  'scan-tool': 'A handheld or phone-linked device that plugs into the car’s diagnostic port to read codes and live data.',
+  dtc: 'Diagnostic trouble code. A five-character code like P0420 that the computer stores when it finds a fault.',
+  'generic-code': 'A code that means the same on every make of vehicle.',
+  'manufacturer-code': 'A code that each maker defines for itself, so you must look it up for that make.',
+  'pending-code': 'A code the computer has seen once but has not confirmed yet. It may become a stored code if the fault happens again.',
+  'stored-code': 'A confirmed fault code. It usually turns on the check-engine light.',
+  'freeze-frame': 'A snapshot of the engine conditions at the moment the fault was recorded: speed, load, temperature and more.',
+  'live-data': 'Sensor readings shown by the scan tool as the engine runs, such as fuel trims and oxygen sensor voltage.',
+  'parasitic-draw': 'Current that keeps flowing out of the battery when the vehicle is off, which can flatten the battery overnight.',
+  'rule-out': 'A test that shows something is not the problem. That is useful information too.',
+  'service-information': 'The maker’s repair manuals, wiring diagrams and bulletins used to diagnose a specific vehicle.',
+};

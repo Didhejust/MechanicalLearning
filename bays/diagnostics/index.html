@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnostics — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="diagnostics">
+<main id="main" class="wrap">
+  <h1>Diagnostics</h1>
+  <p>Diagnosis is thinking: working out what is really wrong from evidence. Three short stations with interactive demos and a quick inspection (quiz) after each. This bay works best after you have visited a few of the others, because every case file links back to the system it is about. Start with the <a href="../brakes/index.html">Braking</a>, <a href="../cooling/index.html">Cooling</a> or <a href="../electrical/index.html">Electrical</a> bay if you are new.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'diagnostics';
+  const STATIONS = [
+    { id: 'thinking', title: 'Thinking like a tech', href: 'stations/01-thinking-like-a-tech.html', blurb: 'Walk through the diagnostic loop and see why guessing is expensive.' },
+    { id: 'reading-codes', title: 'Reading codes', href: 'stations/02-reading-codes.html', blurb: 'Use a mock scan tool to read and decode trouble codes on four vehicles.' },
+    { id: 'case-files', title: 'Case files', href: 'stations/03-case-files.html', blurb: 'Six real-world problems: choose tests, read results, and make your diagnosis.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/04-final-inspection.html', blurb: 'Ten questions to show what you learned.' }
+  ];
+  const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>

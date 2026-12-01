@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: The electric motor — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="ev-hybrid" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: The electric motor</h1>
+  <div class="big-idea"><strong>Big idea</strong> An electric motor has no explosions. Three alternating currents make a magnetic field that rotates, and a magnet inside follows it. It gives full torque from zero rpm.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Inside the <dfn data-term="stator">stator</dfn> are coils. The <dfn data-term="inverter">inverter</dfn> turns the battery's DC into <dfn data-term="three-phase">three-phase</dfn> AC, three currents each a third of a cycle apart. Together they create a magnetic field that rotates around the stator. The magnet in the <dfn data-term="rotor">rotor</dfn> follows the field, and the faster the supply frequency, the faster the motor spins.</p>
+      <p>A <dfn data-term="torque-curve">torque curve</dfn> shows what the motor can deliver at each speed. An electric motor gives its maximum torque right from zero rpm and holds it up to the <dfn data-term="base-speed">base speed</dfn>. After that it is limited by power, so torque falls as speed rises. A combustion engine has to rev up before it makes its best torque and cannot idle below a few hundred rpm.</p>
+      <p>Because the motor works over such a wide speed range, most EVs use a <dfn data-term="single-speed">single-speed</dfn> reduction gear and no gear changes. Compare the curves with the engines from the Engine bay.</p>
+      <p>Try it: move the motor speed slider, press Play on the animation, and pick different engines to compare.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Power = torque × speed. Motor: <span id="m-t">0</span> N·m × <span id="m-w">0</span> rpm × 2π ÷ 60 = <span id="m-k">0</span> kW</p>
+<p>Field speed = 120 × frequency ÷ poles. With 4 poles at <span id="m-f">0</span> Hz that is <span id="m-w2">0</span> rpm.</p>
+<p>Road speed = motor rpm ÷ 9 × tire circumference. Here: <span id="m-v">0</span> km/h.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Three-phase currents make a rotating magnetic field, and the rotor follows it.</li>
+    <li>An electric motor gives full torque from zero rpm.</li>
+    <li>Above the base speed, power is the limit and torque falls.</li>
+    <li>A wide speed range means one fixed gear is enough.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountMotorRig } from '../rigs/motor-rig.js';
+
+  const BAY_ID = 'ev-hybrid', CURRENT = 'electric-motor';
+  const STATIONS = [
+    { id: 'battery-pack', title: 'The battery pack', href: '01-battery-pack.html' },
+    { id: 'electric-motor', title: 'The electric motor', href: '02-electric-motor.html' },
+    { id: 'regen-hybrids', title: 'Regeneration and hybrids', href: '03-regen-and-hybrids.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountMotorRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const kw = s.mt * s.rpm * 2 * Math.PI / 60 / 1000, f = s.rpm * 4 / 120;
+    $('m-t').textContent = s.mt.toFixed(0); $('m-w').textContent = s.rpm.toLocaleString(); $('m-w2').textContent = s.rpm.toLocaleString(); $('m-k').textContent = kw.toFixed(0); $('m-f').textContent = f.toFixed(0);
+    $('m-v').textContent = (s.rpm / 9 * 2 * Math.PI * 0.33 * 60 / 1000).toFixed(0);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

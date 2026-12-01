@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Regeneration and hybrids — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="ev-hybrid" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Regeneration and hybrids</h1>
+  <div class="big-idea"><strong>Big idea</strong> When you slow down, an electric motor can run backwards as a generator and put energy back in the battery. Hybrids combine an engine and a motor in different ways to save fuel.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p><dfn data-term="regenerative-braking">Regenerative braking</dfn> uses the motor as a generator. It resists the car's motion, slows the car and sends power back to the battery. It works best at moderate braking and speed. It fades at very low speeds, and a full battery (<dfn data-term="soc">state of charge</dfn> near 100%) cannot take any more.</p>
+      <p>For stronger braking the car uses its friction brakes too. The computer does this <dfn data-term="blended-braking">blended braking</dfn> so the pedal always feels the same. Read more about friction brakes in the <a href="../../brakes/index.html">Braking bay</a>.</p>
+      <p>A <dfn data-term="hybrid">hybrid</dfn> adds a battery and motor to an engine. In a <dfn data-term="series-hybrid">series hybrid</dfn> the engine only turns a generator, and the motor alone drives the wheels. In a <dfn data-term="parallel-hybrid">parallel hybrid</dfn> both the engine and the motor can drive the wheels, together or separately.</p>
+      <p>Try it: on the first tab, accelerate, coast and brake with regen on and off. On the second tab, compare the two hybrid types in each driving mode.</p>
+      <p class="callout"><strong>Safety:</strong> a hybrid can start its engine at any moment and its orange cables carry high voltage, so never assume a quiet car is off.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Energy in the moving car = ½ × mass × speed². For a 1600 kg car at 100 km/h that is about 0.17 kWh.</p>
+<p>Energy recovered ≈ 70% of the speed energy lost, because of losses in the motor, inverter and battery. Now: <span id="m-rec">0</span> Wh recovered so far.</p>
+<p>Power flows in a hybrid: wheel power = engine power sent directly + motor power × 90%.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Regeneration turns braking energy back into battery charge.</li>
+    <li>Friction brakes blend in for hard braking, low speed and a full battery.</li>
+    <li>A series hybrid drives the wheels only with the motor. A parallel hybrid can use the engine, the motor, or both.</li>
+    <li>Hybrids save fuel by switching the engine off at low load and recovering braking energy.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountRegenRig } from '../rigs/regen-rig.js';
+
+  const BAY_ID = 'ev-hybrid', CURRENT = 'regen-hybrids';
+  const STATIONS = [
+    { id: 'battery-pack', title: 'The battery pack', href: '01-battery-pack.html' },
+    { id: 'electric-motor', title: 'The electric motor', href: '02-electric-motor.html' },
+    { id: 'regen-hybrids', title: 'Regeneration and hybrids', href: '03-regen-and-hybrids.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  mountRegenRig(document.getElementById('rig'), { onUpdate: (s) => { document.getElementById('m-rec').textContent = (s.recoveredKwh * 1000).toFixed(0); } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>
