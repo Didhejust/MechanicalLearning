@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suspension & Steering — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="suspension">
+<main id="main" class="wrap">
+  <h1>Suspension & Steering</h1>
+  <p>Springs and shocks keep the tires on the road and the ride smooth, alignment keeps the car going straight, and the steering gear turns the wheels. Three short stations with interactive demos and a quick inspection (quiz) after each. Power steering uses hydraulics, so the <a href="../hydraulics/index.html">Hydraulics bay</a> is a good partner to this one.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'suspension';
+  const STATIONS = [
+    { id: 'springs-shocks', title: 'Springs and shocks', href: 'stations/01-springs-and-shocks.html', blurb: 'Drive over a curb and tune the spring and damper.' },
+    { id: 'alignment', title: 'Wheel alignment', href: 'stations/02-alignment.html', blurb: 'Set camber, caster and toe and see how tires wear and the car pulls.' },
+    { id: 'steering-systems', title: 'Steering systems', href: 'stations/03-steering-systems.html', blurb: 'Turn a rack and pinion and compare manual, hydraulic and electric assist.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/04-final-inspection.html', blurb: 'Ten questions to show what you learned.' }
+  ];
+  const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>

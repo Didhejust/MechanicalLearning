@@ -29,7 +29,7 @@ export const BAYS = [
   { id: 'pneumatics', category: 'fluid-power', related: ['hydraulics', 'brakes', 'diesel'], title: 'Pneumatics & Air Brakes', blurb: 'Compressed air, truck brakes and why spring brakes fail safe.',
     decal: 'toolbox/decals/pneumatics.svg', path: 'bays/pneumatics/', status: 'open' },
   { id: 'suspension', category: 'chassis', related: ['hydraulics', 'brakes', 'driveline'], title: 'Suspension & Steering', blurb: 'Springs, shocks, alignment and how the wheels turn.',
-    decal: 'toolbox/decals/suspension.svg', path: 'bays/suspension/', status: 'coming-soon' },
+    decal: 'toolbox/decals/suspension.svg', path: 'bays/suspension/', status: 'open' },
   { id: 'driveline', category: 'drivetrain', related: ['transmission', 'suspension', 'ev-hybrid'], title: 'Driveline & Differentials', blurb: 'Driveshafts, differentials and 4WD/AWD layouts.',
     decal: 'toolbox/decals/driveline.svg', path: 'bays/driveline/', status: 'coming-soon' },
   { id: 'ev-hybrid', category: 'electrical', related: ['electrical', 'brakes', 'engine', 'driveline'], title: 'EV & Hybrid', blurb: 'Battery packs, electric motors and regenerative braking.',

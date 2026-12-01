@@ -12,6 +12,7 @@ import * as B from '../bays/brakes/rigs/physics.js';
 import * as FI from '../bays/fuel-ignition/rigs/physics.js';
 import * as DI from '../bays/diesel/rigs/physics.js';
 import * as PN from '../bays/pneumatics/rigs/physics.js';
+import * as SU from '../bays/suspension/rigs/physics.js';
 import * as EN from '../bays/engine/rigs/physics.js';
 
 import { BAYS, CATEGORIES } from '../toolbox/bay-board.js';
@@ -38,7 +39,9 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/diesel/index.html', 'bays/diesel/stations/01-compression-ignition.html', 'bays/diesel/stations/02-turbocharger.html',
   'bays/diesel/stations/03-heavy-duty-systems.html', 'bays/diesel/stations/04-final-inspection.html',
   'bays/pneumatics/index.html', 'bays/pneumatics/stations/01-air-vs-oil.html', 'bays/pneumatics/stations/02-service-brakes.html',
-  'bays/pneumatics/stations/03-spring-brakes-fail-safe.html', 'bays/pneumatics/stations/04-final-inspection.html'];
+  'bays/pneumatics/stations/03-spring-brakes-fail-safe.html', 'bays/pneumatics/stations/04-final-inspection.html',
+  'bays/suspension/index.html', 'bays/suspension/stations/01-springs-and-shocks.html', 'bays/suspension/stations/02-alignment.html',
+  'bays/suspension/stations/03-steering-systems.html', 'bays/suspension/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -262,6 +265,30 @@ async function scenarios(page, failures) {
   check((await page.textContent('#ro-state')) === 'Stopped', 'spring brakes stop the truck');
   await page.click('#reset'); await page.fill('#sl-leak input', '0'); await page.click('#park');
   check((await page.textContent('#spring-msg')).includes('hiss'), 'parking knob explains the hiss');
+  // Suspension bay: ride numbers match physics, alignment symptoms, steering ratio and assist
+  await page.goto(BASE + 'bays/suspension/stations/01-springs-and-shocks.html');
+  await page.fill('#sl-k input', '25'); await page.fill('#sl-c input', '300'); await page.fill('#sl-mass input', '400');
+  check((await page.textContent('#ro-hz')) === `${SU.naturalFreqHz(25000, 400).toFixed(2)} Hz`, 'bounce frequency matches physics');
+  check((await page.textContent('#ro-feel')) === 'Bouncy', 'low damping feels bouncy');
+  await page.fill('#sl-c input', '2200');
+  check((await page.textContent('#ro-feel')) === 'Well damped', 'moderate damping is well damped');
+  await page.click('#curb'); await page.waitForTimeout(500);
+  await page.goto(BASE + 'bays/suspension/stations/02-alignment.html');
+  await page.click('#p-curb');
+  check((await page.textContent('#ro-pull')) === 'To the left', 'curb hit pulls left');
+  check((await page.textContent('#ro-wearL')).includes('outer'), 'positive camber wears the outer edge');
+  await page.click('#p-toe');
+  check((await page.textContent('#ro-wearL')).includes('feathered'), 'toe causes feathered wear');
+  await page.click('#p-spec');
+  check((await page.textContent('#ro-pull')) === 'Straight' && (await page.textContent('#ro-life')) === '100%', 'factory settings track straight with full tire life');
+  await page.goto(BASE + 'bays/suspension/stations/03-steering-systems.html');
+  await page.fill('#sl-ratio input', '16'); await page.fill('#sl-hw input', '320');
+  check((await page.textContent('#ro-road')) === '20.0°', 'road wheel angle is steering wheel angle over ratio');
+  await page.click('#tab-assist'); await page.click('#as-hydraulic');
+  const effOn = Number((await page.textContent('#panel-assist #ro-effort')).replace(/[^\d.]/g, ''));
+  await page.click('#power');
+  const effOff = Number((await page.textContent('#panel-assist #ro-effort')).replace(/[^\d.]/g, ''));
+  check(effOff > effOn * 4, `engine off makes hydraulic steering much heavier (${effOn} -> ${effOff})`);
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

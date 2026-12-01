@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Wheel alignment — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="suspension" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: Wheel alignment</h1>
+  <div class="big-idea"><strong>Big idea</strong> Alignment is three small angles: camber, caster and toe. If they are off, tires wear out early and the car may pull to one side.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p><strong><dfn data-term="camber">Camber</dfn></strong> is the tilt of the wheel seen from the front. Too much tilt loads one edge of the tire and wears it faster.</p>
+      <p><strong><dfn data-term="caster">Caster</dfn></strong> is the tilt of the steering pivot seen from the side. Like a shopping trolley wheel, it makes the wheels trail behind their pivot and return to straight. The car pulls toward the side with <em>less</em> caster.</p>
+      <p><strong><dfn data-term="toe">Toe</dfn></strong> is whether the fronts of the wheels point slightly together (toe-in) or apart (toe-out) seen from above. If toe is off, the tires scrub sideways and wear with <dfn data-term="feathering">feathering</dfn>.</p>
+      <p>Correct <dfn data-term="alignment">alignment</dfn> keeps the car straight and the <dfn data-term="tire-wear">tire wear</dfn> even. A car pulls toward the side with <em>more</em> positive camber. Hitting a curb or driving over a pothole can knock the alignment out.</p>
+      <p>Try it: press the presets, then adjust the sliders and watch the wear bars and the symptoms.</p>
+      <p class="callout"><strong>Safety:</strong> always support a lifted car on jack stands, never on a jack alone, and wear eye protection when working near suspension parts.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Car pulls toward the side with the larger value of: (left camber − right camber) × 0.5 + (right caster − left caster) × 0.3. This model gives <span id="m-p">0</span>.</p>
+<p>Tire life ≈ 100% × e<sup>(−0.3 × camber − 1.8 × toe)</sup> using the worse wheel: <span id="m-l">0</span>%.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Camber is the wheel’s tilt from the front, caster is the pivot’s tilt from the side, toe is the angle from above.</li>
+    <li>Wear on one edge usually means camber. Feathered wear usually means toe.</li>
+    <li>The car pulls toward the side with more positive camber or less caster.</li>
+    <li>A pothole or curb can throw the alignment out.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountAlignmentRig } from '../rigs/alignment-rig.js';
+
+  const BAY_ID = 'suspension', CURRENT = 'alignment';
+  const STATIONS = [
+    { id: 'springs-shocks', title: 'Springs and shocks', href: '01-springs-and-shocks.html' },
+    { id: 'alignment', title: 'Wheel alignment', href: '02-alignment.html' },
+    { id: 'steering-systems', title: 'Steering systems', href: '03-steering-systems.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountAlignmentRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-p').textContent = s.pull.direction === 'none' ? 'no pull' : 'pull ' + s.pull.direction; $('m-l').textContent = s.life;
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

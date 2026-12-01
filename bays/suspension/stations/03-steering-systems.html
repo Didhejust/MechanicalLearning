@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Steering systems — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="suspension" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Steering systems</h1>
+  <div class="big-idea"><strong>Big idea</strong> A small gear (the pinion) slides a toothed bar (the rack) to turn the wheels. Power steering adds hydraulic or electric help so it is light to turn.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>In a <dfn data-term="rack-and-pinion">rack-and-pinion</dfn> system the steering wheel turns a small gear, the pinion. The pinion slides a toothed bar, the rack, sideways. <dfn data-term="tie-rod">Tie rods</dfn> at each end push and pull the wheels.</p>
+      <p>The <dfn data-term="steering-ratio">steering ratio</dfn> says how far you turn the wheel for each degree the road wheels turn. A ratio of 16:1 needs about three turns <dfn data-term="lock-to-lock">lock to lock</dfn>. Turning the wheels more gives a smaller <dfn data-term="turning-radius">turning radius</dfn>.</p>
+      <p><dfn data-term="power-steering">Power steering</dfn> adds force. <dfn data-term="hydraulic-assist">Hydraulic assist</dfn> uses an engine-driven pump and fluid pressure on a piston in the rack, just like the circuit in the Hydraulics bay. <dfn data-term="electric-assist">Electric assist</dfn> uses an electric motor and a computer, which can reduce the help at higher speeds.</p>
+      <p>Try it: on the first tab, turn the wheel and change the ratio. On the second tab, switch the type, change the speed, and turn off the power.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Road wheel angle = steering wheel angle ÷ ratio. Rack travel ≈ pinion radius × angle in radians (about 8 mm of rack per radian of pinion).</p>
+<p>Turning radius R = wheelbase ÷ tan(road wheel angle) = 2.7 m ÷ tan(<span id="m-a">0</span>°) = <span id="m-r">0</span></p>
+<p>Lock to lock turns = 2 × ratio × 35° ÷ 360° = <span id="m-t">0</span> turns</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>A rack-and-pinion turns steering wheel rotation into sideways rack movement.</li>
+    <li>The steering ratio sets how quick or slow the steering feels.</li>
+    <li>More road wheel angle means a tighter turning circle.</li>
+    <li>Hydraulic assist needs the engine running. Electric assist is tuned by speed.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountSteeringRig } from '../rigs/steering-rig.js';
+
+  const BAY_ID = 'suspension', CURRENT = 'steering-systems';
+  const STATIONS = [
+    { id: 'springs-shocks', title: 'Springs and shocks', href: '01-springs-and-shocks.html' },
+    { id: 'alignment', title: 'Wheel alignment', href: '02-alignment.html' },
+    { id: 'steering-systems', title: 'Steering systems', href: '03-steering-systems.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountSteeringRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-a').textContent = Math.abs(s.road).toFixed(1); $('m-r').textContent = s.rad === Infinity ? 'straight' : s.rad.toFixed(1) + ' m';
+    $('m-t').textContent = (2 * s.ratio * 35 / 360).toFixed(1);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>
