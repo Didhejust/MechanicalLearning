@@ -2,6 +2,7 @@
 // Pages set <body data-root="../" data-bay="hydraulics" data-station="2" data-station-title="..." data-math>.
 import { BAYS, CATEGORIES } from './bay-board.js';
 import { mountMathToggle } from './tools/math-toggle.js';
+import { getProgress, isPassed } from './tools/station-nav.js';
 
 const root = document.body.dataset.root || './';
 const THEME_KEY = 'ml:theme';
@@ -51,12 +52,18 @@ function buildFooter() {
   return f;
 }
 
+function progressText(b) {
+  if (isPassed(b.id)) return '★ Passed inspection';
+  const n = getProgress(b.id).length;
+  return n ? `${n} of ${b.stations} stations done` : 'Open';
+}
+
 function cardFor(b) {
   const li = document.createElement('li');
   const open = b.status === 'open';
   const inner = `<img src="${root}${b.decal}" alt="" width="56" height="56">
     <h3>${b.title}</h3><p>${b.blurb}</p>
-    <span class="tag">${open ? 'Open' : 'Bay under construction'}</span>`;
+    <span class="tag${open && isPassed(b.id) ? ' done' : ''}">${open ? progressText(b) : 'Bay under construction'}</span>`;
   if (open) li.innerHTML = `<a class="card" href="${root}${b.path}index.html">${inner}</a>`;
   else li.innerHTML = `<div class="card coming-soon" aria-disabled="true">${inner}</div>`;
   return li;
@@ -95,6 +102,20 @@ function renderRelated() {
   }
   main.append(sec);
 }
+
+// Diagrams keep a readable size on phones: each rig SVG sits in a wrapper that scrolls sideways when the screen is narrower than the drawing.
+function wrapSvg(svg) {
+  if (svg.parentElement && svg.parentElement.classList.contains('svg-scroll')) return;
+  const box = document.createElement('div'); box.className = 'svg-scroll';
+  box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Diagram. Scrolls sideways on small screens.');
+  const hint = document.createElement('p'); hint.className = 'svg-hint'; hint.hidden = true; hint.setAttribute('aria-hidden', 'true'); hint.textContent = '↔ Swipe the diagram sideways to see all of it';
+  svg.replaceWith(box); box.append(svg); box.after(hint);
+  const sync = () => { const over = box.scrollWidth > box.clientWidth + 1; hint.hidden = !over; if (over) box.tabIndex = 0; else box.removeAttribute('tabindex'); };
+  if ('ResizeObserver' in window) new ResizeObserver(sync).observe(box); else sync();
+}
+function wrapAllSvgs(root) { root.querySelectorAll('.rig svg').forEach(wrapSvg); }
+wrapAllSvgs(document);
+new MutationObserver((list) => { for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('svg') && n.closest('.rig')) wrapSvg(n); else wrapAllSvgs(n); } }).observe(document.body, { childList: true, subtree: true });
 
 const skip = document.createElement('a');
 skip.className = 'skip-link'; skip.href = '#main'; skip.textContent = 'Skip to main content';

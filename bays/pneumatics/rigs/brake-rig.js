@@ -9,7 +9,7 @@ import * as P from './physics.js';
 const SUPPLY = 120;
 export function mountBrakeRig(host, { onUpdate } = {}) {
   host.classList.add('rig');
-  const svg = el('svg', { viewBox: '0 0 640 380', role: 'img', 'aria-label': 'Air brake chain. The brake pedal opens the treadle valve, air flows from the tank to the brake chamber, the chamber pushes a rod that turns a slack adjuster and an S-cam, and the cam spreads two brake shoes against the drum.' });
+  const svg = el('svg', { viewBox: '0 0 640 380', role: 'group', 'aria-label': 'Air brake chain. The brake pedal opens the treadle valve, air flows from the tank to the brake chamber, the chamber pushes a rod that turns a slack adjuster and an S-cam, and the cam spreads two brake shoes against the drum.' });
   host.append(svg);
   const st = { pedal: 0, area: 30, stroke: 1.0, len: 15 };
   const controls = document.createElement('div'); controls.className = 'controls';

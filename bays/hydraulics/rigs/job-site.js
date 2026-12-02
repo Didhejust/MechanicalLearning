@@ -311,7 +311,7 @@ export function mountJobSite(host) {
   });
   function select(i, focus) {
     current = i;
-    sims.forEach((s, n) => { const on = n === i; s.tab.setAttribute('aria-selected', String(on)); s.tab.setAttribute('aria-pressed', String(on)); s.tab.tabIndex = on ? 0 : -1; s.panel.hidden = !on; });
+    sims.forEach((s, n) => { const on = n === i; s.tab.setAttribute('aria-selected', String(on)); s.tab.tabIndex = on ? 0 : -1; s.panel.hidden = !on; });
     sims[i].render();
     if (focus) sims[i].tab.focus();
   }

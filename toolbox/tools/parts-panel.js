@@ -6,9 +6,9 @@ export function mountPartsPanel(el, parts) {
   el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Part details'); el.tabIndex = -1;
   function show(id, { focus = true } = {}) {
     const p = parts[id]; if (!p) return;
-    el.innerHTML = `<h3></h3><dl><dt>What it does</dt><dd></dd><dt>Everyday comparison</dt><dd></dd><dt>What goes wrong</dt><dd></dd></dl>
+    el.innerHTML = `<h2></h2><dl><dt>What it does</dt><dd></dd><dt>Everyday comparison</dt><dd></dd><dt>What goes wrong</dt><dd></dd></dl>
       <button type="button" class="btn secondary">Close</button>`;
-    el.querySelector('h3').textContent = p.name;
+    el.querySelector('h2').textContent = p.name;
     const dd = el.querySelectorAll('dd');
     dd[0].textContent = p.does; dd[1].textContent = p.analogy; dd[2].textContent = p.wrong;
     el.querySelector('button').addEventListener('click', hide);

@@ -12,7 +12,7 @@ const RAD = Math.PI / 180, SPEED = 10, TIRE_R = 0.33, ICE = 50, GRIP = 600;
 const TYPE_LABEL = { open: 'Open differential', lsd: 'Limited-slip', locker: 'Locker' };
 export function mountDifferentialRig(host, { onUpdate } = {}) {
   host.classList.add('rig');
-  const svg = el('svg', { viewBox: '0 0 640 490', role: 'img', 'aria-label': 'Left: a car seen from above turning left, with the speed of each rear wheel. Right: a cutaway of the differential showing the pinion, ring gear, carrier, spider gears and two side gears, and bars for the torque each wheel can use.' });
+  const svg = el('svg', { viewBox: '0 0 640 490', role: 'group', 'aria-label': 'Left: a car seen from above turning left, with the speed of each rear wheel. Right: a cutaway of the differential showing the pinion, ring gear, carrier, spider gears and two side gears, and bars for the torque each wheel can use.' });
   host.append(svg);
   const st = { radius: 12, type: 'open', scen: 'turn', torque: 400, ang: { c: 0, s: 0, l: 0, r: 0 } };
   const controls = document.createElement('div'); controls.className = 'controls';

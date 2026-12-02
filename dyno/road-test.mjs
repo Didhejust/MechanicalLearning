@@ -118,7 +118,7 @@ async function scenarios(page, failures) {
   check(await page.locator('.parts-panel').isVisible(), 'parts panel opens');
   // keyboard-only: part opens with Enter
   await page.focus('.rig svg [role=button][aria-label^="Filter"]'); await page.keyboard.press('Enter');
-  check((await page.textContent('.parts-panel h3')).includes('Filter'), 'part opens via keyboard');
+  check((await page.textContent('.parts-panel h2')).includes('Filter'), 'part opens via keyboard');
 
   // Station 4: tabs
   await page.goto(BASE + 'bays/hydraulics/stations/04-real-world.html');
@@ -395,6 +395,9 @@ async function scenarios(page, failures) {
   for (let i = 0; i < 3; i++) { await page.click('.inspection .choice >> nth=1'); await page.click('.inspection .btn'); }
   await page.goto(BASE + 'bays/hydraulics/index.html');
   check((await page.locator('.tag.done').count()) >= 1, 'completed station shows on overview');
+  await page.goto(BASE + 'index.html');
+  check((await page.textContent('a.card[href$="hydraulics/index.html"]')).includes('1 of 5 stations done'), 'home card shows station progress');
+  check((await page.locator('svg[role="img"] a, [role="img"] [tabindex]').count()) === 0, 'no focusable controls inside role=img');
 }
 
 let ok = await run(undefined);

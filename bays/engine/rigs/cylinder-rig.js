@@ -13,7 +13,7 @@ const lift = (a, open0, open1) => { const n = P.normCycle(a); return n >= open0 
 
 export function mountCylinderRig(host, { onUpdate } = {}) {
   host.classList.add('rig');
-  const svg = el('svg', { viewBox: '0 0 640 370', role: 'img', 'aria-label': 'Cutaway of one engine cylinder with piston, connecting rod, crankshaft, two valves, camshafts and a spark plug. The animation shows the four strokes.' });
+  const svg = el('svg', { viewBox: '0 0 640 370', role: 'group', 'aria-label': 'Cutaway of one engine cylinder with piston, connecting rod, crankshaft, two valves, camshafts and a spark plug. The animation shows the four strokes.' });
   const gas = el('rect', { x: CX - 70, y: HEAD, width: 140, height: 40, stroke: 'none' });
   const wall = el('path', { d: `M${CX - 70} ${HEAD - 10} V250 M${CX + 70} ${HEAD - 10} V250 M${CX - 70} ${HEAD} H${CX + 70}`, stroke: 'var(--text)', 'stroke-width': 4, fill: 'none' });
   const pistonBody = el('rect', { x: CX - 68, y: 0, width: 136, height: 34, rx: 3, fill: 'var(--surface-2)', stroke: 'var(--text)', 'stroke-width': 3 });
