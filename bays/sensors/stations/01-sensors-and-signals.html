@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Sensors and signals — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="sensors" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Sensors and signals</h1>
+  <div class="big-idea"><strong>Big idea</strong> The engine computer cannot feel heat or pressure. It reads voltages. Each sensor turns a real quantity into a voltage between about 0.5 and 4.5 volts, and anything outside the valid window tells the computer something is wrong with the wiring.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>A <dfn data-term="sensor">sensor</dfn> turns something physical into an electrical signal. The <dfn data-term="ecu">engine computer</dfn> gives most sensors a steady <dfn data-term="reference-voltage">5 volt reference</dfn>. The sensor and a fixed resistor form a <dfn data-term="voltage-divider">voltage divider</dfn>, and the middle voltage is the signal.</p>
+      <ul>
+        <li>The <dfn data-term="ect">coolant sensor</dfn> is a <dfn data-term="thermistor">thermistor</dfn>: its resistance falls as it gets hot, so the voltage falls.</li>
+        <li>The <dfn data-term="tps">throttle position sensor</dfn> is a <dfn data-term="potentiometer">potentiometer</dfn>: the voltage rises as the throttle opens.</li>
+        <li>The <dfn data-term="map">manifold pressure sensor</dfn> and the <dfn data-term="maf">airflow sensor</dfn> turn pressure and airflow into voltages.</li>
+      </ul>
+      <p>A real reading always lands inside the <dfn data-term="signal-range">valid window</dfn>, about 0.2 to 4.8 volts. A broken wire (<dfn data-term="open-circuit">open circuit</dfn>) pushes the signal to 5 volts, and a <dfn data-term="short-to-ground">short to ground</dfn> pulls it to 0 volts. Both are outside the window, so the computer ignores the sensor and stores a code. A corroded connector adds <dfn data-term="high-resistance">resistance</dfn>, which gives a wrong but believable reading, often with no code at all.</p>
+      <p>Try it: pick a sensor, move the real value, then add each wiring fault and read the computer's conclusion.</p>
+      <p class="callout"><strong>Safety:</strong> unplugging sensors or probing connectors on a running engine can be dangerous near belts, fans and hot parts. Switch the ignition off before disconnecting a connector, and use proper back-probes.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Voltage divider: signal = 5 V × R<sub>sensor</sub> ÷ (R<sub>sensor</sub> + R<sub>fixed</sub>)</p>
+<p>Now the signal is <span id="m-v">0</span> V, which the computer converts back to <span id="m-e">–</span>.</p>
+<p>Valid window: 0.2 V to 4.8 V. Outside it the computer assumes a wiring fault: <span id="m-s">–</span>.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Sensors turn heat, position, pressure and airflow into voltages.</li>
+    <li>A valid signal sits inside about 0.2 to 4.8 volts.</li>
+    <li>An open circuit reads 5 volts and a short to ground reads 0 volts. Both set a code.</li>
+    <li>A corroded connector can give a wrong but believable reading with no code.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountSensorRig } from '../rigs/sensor-rig.js';
+
+  const BAY_ID = 'sensors', CURRENT = 'sensors';
+  const STATIONS = [
+    { id: 'sensors', title: 'Sensors and signals', href: '01-sensors-and-signals.html' },
+    { id: 'closed-loop', title: 'Closed-loop fuel control', href: '02-closed-loop-fuel.html' },
+    { id: 'live-data', title: 'Live-data detective', href: '03-live-data-detective.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountSensorRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-v').textContent = s.volts.toFixed(2); $('m-e').textContent = s.ecuValue == null ? 'nothing (no valid reading)' : s.ecuValue.toFixed(1);
+    $('m-s').textContent = s.status === 'ok' ? 'inside the window, so it is accepted' : s.status === 'low' ? 'below 0.2 V, so code ' + s.code : 'above 4.8 V, so code ' + s.code;
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Live-data detective — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="sensors" data-station="3">
+<main id="main" class="wrap">
+  <h1>Station 3: Live-data detective</h1>
+  <div class="big-idea"><strong>Big idea</strong> A scan tool can show what the computer sees while the engine runs. A good technician compares each reading with what is normal and looks for the pattern that gives the fault away.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p><dfn data-term="live-data">Live data</dfn> shows the readings the computer is using right now. Each item is a <dfn data-term="pid">PID</dfn>: engine speed, coolant temperature, manifold pressure, airflow, throttle position, fuel trims, oxygen sensor, fuel pressure and more.</p>
+      <p>One reading rarely tells the story. Look at the pattern: compare the readings with the normal ranges, check whether they change between idle and cruise, and ask whether they make sense together. For example, airflow should rise as the throttle opens and the manifold pressure rises, so an airflow sensor that disagrees with them is suspect.</p>
+      <p>Try it: start with the healthy reference car so you know what normal looks like. Then pick each faulty car, switch between idle, cruise and acceleration, and choose your diagnosis.</p>
+      <p class="callout"><strong>Safety:</strong> when you drive a car to check live data, a second person should read the scan tool. Never watch a screen while driving.</p>
+    </div>
+  </div>
+  
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Live data shows what the computer sees. Compare it with normal ranges.</li>
+    <li>Check more than one driving condition. Some faults appear at idle only, or only under load.</li>
+    <li>Look for the pattern across readings, not one number.</li>
+    <li>A healthy reference shows you what normal looks like.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountLiveDataRig } from '../rigs/live-data-rig.js';
+
+  const BAY_ID = 'sensors', CURRENT = 'live-data';
+  const STATIONS = [
+    { id: 'sensors', title: 'Sensors and signals', href: '01-sensors-and-signals.html' },
+    { id: 'closed-loop', title: 'Closed-loop fuel control', href: '02-closed-loop-fuel.html' },
+    { id: 'live-data', title: 'Live-data detective', href: '03-live-data-detective.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  mountLiveDataRig(document.getElementById('rig'));
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>
