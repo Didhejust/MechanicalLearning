@@ -462,7 +462,7 @@ async function scenarios(page, failures) {
   check((await page.textContent('#ro-state')) !== 'Gripping', 'braking hard in a wet bend is close to the limit or sliding');
   await page.click('#p-cold');
   const coldMu = await num('#ro-mu'); await page.click('#ti-winter');
-  check(coldMu < 0.8, 'summer tires lose grip on a frosty morning');
+  check(coldMu < 0.9 && coldMu < TR.friction({ surface: 'dry', tire: 'summer', tempC: 20 }) - 0.15, 'summer tires lose grip on a frosty morning');
   await page.click('#p-dry');
   check((await page.textContent('#ro-state')) === 'Gripping', 'a gentle dry bend is well within grip');
   await page.goto(BASE + 'bays/tires/stations/02-pressure-tread-and-wet-roads.html');
