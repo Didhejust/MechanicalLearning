@@ -22,7 +22,7 @@ export function mountBeamRig(host, { onUpdate } = {}) {
   const sA = mk('sl-aim', 'Aim adjustment (positive = up)', -2, 2, 0.1, 0, '°', (x) => x.toFixed(1)), sL = mk('sl-load', 'Weight in the rear (nose rises)', 0, 300, 10, 0, 'kg'), sC = mk('sl-clarity', 'Lens clarity', 40, 100, 5, 100, '%'), sS = mk('sl-speed', 'Speed', 30, 130, 5, 80, 'km/h');
   const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:.4rem;flex-wrap:wrap';
   const preset = (id, text, vals) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn secondary'; b.id = id; b.textContent = text; b.addEventListener('click', () => { Object.assign(st, vals); sA.set(st.aim, true); sL.set(st.load, true); sC.set(st.clarity, true); sS.set(st.speed, true); render(); }); row.append(b); };
-  preset('p-good', 'Clean and aimed right', { lamp: 'halogen', beam: 'low', target: 'pedestrian', aim: 0, load: 0, clarity: 100, speed: 60 });
+  preset('p-good', 'Clean and aimed right', { lamp: 'halogen', beam: 'low', target: 'pedestrian', aim: 0, load: 0, clarity: 100, speed: 50 });
   preset('p-fast', 'Fast on a dark road', { lamp: 'halogen', beam: 'low', target: 'pedestrian', aim: 0, load: 0, clarity: 100, speed: 100 });
   preset('p-old', 'Yellowed lenses, aimed low', { lamp: 'halogen', beam: 'low', target: 'pedestrian', aim: -1.5, load: 0, clarity: 55, speed: 80 });
   preset('p-loaded', 'Loaded boot, nose up', { lamp: 'halogen', beam: 'low', target: 'pedestrian', aim: 0, load: 250, clarity: 100, speed: 80 });
