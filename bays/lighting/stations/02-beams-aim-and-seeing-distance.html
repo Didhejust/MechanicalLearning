@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Beams, aim and seeing distance — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="lighting" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: Beams, aim and seeing distance</h1>
+  <div class="big-idea"><strong>Big idea</strong> At night you can only stop for what you can see. If your stopping distance is longer than your seeing distance, you are driving faster than your headlights allow.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>The <dfn data-term="low-beam">low beam</dfn> is aimed down and has a sharp <dfn data-term="cutoff">cutoff</dfn> so it does not dazzle oncoming drivers. The <dfn data-term="high-beam">high beam</dfn> lights the road much farther but must be dipped when other traffic is near.</p>
+      <p>Light on a target falls with the square of the distance, and a dark target reflects very little. That sets the <dfn data-term="seeing-distance">seeing distance</dfn>: about 40 m for a pedestrian in dark clothes with halogen low beams, but much farther for a <dfn data-term="retroreflective">retroreflective</dfn> road sign. A cloudy <dfn data-term="lens">lens</dfn> cuts the light, a heavy load tips the nose up and shifts the <dfn data-term="aim">aim</dfn>, and a beam aimed too high causes <dfn data-term="glare">glare</dfn> for other drivers.</p>
+      <p>Your <dfn data-term="stopping-distance">stopping distance</dfn> is the distance covered during your <dfn data-term="reaction-time">reaction time</dfn> plus the braking distance. At 80 km/h it is about 70 m. If that is longer than your seeing distance you are <dfn data-term="overdriving">overdriving</dfn> your headlights, and a hazard you notice will be hit before you can stop.</p>
+      <p>Try it: choose <strong>Fast on a dark road</strong>, then switch to high beam, then try a different lamp.</p>
+      <p class="callout"><strong>Safety:</strong> slow down at night to a speed where you can stop inside the distance you can see. Keep lenses and the windshield clean, dip your high beams for oncoming and followed vehicles, and have the aim checked after a repair or when the car is heavily loaded.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Light on a target ∝ intensity × reflectance ÷ distance². You notice the target when this passes a threshold, so seeing distance = √(intensity × reflectance ÷ threshold) = <span id="m-see">0</span> m.</p>
+<p>Stopping distance = speed × reaction time + speed² ÷ (2 × 0.7 × 9.81) = <span id="m-stop">0</span> m at the speed you chose. The fastest speed that still fits in the seeing distance is <span id="m-safe">0</span> km/h.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Seeing distance falls with the square root of the beam intensity: halve the light and you lose about 30% of your view.</li>
+    <li>You are overdriving your headlights when stopping distance is longer than seeing distance.</li>
+    <li>Keep lenses clean and the aim correct, and re-check the aim after loading the car.</li>
+    <li>Use high beams when the road is empty and dip them for other traffic.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountBeamRig } from '../rigs/beam-rig.js';
+
+  const BAY_ID = 'lighting', CURRENT = 'beams';
+  const STATIONS = [
+    { id: 'lamps', title: 'Lamps, wiring and relays', href: '01-lamps-wiring-and-relays.html' },
+    { id: 'beams', title: 'Beams, aim and seeing distance', href: '02-beams-aim-and-seeing-distance.html' },
+    { id: 'circuit', title: 'Finding the fault', href: '03-finding-the-fault.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountBeamRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-see').textContent = Math.round(s.see); $('m-stop').textContent = Math.round(s.stop); $('m-safe').textContent = Math.round(s.safe);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

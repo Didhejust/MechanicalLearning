@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Lamps, wiring and relays — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="lighting" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Lamps, wiring and relays</h1>
+  <div class="big-idea"><strong>Big idea</strong> A headlamp is only as bright as the voltage that reaches it. Wiring that wastes voltage dims the lamp, and halogen bulbs lose light very quickly when the voltage falls.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>A <dfn data-term="headlamp">headlamp</dfn> circuit starts at the battery, passes a <dfn data-term="fuse">fuse</dfn> and a <dfn data-term="relay">relay</dfn>, runs through the lamp and returns by the <dfn data-term="ground">ground</dfn> (the car body). The headlight <dfn data-term="switch">switch</dfn> only tells the relay when to close.</p>
+      <p>Three kinds of lamp are common. A <dfn data-term="halogen">halogen</dfn> bulb is cheap but wastes most of its energy as heat. <dfn data-term="hid">HID</dfn> and <dfn data-term="led">LED</dfn> lamps make about three to four times as much light for each watt (their <dfn data-term="luminous-efficacy">luminous efficacy</dfn>) and last far longer. Total light is measured in <dfn data-term="lumen">lumens</dfn>.</p>
+      <p>Any <dfn data-term="resistance">resistance</dfn> in the wiring takes some of the <dfn data-term="voltage">voltage</dfn> before it reaches the lamp. That loss is the <dfn data-term="voltage-drop">voltage drop</dfn>, and the lost power turns to heat in the wire. <dfn data-term="corrosion">Corrosion</dfn> in a connector is a common cause. A halogen bulb is very sensitive: its light falls with about the 3.4th power of the voltage. HID and LED lamps have drivers that hold the light steady until the voltage is very low, but they draw more <dfn data-term="current">current</dfn> to do it.</p>
+      <p>Try it: choose <strong>Old car: no relay, corroded connector</strong>, then switch the wiring to a relay and remove the corrosion.</p>
+      <p class="callout"><strong>Safety:</strong> disconnect the battery before working on wiring. Never replace a fuse with a bigger one, and never splice thin wire into a heavy-current circuit. A hot or discoloured connector is a fire risk: have it repaired.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Lamp resistance = rated voltage² ÷ watts. A 55 W halogen at 13.2 V has about 3.2 Ω.</p>
+<p>Current = supply voltage ÷ (lamp resistance + wiring resistance) = <span id="m-i">0</span> A. Voltage at the lamp = current × lamp resistance = <span id="m-v">0</span> V.</p>
+<p>Halogen light ∝ (lamp voltage ÷ 13.2)<sup>3.4</sup> = <span id="m-b">0</span>% of rated. Heat wasted in the wiring = current² × wiring resistance = <span id="m-h">0</span> W.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>The lamp only gets the voltage that is left after the wiring takes its share.</li>
+    <li>Halogen light falls with about the 3.4th power of voltage, so small losses dim it a lot.</li>
+    <li>A relay lets short, thick wires carry the heavy current, so the voltage drop is small.</li>
+    <li>LED and HID lamps make three to four times as much light per watt as halogen.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountLampRig } from '../rigs/lamp-rig.js';
+
+  const BAY_ID = 'lighting', CURRENT = 'lamps';
+  const STATIONS = [
+    { id: 'lamps', title: 'Lamps, wiring and relays', href: '01-lamps-wiring-and-relays.html' },
+    { id: 'beams', title: 'Beams, aim and seeing distance', href: '02-beams-aim-and-seeing-distance.html' },
+    { id: 'circuit', title: 'Finding the fault', href: '03-finding-the-fault.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountLampRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-i').textContent = s.current.toFixed(1); $('m-v').textContent = s.lampV.toFixed(1); $('m-b').textContent = Math.round(s.brightness * 100); $('m-h').textContent = s.wastedW.toFixed(1);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

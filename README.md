@@ -27,7 +27,8 @@ Fourteen bays, grouped on the home page by category.
 | Electrical & EV | [Electrical & Charging](bays/electrical/) | Ohm's law, series/parallel circuits and fuses, battery and alternator |
 | Electrical & EV | [EV & Hybrid](bays/ev-hybrid/) | Battery pack, electric motor torque, regenerative braking, series vs parallel hybrids |
 | Body & Comfort | [Air Conditioning & Climate](bays/hvac/) | The refrigeration cycle, reading A/C gauges and faults, heater, blend door and defrost |
-| Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, fourteen case files with scoring |
+| Body & Comfort | [Lighting & Visibility](bays/lighting/) | Halogen vs LED and wiring voltage drop, beam aim and seeing distance, finding a lamp-circuit fault with a voltmeter |
+| Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, sixteen case files with scoring |
 
 ## Run locally
 

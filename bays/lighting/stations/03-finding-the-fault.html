@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Finding the fault — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="lighting" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Finding the fault</h1>
+  <div class="big-idea"><strong>Big idea</strong> A fault shows up as a change in voltage. Move a voltmeter along the circuit and look for where the voltage disappears or drops.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>When a lamp is dark or dim, a <dfn data-term="multimeter">multimeter</dfn> set to volts tells you where the problem is. Put the black probe on the car body and move the red probe along the circuit with the lamp switched on.</p>
+      <ul>
+        <li>Battery voltage up to a point and 0 V after it is an <dfn data-term="open-circuit">open circuit</dfn> at that point: a blown fuse, a worn switch or a failed relay.</li>
+        <li>Voltage that falls by several volts across a connector or wire is a <dfn data-term="voltage-drop">voltage drop</dfn> test result: that connection has too much resistance.</li>
+        <li>A <dfn data-term="ground">ground</dfn> side that reads several volts instead of near 0 V means a bad ground.</li>
+        <li>Full voltage at the lamp with a good ground and no light means the bulb has failed.</li>
+      </ul>
+      <p>Try it: probe each point from B to G and note where the reading changes. Then press <strong>Show the fault</strong> to check, or choose a diagnosis. Press <strong>New mystery fault</strong> for another round.</p>
+      <p class="callout"><strong>Safety:</strong> measure only with the correct meter range, keep your hands away from moving parts and hot connectors and never probe a high-voltage hybrid or EV circuit. Replace a fuse only with the same rating, and look for what made it blow.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Voltage drop across a part = current × its resistance. With <span id="m-i">0</span> A flowing and <span id="m-r">0</span> V at the probe, the lamp has <span id="m-l">0</span> V across it.</p>
+<p>A good connector drops less than about 0.2 V. A drop of more than a volt shows high resistance.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Probe along the circuit with the lamp on: the fault is where the voltage vanishes or falls.</li>
+    <li>Battery voltage then 0 V means an open circuit at that part.</li>
+    <li>A big drop across a connector means corrosion or a bad connection.</li>
+    <li>A ground side that reads high instead of near 0 V means a bad ground.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountFaultRig } from '../rigs/fault-rig.js';
+
+  const BAY_ID = 'lighting', CURRENT = 'circuit';
+  const STATIONS = [
+    { id: 'lamps', title: 'Lamps, wiring and relays', href: '01-lamps-wiring-and-relays.html' },
+    { id: 'beams', title: 'Beams, aim and seeing distance', href: '02-beams-aim-and-seeing-distance.html' },
+    { id: 'circuit', title: 'Finding the fault', href: '03-finding-the-fault.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountFaultRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-i').textContent = s.current.toFixed(1); $('m-r').textContent = s.reading.toFixed(1); $('m-l').textContent = Math.max(0, s.L - s.G).toFixed(1);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

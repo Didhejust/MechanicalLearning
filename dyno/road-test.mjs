@@ -18,6 +18,7 @@ import * as EV from '../bays/ev-hybrid/rigs/physics.js';
 import * as DG from '../bays/diagnostics/rigs/physics.js';
 import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
 import * as SN from '../bays/sensors/rigs/physics.js';
+import * as LT from '../bays/lighting/rigs/physics.js';
 import * as TR from '../bays/tires/rigs/physics.js';
 import * as HV from '../bays/hvac/rigs/physics.js';
 import * as EN from '../bays/engine/rigs/physics.js';
@@ -60,7 +61,9 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/hvac/index.html', 'bays/hvac/stations/01-refrigeration-cycle.html', 'bays/hvac/stations/02-gauges-and-faults.html',
   'bays/hvac/stations/03-heat-and-defrost.html', 'bays/hvac/stations/04-final-inspection.html',
   'bays/tires/index.html', 'bays/tires/stations/01-grip-and-the-friction-circle.html', 'bays/tires/stations/02-pressure-tread-and-wet-roads.html',
-  'bays/tires/stations/03-reading-the-sidewall.html', 'bays/tires/stations/04-final-inspection.html'];
+  'bays/tires/stations/03-reading-the-sidewall.html', 'bays/tires/stations/04-final-inspection.html',
+  'bays/lighting/index.html', 'bays/lighting/stations/01-lamps-wiring-and-relays.html', 'bays/lighting/stations/02-beams-aim-and-seeing-distance.html',
+  'bays/lighting/stations/03-finding-the-fault.html', 'bays/lighting/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -495,6 +498,35 @@ async function scenarios(page, failures) {
   await page.click('#units-toggle');
   check((await page.textContent('#sl-speed output')).includes('km/h') && (await page.textContent('#ro-stop')).endsWith('m'), 'switching back restores metric');
   await page.evaluate(() => localStorage.removeItem('ml:units'));
+  // Lighting bay: lamp circuit, beams, fault finding
+  await page.goto(BASE + 'bays/lighting/stations/01-lamps-wiring-and-relays.html');
+  await page.click('#p-old');
+  const old = LT.lampState({ lamp: 'halogen', supplyV: 13.2, seriesOhms: LT.WIRING.direct.ohms + 0.5 });
+  check(Math.abs((await num('#ro-volts')) - Number(old.lampV.toFixed(1))) < 0.11, `lamp voltage in the old-car preset matches physics (${old.lampV.toFixed(1)} V)`);
+  check(Math.abs((await num('#ro-bright')) - Math.round(old.brightness * 100)) <= 1, 'brightness matches physics');
+  await page.click('#wr-relay'); await page.fill('#sl-extra input', '0');
+  check((await num('#ro-bright')) > Math.round(old.brightness * 100) + 20, 'a relay and a clean connector bring the light back');
+  await page.click('#lp-led');
+  check((await num('#ro-eff')) > 80, 'LED efficiency is far above halogen');
+  await page.goto(BASE + 'bays/lighting/stations/02-beams-aim-and-seeing-distance.html');
+  await page.click('#p-fast');
+  check((await page.textContent('#ro-verdict')) === 'Overdriving', 'fast on a dark road with low beams is overdriving');
+  const seeW = LT.seeingDistanceM({ lamp: 'halogen', beam: 'low', target: 'pedestrian', clarityPct: 100, errDeg: 0 });
+  check(Math.abs((await num('#ro-see')) - Math.round(seeW)) <= 1, `seeing distance matches physics (${Math.round(seeW)} m)`);
+  await page.click('#bm-high');
+  check((await num('#ro-see')) > seeW + 15, 'high beam sees farther');
+  await page.click('#p-good');
+  check((await page.textContent('#ro-verdict')) === 'Can stop in time', 'a modest speed lets you stop in time');
+  await page.click('#p-loaded');
+  check((await num('#ro-glare')) > 10, 'a loaded boot raises glare');
+  await page.goto(BASE + 'bays/lighting/stations/03-finding-the-fault.html');
+  await page.click('#reveal');
+  const FNAME = Object.fromEntries(Object.entries(LT.FAULTS).map(([k, v]) => [v, k]));
+  const fk = FNAME[await page.textContent('#ro-fault')], cc = LT.lampCircuit({ fault: fk });
+  check(!!fk, 'the revealed fault is a known fault');
+  for (const pt of ['F', 'K', 'L', 'G']) { await page.click('#pt-' + pt); check(Math.abs((await num('#ro-meter')) - Number(cc[pt].toFixed(1))) < 0.11, `probe ${pt} reads ${cc[pt].toFixed(1)} V for ${fk}`); }
+  await page.click('#new-fault');
+  check((await page.textContent('#ro-fault')) === 'Hidden', 'a new mystery fault is hidden again');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

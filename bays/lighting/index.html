@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lighting & Visibility — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="lighting">
+<main id="main" class="wrap">
+  <h1>Lighting & Visibility</h1>
+  <p>You can only avoid what you can see. Three short stations with interactive demos and a quick inspection (quiz) after each: how a headlamp circuit works, how far a beam lets you see, and how to find a fault with a voltmeter. This bay builds on the <a href="../electrical/index.html">Electrical bay</a>.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'lighting';
+  const STATIONS = [
+    { id: 'lamps', title: 'Lamps, wiring and relays', href: 'stations/01-lamps-wiring-and-relays.html', blurb: 'See how bulb type and wiring change the light that reaches the road.' },
+    { id: 'beams', title: 'Beams, aim and seeing distance', href: 'stations/02-beams-aim-and-seeing-distance.html', blurb: 'See how far you can see at night and whether you can stop within it.' },
+    { id: 'circuit', title: 'Finding the fault', href: 'stations/03-finding-the-fault.html', blurb: 'Probe a headlamp circuit with a voltmeter and work out what has failed.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/04-final-inspection.html', blurb: 'Ten questions to show what you learned.' }
+  ];
+  const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>
