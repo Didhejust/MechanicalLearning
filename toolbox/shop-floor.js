@@ -3,6 +3,8 @@
 import { BAYS, CATEGORIES } from './bay-board.js';
 import { mountMathToggle } from './tools/math-toggle.js';
 import { getProgress, isPassed } from './tools/station-nav.js';
+import { getUnits, setUnits, initUnits } from './tools/units.js';
+import { announce } from './tools/announce.js';
 
 const root = document.body.dataset.root || './';
 const THEME_KEY = 'ml:theme';
@@ -42,6 +44,16 @@ function buildHeader() {
     sync();
   });
   sync(); tools.append(theme);
+  if (d.station) {
+    const units = document.createElement('button');
+    units.type = 'button'; units.className = 'toggle'; units.id = 'units-toggle'; units.textContent = 'Imperial units';
+    units.setAttribute('aria-describedby', 'units-note');
+    const note = document.createElement('span'); note.id = 'units-note'; note.className = 'sr-only';
+    note.textContent = 'Switches the numbers inside the interactive diagrams between metric and imperial. Explanatory text keeps its units.';
+    const usync = () => units.setAttribute('aria-pressed', String(getUnits() === 'imperial'));
+    units.addEventListener('click', () => { setUnits(getUnits() === 'imperial' ? 'metric' : 'imperial'); usync(); announce(getUnits() === 'imperial' ? 'Imperial units' : 'Metric units'); });
+    usync(); tools.append(units, note);
+  }
   return header;
 }
 
@@ -120,6 +132,7 @@ new MutationObserver((list) => { for (const m of list) for (const n of m.addedNo
 const skip = document.createElement('a');
 skip.className = 'skip-link'; skip.href = '#main'; skip.textContent = 'Skip to main content';
 document.body.prepend(skip, buildHeader());
+initUnits();
 document.body.append(buildFooter());
 const home = document.getElementById('bay-cards');
 if (home) renderHome(home);

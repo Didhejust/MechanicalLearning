@@ -46,16 +46,16 @@ export function mountPressureRig(host, { onUpdate } = {}) {
     const names = ['Edge', 'Centre', 'Edge'];
     prof.forEach((v, i) => { const h = Math.min(130, v * 60), x = 250 + i * 50; kids.push(el('rect', { x, y: 170 - h, width: 40, height: h, fill: v > 1.15 ? 'var(--bad)' : 'var(--accent)', 'fill-opacity': 0.85, stroke: 'var(--text)', 'stroke-width': 2 }), lbl(x + 20, 170 - h - 5, `${Math.round(v * 100)}%`, 'middle', 12), lbl(x + 20, 188, names[i], 'middle', 11, false)); });
     // pressure bar
-    kids.push(lbl(320, 218, `Pressure now ${Math.round(now)} kPa (${Math.round(now / 6.895)} psi)`, 'middle', 12));
+    kids.push(lbl(320, 218, `Pressure now ${Math.round(now)} kPa `, 'middle', 12));
     const px0 = 230, pw2 = 180, scale = (k) => px0 + ((k - 100) / 300) * pw2;
-    kids.push(el('rect', { x: px0, y: 228, width: pw2, height: 14, fill: 'var(--border)' }), el('rect', { x: scale(200), y: 228, width: scale(240) - scale(200), height: 14, fill: 'var(--good)', 'fill-opacity': 0.6 }), el('rect', { x: scale(now) - 4, y: 222, width: 8, height: 26, fill: 'var(--text)' }), lbl(px0, 262, '100', 'middle', 10, false), lbl(px0 + pw2, 262, '400 kPa', 'middle', 10, false));
+    kids.push(el('rect', { x: px0, y: 228, width: pw2, height: 14, fill: 'var(--border)' }), el('rect', { x: scale(200), y: 228, width: scale(240) - scale(200), height: 14, fill: 'var(--good)', 'fill-opacity': 0.6 }), el('rect', { x: scale(now) - 4, y: 222, width: 8, height: 26, fill: 'var(--text)' }), lbl(px0, 262, '100 kPa', 'middle', 10, false), lbl(px0 + pw2, 262, '400 kPa', 'middle', 10, false));
     // hydroplane gauge
     kids.push(lbl(540, 18, 'Hydroplaning speed', 'middle', 13));
     const gx = 505, gy = 40, gh = 230, sMax = 160, yv = (v) => gy + gh - (Math.min(sMax, v) / sMax) * gh;
     kids.push(el('rect', { x: gx, y: gy, width: 70, height: gh, fill: 'var(--surface-2)', stroke: 'var(--text)', 'stroke-width': 2 }));
     if (hs !== null) kids.push(el('rect', { x: gx, y: yv(hs), width: 70, height: gh - (yv(hs) - gy), fill: 'var(--bad)', 'fill-opacity': 0.35 }), el('line', { x1: gx - 8, y1: yv(hs), x2: gx + 78, y2: yv(hs), stroke: 'var(--bad)', 'stroke-width': 4 }), lbl(gx + 35, yv(hs) - 6, `${Math.round(hs)} km/h`, 'middle', 12));
     else kids.push(lbl(gx + 35, gy + gh / 2, 'No standing', 'middle', 11), lbl(gx + 35, gy + gh / 2 + 14, 'water', 'middle', 11));
-    for (const v of [0, 50, 100, 150]) kids.push(lbl(gx - 6, yv(v) + 4, String(v), 'end', 10, false));
+    for (const v of [0, 50, 100, 150]) kids.push(lbl(gx - 6, yv(v) + 4, `${v} km/h`, 'end', 10, false));
     // tread depth drawing
     kids.push(lbl(320, 298, 'Tread depth', 'middle', 13));
     const td = (st.tread / 8) * 40, ty = 38;
@@ -67,7 +67,7 @@ export function mountPressureRig(host, { onUpdate } = {}) {
     $('now').textContent = `${Math.round(now)} kPa`; $('area').textContent = `${Math.round(area)} cm²`; $('wear').textContent = WEAR[pat][0]; $('life').textContent = `${P.lifeAtPressurePct(now)}%`;
     const fp = P.fuelPenaltyPct(now); $('fuel').textContent = `${fp > 0.2 ? '+' : fp < -0.2 ? '−' : ''}${Math.abs(fp).toFixed(1)}%`; $('hydro').textContent = hs === null ? 'No standing water' : `${Math.round(hs)} km/h`; $('tread').textContent = ts.label;
     const bits = [WEAR[pat][1]];
-    if (Math.abs(now - st.pressure) > 10) bits.push(`At ${st.temp} °C the pressure is ${Math.round(now)} kPa, not the ${st.pressure} kPa it was set to at 20 °C: the air shrinks and expands about 1 kPa for every degree.`);
+    if (Math.abs(now - st.pressure) > 10) bits.push(`At ${st.temp} °C the pressure is ${Math.round(now)} kPa, not the ${st.pressure} kPa it was set to at 20 °C: the air shrinks and expands, changing the pressure by roughly a third of a percent for every degree Celsius.`);
     if (hs !== null) bits.push(`With ${st.water} mm of water and ${st.tread} mm of tread, this tire starts to ride up on the water at about ${Math.round(hs)} km/h.`);
     const text = bits.join(' ');
     if (msg.textContent !== text) msg.textContent = text;

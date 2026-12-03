@@ -1,4 +1,5 @@
 // Station 3 rig: antifreeze mix and pressure cap set the freezing and boiling points.
+import { getUnits } from '../../../toolbox/tools/units.js';
 import { el } from '../../../toolbox/tools/svg.js';
 import { createSlider } from '../../../toolbox/tools/slider.js';
 import { announce } from '../../../toolbox/tools/announce.js';
@@ -15,7 +16,7 @@ export function mountCoolantRig(host, { onUpdate } = {}) {
   const st = { pct: 50, cap: 1.0, temp: 90 };
   const bands = el('g'), marks = el('g');
   svg.append(bands, el('rect', { x: X0, y: Y0, width: W, height: Y1 - Y0, fill: 'none', ...stroke }), marks);
-  for (let t = T_BOT; t <= T_TOP; t += 20) svg.append(el('line', { x1: X0 - 8, x2: X0, y1: ty(t), y2: ty(t), stroke: 'var(--text)', 'stroke-width': 2 }), el('text', { x: X0 - 12, y: ty(t) + 4, 'font-size': 11, 'text-anchor': 'end' }, [`${t}°`]));
+  for (let t = T_BOT; t <= T_TOP; t += 20) svg.append(el('line', { x1: X0 - 8, x2: X0, y1: ty(t), y2: ty(t), stroke: 'var(--text)', 'stroke-width': 2 }), el('text', { x: X0 - 12, y: ty(t) + 4, 'font-size': 11, 'text-anchor': 'end' }, [`${t} °C`]));
   const marker = el('g'); svg.append(marker);
   const side = el('g'); svg.append(side);
   // pressure cap icon
@@ -56,10 +57,10 @@ export function mountCoolantRig(host, { onUpdate } = {}) {
       el('line', { x1: X0 - 4, x2: X0 + W + 8, y1: ty(fz), y2: ty(fz), stroke: 'var(--text)', 'stroke-width': 3 }),
       el('line', { x1: X0 - 4, x2: X0 + W + 8, y1: ty(bp), y2: ty(bp), stroke: 'var(--text)', 'stroke-width': 3 }),
       el('line', { x1: X0, x2: X0 + W, y1: ty(bpWater), y2: ty(bpWater), stroke: 'var(--text)', 'stroke-width': 1.5, 'stroke-dasharray': '3 3' }),
-      el('text', { x: X0 + W + 14, y: ty(bpWater) - 4, 'font-size': 10 }, ['plain water, open: 100°']));
+      el('text', { x: X0 + W + 14, y: ty(bpWater) - 4, 'font-size': 10 }, ['plain water, open: 100 °C']));
     marker.replaceChildren(el('path', { d: `M${X0 - 2} ${ty(st.temp)} l-16 -9 v18 z`, transform: 'translate(18 0)', fill: 'var(--text)' }),
       el('text', { x: X0 - 22, y: ty(st.temp) + 4, 'font-size': 13, 'font-weight': 700, 'text-anchor': 'end' }, [`${st.temp}°C`]));
-    capNote.textContent = st.cap === 0 ? 'No pressure: open to the air' : `${st.cap.toFixed(1)} bar ≈ ${Math.round(P.barToPsi(st.cap))} psi`;
+    capNote.textContent = st.cap === 0 ? 'No pressure: open to the air' : `${st.cap.toFixed(1)} bar${getUnits() === 'imperial' ? '' : ` ≈ ${Math.round(P.barToPsi(st.cap))} psi`}`;
     const phase = P.coolantPhase(st.temp, { antifreezePct: st.pct, capBarGauge: st.cap });
     $('fz').textContent = `${fz.toFixed(0)} °C`; $('bp').textContent = `${bp.toFixed(0)} °C`;
     $('ph').textContent = { frozen: 'Frozen', liquid: 'Liquid', boiling: 'Boiling' }[phase];

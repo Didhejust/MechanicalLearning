@@ -481,6 +481,20 @@ async function scenarios(page, failures) {
   check((await page.textContent('#ro-code')).startsWith('225/60R16'), 'taller preset shows the new code');
   const te = TR.speedoErrorPct({ width: 205, aspect: 55, rim: 16 }, { width: 225, aspect: 60, rim: 16 });
   check(Math.abs((await num('#ro-err')) - Number(te.toFixed(1))) < 0.15, `speedometer error matches physics (${te.toFixed(1)}%)`);
+  // Unit toggle: metric by default, imperial converts slider values and readouts, remembered across reloads
+  await page.goto(BASE + 'bays/tires/stations/01-grip-and-the-friction-circle.html');
+  check((await page.textContent('#sl-speed output')).includes('km/h') && (await page.getAttribute('#units-toggle', 'aria-pressed')) === 'false', 'metric is the default');
+  await page.click('#units-toggle');
+  check((await page.textContent('#sl-speed output')).includes('mph') && (await page.textContent('#ro-stop')).endsWith('ft'), 'imperial shows mph and feet');
+  check((await page.getAttribute('#sl-speed input', 'aria-valuetext')).includes('mph'), 'the slider announces miles per hour');
+  check(Math.abs((await num('#sl-temp output')) - 68) < 0.5, '20 °C reads 68 °F');
+  await page.click('#p-ice');
+  check((await page.textContent('#ro-stop')).endsWith('ft') && (await page.textContent('#sl-temp output')).includes('°F'), 'readouts stay imperial after the rig re-renders');
+  await page.reload();
+  check((await page.textContent('#sl-speed output')).includes('mph'), 'the choice is remembered after a reload');
+  await page.click('#units-toggle');
+  check((await page.textContent('#sl-speed output')).includes('km/h') && (await page.textContent('#ro-stop')).endsWith('m'), 'switching back restores metric');
+  await page.evaluate(() => localStorage.removeItem('ml:units'));
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

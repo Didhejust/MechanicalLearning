@@ -52,7 +52,7 @@ export function mountGaugeRig(host, { onUpdate } = {}) {
     const X0 = 70, X1 = 610, Y0 = 400, Y1 = 238, tx = (t) => X0 + ((t + 30) / 110) * (X1 - X0), ps = (kpa) => Math.max(0, P.gaugePsi(kpa)), py = (psi) => Y0 - (Math.max(-10, psi) + 10) / 330 * (Y0 - Y1);
     kids.push(el('line', { x1: X0, y1: Y0, x2: X1, y2: Y0, stroke: 'var(--text)' }), el('line', { x1: X0, y1: Y1, x2: X0, y2: Y0, stroke: 'var(--text)' }), lbl(X0, Y1 - 8, 'Refrigerant pressure (psi gauge) at its boiling / condensing temperature', 'start', 11));
     for (const p of [0, 100, 200, 300]) kids.push(el('line', { x1: X0, y1: py(p), x2: X1, y2: py(p), stroke: 'var(--border)' }), lbl(X0 - 6, py(p) + 4, String(p), 'end', 11, false));
-    for (const t of [-30, -10, 10, 30, 50, 70]) kids.push(lbl(tx(t), Y0 + 14, `${t}°`, 'middle', 11, false));
+    for (const t of [-30, -10, 10, 30, 50, 70]) kids.push(lbl(tx(t), Y0 + 14, `${t} °C`, 'middle', 11, false));
     let d = ''; for (let t = -30; t <= 80; t += 2) d += `${d ? 'L' : 'M'}${tx(t).toFixed(1)} ${py(P.gaugePsi(P.satPressureKpa(t))).toFixed(1)}`;
     const eT = P.satTempC(g.lowKpa), cT = P.satTempC(g.highKpa);
     kids.push(el('path', { d, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 4 }), el('circle', { cx: tx(eT), cy: py(g.lowPsi), r: 7, fill: 'var(--return)', stroke: 'var(--text)', 'stroke-width': 2 }), lbl(tx(eT) + 10, py(g.lowPsi) - 8, `evaporator ${Math.round(eT)} °C`, 'start', 11),
