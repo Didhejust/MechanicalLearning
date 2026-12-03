@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Gauges and faults — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="hvac" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: Gauges and faults</h1>
+  <div class="big-idea"><strong>Big idea</strong> A pair of pressure gauges tells you a lot. The pattern of the low side and the high side points to the fault: not enough refrigerant, a blockage, a weak compressor, or poor airflow.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>A technician connects <dfn data-term="manifold-gauges">manifold gauges</dfn> to the low and high sides and compares the readings with what a healthy system would show at that outside temperature. Because pressure is tied to temperature, each reading also tells you how hot the refrigerant is boiling or condensing.</p>
+      <ul>
+        <li><strong>Both low, vents warm:</strong> not enough <dfn data-term="charge">charge</dfn>. There is a leak somewhere, which a <dfn data-term="leak-test">leak test</dfn> with UV dye can find.</li>
+        <li><strong>Low side near vacuum, high side normal:</strong> a blocked expansion valve or drier.</li>
+        <li><strong>Low side high, high side low:</strong> a weak compressor.</li>
+        <li><strong>High side very high:</strong> poor condenser airflow: a failed fan or a blocked condenser.</li>
+        <li><strong>Both high:</strong> too much refrigerant, or air in the system.</li>
+      </ul>
+      <p>Try it: change the outside temperature, the charge, and each fault, and watch both dials and the pressure-temperature chart.</p>
+      <p class="callout"><strong>Safety:</strong> never connect gauges or add refrigerant unless you are trained and certified. Venting refrigerant is illegal, and the system has to be evacuated and recharged to the exact weight. An overcharge is as bad as a leak.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Each pressure matches a boiling temperature. Low side: <span id="m-lp">0</span> psi ↔ <span id="m-lt">0</span> °C. High side: <span id="m-hp">0</span> psi ↔ <span id="m-ht">0</span> °C.</p>
+<p>The gauge pattern now reads: <span id="m-pat">–</span>.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Compare both gauges with the normal readings for the outside temperature.</li>
+    <li>Both low means low charge. A vacuum on the low side points to a blockage.</li>
+    <li>Low side high and high side low means a weak compressor.</li>
+    <li>A very high high side points to poor condenser airflow.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountGaugeRig } from '../rigs/gauge-rig.js';
+  import * as P from '../rigs/physics.js';
+
+  const BAY_ID = 'hvac', CURRENT = 'gauges';
+  const STATIONS = [
+    { id: 'cycle', title: 'The refrigeration cycle', href: '01-refrigeration-cycle.html' },
+    { id: 'gauges', title: 'Gauges and faults', href: '02-gauges-and-faults.html' },
+    { id: 'climate', title: 'Heat, airflow and defrost', href: '03-heat-and-defrost.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountGaugeRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-lp').textContent = Math.round(s.lowPsi); $('m-lt').textContent = Math.round(P.satTempC(s.lowKpa)); $('m-hp').textContent = Math.round(s.highPsi); $('m-ht').textContent = Math.round(P.satTempC(s.highKpa)); $('m-pat').textContent = s.pattern;
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

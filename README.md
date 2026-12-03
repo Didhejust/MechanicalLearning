@@ -25,7 +25,8 @@ Fourteen bays, grouped on the home page by category.
 | Chassis | [Suspension & Steering](bays/suspension/) | Springs and shocks over a curb, alignment and tire wear, rack-and-pinion and power assist |
 | Electrical & EV | [Electrical & Charging](bays/electrical/) | Ohm's law, series/parallel circuits and fuses, battery and alternator |
 | Electrical & EV | [EV & Hybrid](bays/ev-hybrid/) | Battery pack, electric motor torque, regenerative braking, series vs parallel hybrids |
-| Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, ten case files with scoring |
+| Body & Comfort | [Air Conditioning & Climate](bays/hvac/) | The refrigeration cycle, reading A/C gauges and faults, heater, blend door and defrost |
+| Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, twelve case files with scoring |
 
 ## Run locally
 

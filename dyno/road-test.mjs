@@ -18,6 +18,7 @@ import * as EV from '../bays/ev-hybrid/rigs/physics.js';
 import * as DG from '../bays/diagnostics/rigs/physics.js';
 import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
 import * as SN from '../bays/sensors/rigs/physics.js';
+import * as HV from '../bays/hvac/rigs/physics.js';
 import * as EN from '../bays/engine/rigs/physics.js';
 
 import { BAYS, CATEGORIES } from '../toolbox/bay-board.js';
@@ -54,7 +55,9 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/diagnostics/index.html', 'bays/diagnostics/stations/01-thinking-like-a-tech.html', 'bays/diagnostics/stations/02-reading-codes.html',
   'bays/diagnostics/stations/03-case-files.html', 'bays/diagnostics/stations/04-final-inspection.html',
   'bays/sensors/index.html', 'bays/sensors/stations/01-sensors-and-signals.html', 'bays/sensors/stations/02-closed-loop-fuel.html',
-  'bays/sensors/stations/03-live-data-detective.html', 'bays/sensors/stations/04-final-inspection.html'];
+  'bays/sensors/stations/03-live-data-detective.html', 'bays/sensors/stations/04-final-inspection.html',
+  'bays/hvac/index.html', 'bays/hvac/stations/01-refrigeration-cycle.html', 'bays/hvac/stations/02-gauges-and-faults.html',
+  'bays/hvac/stations/03-heat-and-defrost.html', 'bays/hvac/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -425,6 +428,25 @@ async function scenarios(page, failures) {
   check((await page.textContent('#pid-stft .flag')) === 'OK', 'cruise trim is normal for the vacuum-leak car');
   await page.click('#cond-idle'); await page.check('#dx-vacuum'); await page.click('#submit');
   check((await page.textContent('#score')).includes('Well done'), 'correct live-data diagnosis is rewarded');
+  // Air conditioning bay: cycle, gauge faults, fog
+  await page.goto(BASE + 'bays/hvac/stations/01-refrigeration-cycle.html');
+  const cy = HV.cycle({ ambientC: 30, speedKmh: 0, fanOn: true, compressorOn: true });
+  check(Math.abs(Number((await page.textContent('#ro-low')).replace(/[^\d.-]/g, '')) - cy.lowPsi) <= 1.5, 'cycle low-side gauge matches physics');
+  await page.click('#comp');
+  check(!(await page.textContent('#ro-state')).toLowerCase().includes('cut'), 'compressor off is not a cut-out');
+  await page.goto(BASE + 'bays/hvac/stations/02-gauges-and-faults.html');
+  await page.click('#fl-blocked');
+  check((await page.textContent('#ro-pattern')).length > 3, 'a blocked condenser airflow fault gives a gauge pattern');
+  await page.click('#fl-none');
+  await page.goto(BASE + 'bays/hvac/stations/03-heat-and-defrost.html');
+  await page.click('#p-wet');
+  const wetFog = HV.climate({ outsideC: 3, outsideRH: 85, dial: 0.5, mode: 'feet', acOn: false, recirc: true, blower: 3, occupants: 2, coolantC: 90 }).fog;
+  const fogName = { clear: 'Clear', misting: 'Misting up', fogged: 'FOGGED' };
+  check((await page.textContent('#ro-fog')) === fogName[wetFog], `cold wet morning windshield state matches physics (${wetFog})`);
+  await page.click('#md-defrost'); await page.click('#ac'); await page.click('#recirc');
+  check((await page.textContent('#ro-fog')) === 'Clear', 'defrost with A/C on and fresh air clears the glass');
+  await page.click('#p-cold-engine');
+  check(Number((await page.textContent('#ro-vent')).replace(/[^\d.-]/g, '')) < 10, 'a cold engine start gives cold air from the heater vents');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

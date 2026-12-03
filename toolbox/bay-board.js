@@ -6,6 +6,7 @@ export const CATEGORIES = [
   { id: 'drivetrain', label: 'Drivetrain' },
   { id: 'chassis', label: 'Chassis' },
   { id: 'electrical', label: 'Electrical & EV' },
+  { id: 'body', label: 'Body & Comfort' },
   { id: 'diagnostics', label: 'Diagnostics' },
 ];
 
@@ -22,7 +23,7 @@ export const BAYS = [
     decal: 'toolbox/decals/diesel.svg', path: 'bays/diesel/', stations: 4, status: 'open' },
   { id: 'sensors', category: 'engine', related: ['engine', 'fuel-ignition', 'diagnostics', 'electrical'], title: 'Sensors & Engine Computers', blurb: 'How sensors talk to the computer, and what fuel trims and live data reveal.',
     decal: 'toolbox/decals/sensors.svg', path: 'bays/sensors/', stations: 4, status: 'open' },
-  { id: 'cooling', category: 'engine', related: ['engine', 'diesel'], title: 'Engine Cooling', blurb: 'Radiators, coolant and keeping an engine from overheating.',
+  { id: 'cooling', category: 'engine', related: ['engine', 'hvac', 'diesel'], title: 'Engine Cooling', blurb: 'Radiators, coolant and keeping an engine from overheating.',
     decal: 'toolbox/decals/cooling.svg', path: 'bays/cooling/', stations: 4, status: 'open' },
   { id: 'transmission', category: 'drivetrain', related: ['engine', 'driveline'], title: 'Transmissions', blurb: 'Gears, clutches and how engine power reaches the wheels.',
     decal: 'toolbox/decals/transmission.svg', path: 'bays/transmission/', stations: 4, status: 'open' },
@@ -32,10 +33,12 @@ export const BAYS = [
     decal: 'toolbox/decals/brakes.svg', path: 'bays/brakes/', stations: 4, status: 'open' },
   { id: 'suspension', category: 'chassis', related: ['hydraulics', 'brakes', 'driveline'], title: 'Suspension & Steering', blurb: 'Springs, shocks, alignment and how the wheels turn.',
     decal: 'toolbox/decals/suspension.svg', path: 'bays/suspension/', stations: 4, status: 'open' },
-  { id: 'electrical', category: 'electrical', related: ['ev-hybrid', 'diagnostics'], title: 'Electrical & Charging', blurb: 'Batteries, alternators and the wiring that ties it together.',
+  { id: 'electrical', category: 'electrical', related: ['ev-hybrid', 'hvac', 'diagnostics'], title: 'Electrical & Charging', blurb: 'Batteries, alternators and the wiring that ties it together.',
     decal: 'toolbox/decals/electrical.svg', path: 'bays/electrical/', stations: 4, status: 'open' },
   { id: 'ev-hybrid', category: 'electrical', related: ['electrical', 'brakes', 'engine', 'driveline'], title: 'EV & Hybrid', blurb: 'Battery packs, electric motors and regenerative braking.',
     decal: 'toolbox/decals/ev-hybrid.svg', path: 'bays/ev-hybrid/', stations: 4, status: 'open' },
-  { id: 'diagnostics', category: 'diagnostics', related: ['hydraulics', 'brakes', 'transmission', 'cooling', 'electrical', 'engine', 'fuel-ignition', 'sensors', 'diesel', 'pneumatics', 'suspension', 'driveline', 'ev-hybrid'], title: 'Diagnostics', blurb: 'Think like a tech: read codes and solve case files.',
+  { id: 'hvac', category: 'body', related: ['cooling', 'electrical', 'ev-hybrid', 'diagnostics'], title: 'Air Conditioning & Climate', blurb: 'How an A/C moves heat, what the gauges say, and why windows fog.',
+    decal: 'toolbox/decals/hvac.svg', path: 'bays/hvac/', stations: 4, status: 'open' },
+  { id: 'diagnostics', category: 'diagnostics', related: ['hydraulics', 'brakes', 'transmission', 'cooling', 'electrical', 'engine', 'fuel-ignition', 'sensors', 'diesel', 'pneumatics', 'hvac', 'suspension', 'driveline', 'ev-hybrid'], title: 'Diagnostics', blurb: 'Think like a tech: read codes and solve case files.',
     decal: 'toolbox/decals/diagnostics.svg', path: 'bays/diagnostics/', stations: 4, status: 'open' },
 ];

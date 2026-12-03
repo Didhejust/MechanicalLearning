@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air Conditioning & Climate — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="hvac">
+<main id="main" class="wrap">
+  <h1>Air Conditioning & Climate</h1>
+  <p>An air conditioner does not make cold. It moves heat from the cabin to the outside air using a fluid that boils and condenses. Three short stations with interactive demos and a quick inspection (quiz) after each. The heater borrows heat from the engine, so this bay pairs well with the <a href="../cooling/index.html">Cooling bay</a>.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'hvac';
+  const STATIONS = [
+    { id: 'cycle', title: 'The refrigeration cycle', href: 'stations/01-refrigeration-cycle.html', blurb: 'Follow the refrigerant around the loop and see how heat moves out of the cabin.' },
+    { id: 'gauges', title: 'Gauges and faults', href: 'stations/02-gauges-and-faults.html', blurb: 'Read the low and high gauges and work out what is wrong with the system.' },
+    { id: 'climate', title: 'Heat, airflow and defrost', href: 'stations/03-heat-and-defrost.html', blurb: 'Blend hot and cold air, and learn why the windows fog and how to clear them.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/04-final-inspection.html', blurb: 'Ten questions to show what you learned.' }
+  ];
+  const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>
