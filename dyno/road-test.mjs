@@ -98,9 +98,9 @@ async function scenarios(page, failures) {
   // Home: coming-soon cards are not links
   await page.goto(BASE + 'index.html');
   const nOpen = BAYS.filter((b) => b.status === 'open').length;
-  check((await page.locator('a.card').count()) === nOpen, `${nOpen} open bays are links on the home page`);
+  check((await page.locator('section.category:not(.workbench-band) a.card').count()) === nOpen, `${nOpen} open bays are links on the home page`);
   check((await page.locator('.coming-soon').count()) === BAYS.length - nOpen, 'coming-soon cards match registry');
-  check((await page.locator('section.category').count()) === CATEGORIES.filter((c) => BAYS.some((b) => b.category === c.id)).length, 'one section per category');
+  check((await page.locator('section.category:not(.workbench-band)').count()) === CATEGORIES.filter((c) => BAYS.some((b) => b.category === c.id)).length, 'one section per category');
   await page.goto(BASE + 'bays/brakes/index.html');
   check((await page.locator('.related-bays .card').count()) >= 1, 'brakes overview has related bays');
 
