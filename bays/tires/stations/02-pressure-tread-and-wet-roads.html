@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Pressure, tread and wet roads — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="tires" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: Pressure, tread and wet roads</h1>
+  <div class="big-idea"><strong>Big idea</strong> Air pressure is what holds the car up. Too little or too much changes the size and shape of the contact patch, which changes wear, fuel use and how soon the tire floats on water.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>The air in the tire carries the weight of the car. The <dfn data-term="contact-patch">contact patch</dfn> must be big enough that the <dfn data-term="tire-pressure">tire pressure</dfn> times its area equals the load. Less pressure means a bigger, softer patch, and more pressure means a smaller one.</p>
+      <ul>
+        <li><strong>Too low:</strong> the centre sags, the edges wear, the tire flexes more and heats up, and <dfn data-term="rolling-resistance">rolling resistance</dfn> rises so fuel use goes up. In severe cases the tire can fail.</li>
+        <li><strong>Too high:</strong> the tread bulges, so the centre wears out first and the ride is harsh. The patch is small, so there is less grip.</li>
+        <li><strong>Temperature:</strong> pressure changes by about 1 kPa for each degree, so a cold night can drop it by 20 to 30 kPa. A <dfn data-term="tpms">TPMS</dfn> light warns you when the pressure falls far enough.</li>
+      </ul>
+      <p>The <dfn data-term="tread">tread</dfn> has <dfn data-term="groove">grooves</dfn> that pump water out from under the tire. As the <dfn data-term="tread-depth">tread depth</dfn> shrinks they move less water, so on a wet road a worn tire starts to <dfn data-term="hydroplaning">hydroplane</dfn> at a lower speed and grips less. The <dfn data-term="wear-bar">wear bars</dfn> show when the tread reaches 1.6 mm. Many experts advise replacing tires by 3 mm for wet roads and 4 mm for snow.</p>
+      <p>Try it: choose <strong>Worn tires in a downpour</strong>, then raise the pressure and the tread to see how the hydroplaning speed changes. Also try <strong>Frosty morning</strong>.</p>
+      <p class="callout"><strong>Safety:</strong> check pressure monthly when the tires are cold, using the number on the door-jamb sticker, not the maximum on the sidewall. Never drive on a tire with a bulge, a cut through to the cord or a visible wire.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Contact patch area = load ÷ pressure. With <span id="m-load">0</span> kg on a tire at <span id="m-p">0</span> kPa, the patch is about <span id="m-area">0</span> cm².</p>
+<p>Hydroplaning speed (new tire, deep water) ≈ 16.6 × √(pressure in psi) in km/h. With the tread and water set above, this tire floats at about <span id="m-hydro">–</span> km/h.</p>
+<p>Pressure changes with temperature: P<sub>now</sub> + 101.3 = (P<sub>set</sub> + 101.3) × (T<sub>now</sub> + 273) ÷ (20 + 273) = <span id="m-now">0</span> kPa.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>The contact patch area is the load divided by the pressure.</li>
+    <li>Too low wears the edges and wastes fuel. Too high wears the centre and gives less grip.</li>
+    <li>Pressure falls about 1 kPa for every degree of cooling, so check it cold.</li>
+    <li>Worn tread and low pressure make a tire hydroplane at a lower speed.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountPressureRig } from '../rigs/pressure-rig.js';
+
+  const BAY_ID = 'tires', CURRENT = 'pressure';
+  const STATIONS = [
+    { id: 'grip', title: 'Grip and the friction circle', href: '01-grip-and-the-friction-circle.html' },
+    { id: 'pressure', title: 'Pressure, tread and wet roads', href: '02-pressure-tread-and-wet-roads.html' },
+    { id: 'sidewall', title: 'Reading the sidewall', href: '03-reading-the-sidewall.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountPressureRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-load').textContent = s.load; $('m-p').textContent = Math.round(s.now); $('m-area').textContent = Math.round(s.area); $('m-hydro').textContent = s.hydroplane === null ? 'no standing water' : Math.round(s.hydroplane); $('m-now').textContent = Math.round(s.now);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

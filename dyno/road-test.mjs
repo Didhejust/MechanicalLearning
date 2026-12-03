@@ -18,6 +18,7 @@ import * as EV from '../bays/ev-hybrid/rigs/physics.js';
 import * as DG from '../bays/diagnostics/rigs/physics.js';
 import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
 import * as SN from '../bays/sensors/rigs/physics.js';
+import * as TR from '../bays/tires/rigs/physics.js';
 import * as HV from '../bays/hvac/rigs/physics.js';
 import * as EN from '../bays/engine/rigs/physics.js';
 
@@ -57,7 +58,9 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/sensors/index.html', 'bays/sensors/stations/01-sensors-and-signals.html', 'bays/sensors/stations/02-closed-loop-fuel.html',
   'bays/sensors/stations/03-live-data-detective.html', 'bays/sensors/stations/04-final-inspection.html',
   'bays/hvac/index.html', 'bays/hvac/stations/01-refrigeration-cycle.html', 'bays/hvac/stations/02-gauges-and-faults.html',
-  'bays/hvac/stations/03-heat-and-defrost.html', 'bays/hvac/stations/04-final-inspection.html'];
+  'bays/hvac/stations/03-heat-and-defrost.html', 'bays/hvac/stations/04-final-inspection.html',
+  'bays/tires/index.html', 'bays/tires/stations/01-grip-and-the-friction-circle.html', 'bays/tires/stations/02-pressure-tread-and-wet-roads.html',
+  'bays/tires/stations/03-reading-the-sidewall.html', 'bays/tires/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -447,6 +450,37 @@ async function scenarios(page, failures) {
   check((await page.textContent('#ro-fog')) === 'Clear', 'defrost with A/C on and fresh air clears the glass');
   await page.click('#p-cold-engine');
   check(Number((await page.textContent('#ro-vent')).replace(/[^\d.-]/g, '')) < 10, 'a cold engine start gives cold air from the heater vents');
+  // Tires bay: grip, pressure and wear, sidewall decoding
+  await page.goto(BASE + 'bays/tires/stations/01-grip-and-the-friction-circle.html');
+  const num = async (id) => Number((await page.textContent(id)).replace(/[^\d.-]/g, ''));
+  await page.click('#sf-ice'); await page.click('#ti-allseason');
+  check((await num('#ro-mu')) === Number(TR.friction({ surface: 'ice', tire: 'allseason', tempC: 20 }).toFixed(2)), 'ice grip matches physics');
+  await page.click('#sf-dry');
+  const dryStop = await num('#ro-stop'); await page.click('#sf-ice'); const iceStop = await num('#ro-stop');
+  check(iceStop > dryStop * 8, `ice stopping distance (${iceStop} m) is many times the dry one (${dryStop} m)`);
+  await page.click('#p-wet');
+  check((await page.textContent('#ro-state')) !== 'Gripping', 'braking hard in a wet bend is close to the limit or sliding');
+  await page.click('#p-cold');
+  const coldMu = await num('#ro-mu'); await page.click('#ti-winter');
+  check(coldMu < 0.8, 'summer tires lose grip on a frosty morning');
+  await page.click('#p-dry');
+  check((await page.textContent('#ro-state')) === 'Gripping', 'a gentle dry bend is well within grip');
+  await page.goto(BASE + 'bays/tires/stations/02-pressure-tread-and-wet-roads.html');
+  await page.click('#p-over');
+  check((await page.textContent('#ro-wear')) === 'Down the centre', 'over-inflation wears the centre');
+  await page.click('#p-low');
+  check((await page.textContent('#ro-wear')) === 'Both edges', 'under-inflation wears both edges');
+  await page.click('#p-storm');
+  const hs = TR.hydroplaneSpeedKmh({ pressureKpa: TR.pressureAtTempKpa(180, 10), treadMm: 2, waterMm: 4 });
+  check(Math.abs((await num('#ro-hydro')) - Math.round(hs)) <= 1, `hydroplaning speed matches physics (${Math.round(hs)} km/h)`);
+  await page.click('#p-frost');
+  check(Math.abs((await num('#ro-now')) - Math.round(TR.pressureAtTempKpa(220, -15))) <= 1, 'a frosty morning lowers the pressure as predicted');
+  await page.goto(BASE + 'bays/tires/stations/03-reading-the-sidewall.html');
+  check((await page.textContent('#ro-err')).startsWith('0.0') || (await page.textContent('#ro-err')) === '0.0%', 'the original size has no speedometer error');
+  await page.click('#p-tall');
+  check((await page.textContent('#ro-code')).startsWith('225/60R16'), 'taller preset shows the new code');
+  const te = TR.speedoErrorPct({ width: 205, aspect: 55, rim: 16 }, { width: 225, aspect: 60, rim: 16 });
+  check(Math.abs((await num('#ro-err')) - Number(te.toFixed(1))) < 0.15, `speedometer error matches physics (${te.toFixed(1)}%)`);
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

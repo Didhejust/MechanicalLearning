@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tires & Traction — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="tires">
+<main id="main" class="wrap">
+  <h1>Tires & Traction</h1>
+  <p>Four hand-sized patches of rubber are all that connect a car to the road. Three short stations with interactive demos and a quick inspection (quiz) after each. This bay pairs well with the <a href="../suspension/index.html">Suspension &amp; Steering bay</a> and the <a href="../brakes/index.html">Braking bay</a>.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'tires';
+  const STATIONS = [
+    { id: 'grip', title: 'Grip and the friction circle', href: 'stations/01-grip-and-the-friction-circle.html', blurb: 'See how much grip a tire has on different roads and how braking and turning share it.' },
+    { id: 'pressure', title: 'Pressure, tread and wet roads', href: 'stations/02-pressure-tread-and-wet-roads.html', blurb: 'See how air pressure shapes the contact patch, the wear and the grip in the rain.' },
+    { id: 'sidewall', title: 'Reading the sidewall', href: 'stations/03-reading-the-sidewall.html', blurb: 'Decode the numbers on the tire, see what a different size does and learn how a tire is built.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/04-final-inspection.html', blurb: 'Ten questions to show what you learned.' }
+  ];
+  const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>

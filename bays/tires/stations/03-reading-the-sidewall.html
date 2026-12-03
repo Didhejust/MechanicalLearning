@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Reading the sidewall — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="tires" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Reading the sidewall</h1>
+  <div class="big-idea"><strong>Big idea</strong> Every number on the sidewall means something. Together they tell you the size, how much weight the tire can carry, how fast it can go and how old it is.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>A code such as <strong>205/55R16 91V</strong> reads like this: the tire is <strong>205</strong> mm wide, its <dfn data-term="sidewall">sidewall</dfn> is <strong>55</strong>% as tall as the width (the <dfn data-term="aspect-ratio">aspect ratio</dfn>), it is a radial (<strong>R</strong>) and fits a <strong>16</strong> inch wheel. <strong>91</strong> is the <dfn data-term="load-index">load index</dfn> (615 kg per tire) and <strong>V</strong> is the <dfn data-term="speed-rating">speed rating</dfn> (240 km/h).</p>
+      <p>Fitting a tire with a different overall diameter changes the speedometer, because the car counts wheel turns and assumes the original size. A taller tire makes the speedometer read low, which can mean unexpected speeding tickets.</p>
+      <p>The <dfn data-term="dot-code">DOT code</dfn> has four digits for the week and the year of manufacture. Rubber ages: most makers advise replacing tires around 10 years old, even with good tread.</p>
+      <p>Inside, a tire is built in layers: the <dfn data-term="tread">tread</dfn> touches the road, steel <dfn data-term="belt">belts</dfn> keep it flat, the sidewall flexes and carries the load, the <dfn data-term="bead">bead</dfn> grips the wheel and the <dfn data-term="inner-liner">inner liner</dfn> keeps the air in. Select a part on the diagram to learn more. Regular <dfn data-term="rotation">rotation</dfn> keeps the wear even.</p>
+      <p>Try it: choose <strong>Taller (225/60R16)</strong> and watch the speedometer reading. Then try <strong>Plus one</strong>, a bigger wheel with a shorter sidewall that keeps the overall size close to the original.</p>
+      <p class="callout"><strong>Safety:</strong> never fit tires with a lower load index or speed rating than the car maker specifies, and always replace tires in a set of at least two on the same axle.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Sidewall height = width × aspect ÷ 100 = <span id="m-side">0</span> mm. Overall diameter = wheel diameter × 25.4 + 2 × sidewall = <span id="m-dia">0</span> mm.</p>
+<p>True speed = indicated speed × (fitted diameter ÷ original diameter). At 100 km/h indicated the true speed is <span id="m-true">0</span> km/h.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>The size code gives the width, the aspect ratio and the wheel diameter.</li>
+    <li>The load index and speed rating must match or exceed the car maker’s requirement.</li>
+    <li>Changing the overall diameter makes the speedometer wrong.</li>
+    <li>Rubber ages, so check the DOT date as well as the tread.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountSidewallRig } from '../rigs/sidewall-rig.js';
+
+  const BAY_ID = 'tires', CURRENT = 'sidewall';
+  const STATIONS = [
+    { id: 'grip', title: 'Grip and the friction circle', href: '01-grip-and-the-friction-circle.html' },
+    { id: 'pressure', title: 'Pressure, tread and wet roads', href: '02-pressure-tread-and-wet-roads.html' },
+    { id: 'sidewall', title: 'Reading the sidewall', href: '03-reading-the-sidewall.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountSidewallRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-side').textContent = Math.round(s.side); $('m-dia').textContent = Math.round(s.dia); $('m-true').textContent = s.trueKmh.toFixed(1);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Grip and the friction circle — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="tires" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Grip and the friction circle</h1>
+  <div class="big-idea"><strong>Big idea</strong> A tire has one total amount of grip. Braking, speeding up and turning all draw on the same supply, so using more for one leaves less for the others.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p><dfn data-term="traction">Traction</dfn> comes from <dfn data-term="friction">friction</dfn> between the rubber and the road. How much grip you get is described by a <dfn data-term="friction-coefficient">friction coefficient</dfn>: about 1.0 on dry road, 0.6 to 0.7 on a wet road, 0.3 on snow and only 0.1 on ice.</p>
+      <p>The <dfn data-term="friction-circle">friction circle</dfn> shows the grip a tire has as a circle. Turning pulls the dot sideways and braking pulls it forward. As long as the dot stays inside the circle, the tire grips. Past the edge, it slides. That is why braking hard in the middle of a bend is dangerous: you spend grip on braking that you needed for turning.</p>
+      <p>The rubber matters too. A <dfn data-term="summer-tire">summer tire</dfn> is best on warm dry and wet roads but stiffens below about 7 °C. A <dfn data-term="winter-tire">winter tire</dfn> stays soft in the cold and its many <dfn data-term="sipe">sipes</dfn> bite into snow. An <dfn data-term="all-season">all-season</dfn> tire sits in between.</p>
+      <p>Try it: pick the preset <strong>Wet bend, braking</strong>, then move the road to ice. Then try summer tires on a frosty morning.</p>
+      <p class="callout"><strong>Safety:</strong> stopping distance grows with the square of the speed and shrinks with grip. On ice it takes about ten times as far as on a dry road. Slow down early, leave a big gap and brake before a bend, not in it.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Maximum braking = friction coefficient × gravity. With a coefficient of <span id="m-mu">0</span>, that is <span id="m-decel">0</span> m/s².</p>
+<p>Stopping distance = speed² ÷ (2 × coefficient × 9.81) = <span id="m-stop">0</span> m from the speed you picked.</p>
+<p>Cornering needs speed² ÷ radius. Fastest speed in this bend = √(coefficient × 9.81 × radius) = <span id="m-corner">0</span> km/h. Total grip used = √(turning² + braking²) ÷ (coefficient × 9.81) = <span id="m-used">0</span>%.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>A tire has one supply of grip, shared between braking, accelerating and turning.</li>
+    <li>Grip drops from dry to wet to snow to ice, and stopping distance rises in proportion.</li>
+    <li>Doubling your speed makes your stopping distance four times longer.</li>
+    <li>Tire type matters: summer tires stiffen in the cold, and winter tires win on snow and ice.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountGripRig } from '../rigs/grip-rig.js';
+  import * as P from '../rigs/physics.js';
+
+  const BAY_ID = 'tires', CURRENT = 'grip';
+  const STATIONS = [
+    { id: 'grip', title: 'Grip and the friction circle', href: '01-grip-and-the-friction-circle.html' },
+    { id: 'pressure', title: 'Pressure, tread and wet roads', href: '02-pressure-tread-and-wet-roads.html' },
+    { id: 'sidewall', title: 'Reading the sidewall', href: '03-reading-the-sidewall.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountGripRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-mu').textContent = s.mu.toFixed(2); $('m-decel').textContent = (s.mu * P.G).toFixed(1); $('m-stop').textContent = Math.round(P.stoppingDistanceM(s.speed, s.mu)); $('m-corner').textContent = Math.round(P.maxCornerSpeedKmh(s.radius, s.mu)); $('m-used').textContent = Math.round(s.fc.used * 100);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

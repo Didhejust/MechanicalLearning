@@ -22,11 +22,12 @@ Fourteen bays, grouped on the home page by category.
 | Drivetrain | [Transmissions](bays/transmission/) | Gear ratios, a five-speed gearbox you shift yourself, clutch and torque converter |
 | Drivetrain | [Driveline & Differentials](bays/driveline/) | U-joint speed variation, the differential on a corner and on ice, 4WD and AWD |
 | Chassis | [Braking Systems](bays/brakes/) | Stopping distance, discs vs drums and brake fade, ABS |
+| Chassis | [Tires & Traction](bays/tires/) | The friction circle and grip on dry, wet, snow and ice, pressure and wear, hydroplaning, reading the sidewall |
 | Chassis | [Suspension & Steering](bays/suspension/) | Springs and shocks over a curb, alignment and tire wear, rack-and-pinion and power assist |
 | Electrical & EV | [Electrical & Charging](bays/electrical/) | Ohm's law, series/parallel circuits and fuses, battery and alternator |
 | Electrical & EV | [EV & Hybrid](bays/ev-hybrid/) | Battery pack, electric motor torque, regenerative braking, series vs parallel hybrids |
 | Body & Comfort | [Air Conditioning & Climate](bays/hvac/) | The refrigeration cycle, reading A/C gauges and faults, heater, blend door and defrost |
-| Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, twelve case files with scoring |
+| Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, fourteen case files with scoring |
 
 ## Run locally
 

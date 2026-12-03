@@ -1,0 +1,38 @@
+const TF = ['True', 'False'];
+export const INSPECTION = {
+  grip: [
+    { q: 'The friction circle shows that a tire…', choices: ['Has one total amount of grip to share between braking and turning', 'Has separate grip for braking and turning', 'Grips better the faster it spins', 'Needs no grip when going straight'], answer: 0, explain: 'Braking, accelerating and cornering all draw on the same grip. Using more for one leaves less for the other.' },
+    { q: 'A car is cornering near the limit of grip. The driver stamps on the brake. What is most likely?', choices: ['The tires slide', 'The car turns tighter', 'The tires grip more', 'Nothing changes'], answer: 0, explain: 'Adding braking demand pushes the total past what the tires can give, so they slide.' },
+    { q: 'You double your speed. Your braking distance becomes…', choices: ['Four times as long', 'Twice as long', 'The same', 'Half as long'], answer: 0, explain: 'Braking distance goes with the square of the speed.' },
+    { q: 'Summer tires on a cold day below freezing…', choices: ['Lose grip because the rubber stiffens', 'Grip better', 'Are unaffected', 'Wear out faster in the garage'], answer: 0, explain: 'Summer compounds harden in the cold, even on dry pavement.' },
+    { q: 'Which surface gives the least grip?', choices: ['Ice', 'Snow', 'Wet road', 'Dry road'], answer: 0, explain: 'Ice has a friction coefficient around 0.1, so stopping takes ten times as far as on dry pavement.' },
+  ],
+  pressure: [
+    { q: 'A tire is over-inflated. Where does it wear?', choices: ['Down the centre of the tread', 'On both edges', 'On one side only', 'Evenly'], answer: 0, explain: 'The tread bulges outward, so the centre carries more load and wears first.' },
+    { q: 'A tire is under-inflated. Where does it wear?', choices: ['On both outer edges', 'Down the centre', 'On one side only', 'Evenly'], answer: 0, explain: 'The centre sags away from the road, so the edges take the load.' },
+    { q: 'The outside temperature drops by 30 °C overnight. What happens to your tire pressure?', choices: ['It falls by about 30 kPa (4 to 5 psi)', 'It rises', 'It stays the same', 'It drops to zero'], answer: 0, explain: 'Cold air takes up less space, so the pressure falls by about 1 kPa per degree.' },
+    { q: 'True or false: low tire pressure uses more fuel.', choices: TF, answer: 0, explain: 'A soft tire flexes more, which wastes energy as heat and raises rolling resistance.' },
+    { q: 'Which makes hydroplaning more likely?', choices: ['Worn tread and low pressure', 'New tread and high pressure', 'Driving more slowly', 'A dry road'], answer: 0, explain: 'Worn grooves cannot clear the water, and a lower pressure gives a lower hydroplaning speed.' },
+    { q: 'Where do you find the correct pressure for your car?', choices: ['The sticker in the door jamb or the owner’s manual', 'On the tire sidewall', 'On the valve cap', 'It is always 30 psi'], answer: 0, explain: 'The number on the sidewall is the maximum the tire can take, not the right pressure for your car.' },
+  ],
+  sidewall: [
+    { q: 'In 205/55R16, what does 55 mean?', choices: ['The sidewall is 55% as tall as the tire is wide', 'The tire is 55 mm tall', 'The load index', 'The speed rating'], answer: 0, explain: 'The second number is the aspect ratio, a percentage of the width.' },
+    { q: 'In 205/55R16, what does 16 mean?', choices: ['The wheel diameter in inches', 'The tire width in centimetres', 'The week of manufacture', 'The pressure in psi'], answer: 0, explain: 'The last number is the wheel rim diameter in inches.' },
+    { q: 'You fit taller tires. The speedometer will…', choices: ['Read lower than the true speed', 'Read higher than the true speed', 'Stay accurate', 'Stop working'], answer: 0, explain: 'A bigger tire travels farther per turn, so the car is going faster than the speedometer thinks.' },
+    { q: 'A tire has the code 2318. How old is it?', choices: ['Made in week 23 of 2018', 'Made on 23 January 2018', 'Has 2318 miles on it', 'Rated for 2318 kg'], answer: 0, explain: 'The four digits are the week and then the year.' },
+    { q: 'A tire is 11 years old with plenty of tread. What should you do?', choices: ['Replace it: rubber ages and cracks', 'Keep using it until the tread is gone', 'Add more air', 'Nothing, tread is all that matters'], answer: 0, explain: 'Rubber hardens and cracks with age, so most makers advise replacing tires around 10 years old.' },
+    { q: 'A tire has a load index of 91 and speed rating V. Which is true?', choices: ['It can carry 615 kg and is made for up to 240 km/h', 'It can carry 91 kg and goes 240 km/h', 'It is 91 mm wide', 'V is the vehicle type'], answer: 0, explain: 'Load index 91 means 615 kg, and V means up to 240 km/h.' },
+  ],
+  final: [
+    { station: 'grip', q: 'Braking distance from 100 km/h on ice compared with dry pavement is about…', choices: ['Ten times longer', 'Twice as long', 'The same', 'Half as long'], answer: 0, explain: 'The friction coefficient on ice is about a tenth, so the distance is about ten times longer.' },
+    { station: 'grip', q: 'You are cornering hard and want to brake too. Best advice?', choices: ['Brake before the turn, then ease off the brake as you turn', 'Brake as hard as possible mid-corner', 'Accelerate to steady the car', 'Turn the wheel harder'], answer: 0, explain: 'The tires cannot give maximum braking and maximum cornering at the same time.' },
+    { station: 'grip', q: 'Which tire is best for deep snow and ice?', choices: ['A winter tire', 'A summer tire', 'A worn all-season', 'An over-inflated tire'], answer: 0, explain: 'Winter compound stays soft in the cold and the deep sipes bite into snow.' },
+    { station: 'pressure', q: 'Center wear down the middle of the tread most likely means…', choices: ['Over-inflation', 'Under-inflation', 'Worn shocks', 'Wrong wheel size'], answer: 0, explain: 'An over-inflated tire bulges at the centre.' },
+    { station: 'pressure', q: 'Why check tire pressure when the tires are cold?', choices: ['Driving heats the air and raises the pressure', 'Cold tires are easier to see', 'The valve is stiffer when cold', 'It does not matter'], answer: 0, explain: 'A warm tire reads higher, so a hot reading would make you under-inflate it.' },
+    { station: 'pressure', q: 'Hydroplaning is when…', choices: ['A tire rides up on water and loses contact with the road', 'The tire overheats', 'The wheel locks', 'The brakes fade'], answer: 0, explain: 'Water builds up in front of the tire faster than the grooves can clear it.' },
+    { station: 'pressure', q: 'The legal minimum tread depth in many places is…', choices: ['1.6 mm', '6 mm', '10 mm', 'There is no minimum'], answer: 0, explain: 'The wear bars show 1.6 mm, but grip in rain and snow is poor well before that.' },
+    { station: 'sidewall', q: 'In 225/45R17 91V, the 225 is…', choices: ['The tire width in millimetres', 'The speed rating', 'The age', 'The load in kg'], answer: 0, explain: 'The first number is the width in millimetres.' },
+    { station: 'sidewall', q: 'A different tire size changes the speedometer because…', choices: ['The overall tire diameter changes how far the car moves per turn', 'The tire is heavier', 'The pressure changes', 'The brakes change'], answer: 0, explain: 'The speedometer counts turns of the wheel, so it assumes the original tire diameter.' },
+    { station: 'sidewall', q: 'A bulge in the sidewall means…', choices: ['The tire is damaged and must be replaced', 'It is a normal feature', 'It needs more air', 'It can be patched'], answer: 0, explain: 'A bulge is a broken cord. The tire could burst, and it cannot be repaired.' },
+  ],
+};
