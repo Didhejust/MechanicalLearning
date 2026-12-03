@@ -18,6 +18,7 @@ import * as EV from '../bays/ev-hybrid/rigs/physics.js';
 import * as DG from '../bays/diagnostics/rigs/physics.js';
 import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
 import * as SN from '../bays/sensors/rigs/physics.js';
+import * as DM from '../workbench/displacement/rigs/displacement-math.js';
 import * as GM from '../workbench/gear-ratio/rigs/gear-math.js';
 import * as TM from '../workbench/tire-size/rigs/tire-math.js';
 import * as LT from '../bays/lighting/rigs/physics.js';
@@ -66,7 +67,7 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/tires/stations/03-reading-the-sidewall.html', 'bays/tires/stations/04-final-inspection.html',
   'bays/lighting/index.html', 'bays/lighting/stations/01-lamps-wiring-and-relays.html', 'bays/lighting/stations/02-beams-aim-and-seeing-distance.html',
   'bays/lighting/stations/03-finding-the-fault.html', 'bays/lighting/stations/04-final-inspection.html',
-  'workbench/index.html', 'workbench/tire-size/index.html', 'workbench/gear-ratio/index.html'];
+  'workbench/index.html', 'workbench/tire-size/index.html', 'workbench/gear-ratio/index.html', 'workbench/displacement/index.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -574,6 +575,27 @@ async function scenarios(page, failures) {
   await page.click('#units-toggle'); await page.evaluate(() => localStorage.removeItem('ml:units'));
   await page.goto(BASE + 'workbench/index.html');
   check((await page.locator('#tool-cards a.card[href$="workbench/gear-ratio/index.html"]').count()) === 1, 'the Workbench lists the gear ratio calculator');
+  // Workbench: engine displacement calculator
+  await page.goto(BASE + 'workbench/displacement/index.html?bore=86&stroke=86&cyl=4&rpm=6500');
+  const deTot = DM.displacementCc(86, 86, 4);
+  check((await page.textContent('#de-summary')).includes(Math.round(deTot).toLocaleString('en-US') + ' cc'), `2.0 L engine shows ${Math.round(deTot)} cc`);
+  await page.click('#pre-v8-57');
+  check((await page.inputValue('#de-cyl')) === '8' && (await page.textContent('#de-summary')).includes('cc'), 'the V8 preset fills the inputs and recalculates');
+  await page.fill('#de-bore', '5'); 
+  check((await page.getAttribute('#de-bore', 'aria-invalid')) === 'true', 'an impossible bore is flagged');
+  await page.fill('#de-bore', '86'); await page.fill('#de-stroke', '86'); await page.fill('#de-cyl', '4');
+  await page.fill('#de-bore2', '87'); 
+  const deNew = DM.displacementCc(87, 86, 4), deChg = (deNew / deTot - 1) * 100;
+  check((await page.textContent('#de-out')).includes(`+${deChg.toFixed(1)}%`), `a 1 mm overbore adds ${deChg.toFixed(1)}%`);
+  await page.fill('#de-chamber', '40'); await page.fill('#de-dish', '6'); await page.fill('#de-gasket', '0.9'); await page.fill('#de-deck', '0.3');
+  const deClear = DM.clearanceVolumeCc({ boreMm: 86, chamberCc: 40, dishCc: 6, gasketBoreMm: 87, gasketThicknessMm: 0.9, deckMm: 0.3 }).totalCc;
+  const deCr = DM.compressionRatio(DM.cylinderVolumeCc(86, 86), deClear);
+  check((await page.textContent('#de-out')).includes(`${deCr.toFixed(1)} : 1`), `compression ratio is ${deCr.toFixed(1)} : 1`);
+  await page.click('#units-toggle');
+  check((await page.textContent('#de-summary')).includes('cubic inches') && (await page.inputValue('#de-bore')) === (86 / 25.4).toFixed(3).replace(/0+$/, '').replace(/\.$/, ''), 'imperial shows cubic inches and converts the inputs to inches');
+  await page.click('#units-toggle'); await page.evaluate(() => localStorage.removeItem('ml:units'));
+  await page.goto(BASE + 'bays/engine/stations/02-compression-and-displacement.html');
+  check((await page.locator('a[href*="workbench/displacement/index.html"]').count()) === 1, 'the Engine bay links to the displacement calculator');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

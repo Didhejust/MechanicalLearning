@@ -38,8 +38,9 @@ The [Workbench](workbench/) holds practical calculators for real jobs, separate 
 | --- | --- |
 | [Tire & Rim Size Calculator](workbench/tire-size/) | Enter your tire size, find other tire and rim sizes with the same overall diameter, compare two sizes, and see what a wheel's width and offset do to fitment. Shareable by link. |
 | [Gear Ratio Calculator](workbench/gear-ratio/) | Engine speed in every gear from tire size, gear ratios and axle ratio. Try a different axle ratio or tire, and get the axle ratio that keeps stock rpm. Shareable by link. |
+| [Engine Displacement Calculator](workbench/displacement/) | Displacement from bore, stroke and cylinders in cc, litres and cubic inches; bore-to-stroke ratio, piston speed, compression ratio from chamber volume, and the effect of an overbore or stroker. Shareable by link. |
 
-Coming soon: torque specs and unit converter, engine displacement calculator.
+Coming soon: torque specs and unit converter.
 
 ## Metric and imperial
 

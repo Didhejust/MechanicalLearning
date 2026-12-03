@@ -1,0 +1,21 @@
+// Plain-language definitions used by <dfn data-term="..."> on the Engine Displacement Calculator page.
+export const GLOSSARY = {
+  displacement: 'The total volume swept by all the pistons in one trip from the bottom of the cylinder to the top. It is the usual measure of engine size, in litres, cubic centimetres (cc) or cubic inches.',
+  bore: 'The diameter of the cylinder.',
+  stroke: 'The distance the piston travels from the bottom of the cylinder to the top.',
+  'swept-volume': 'The volume the piston sweeps through in one stroke: the area of the bore times the stroke.',
+  'bore-stroke-ratio': 'The bore divided by the stroke. Above 1 the engine is oversquare, below 1 it is undersquare.',
+  oversquare: 'An engine whose bore is wider than its stroke is long. It can rev higher and has room for large valves.',
+  undersquare: 'An engine with a long stroke compared with its bore. It usually makes strong torque at low speed and revs less.',
+  'compression-ratio': 'The volume above the piston at the bottom of the stroke divided by the volume at the top. Higher ratios squeeze the mixture harder and make more power from each bit of fuel.',
+  'clearance-volume': 'The small volume left above the piston at the top of its stroke. It includes the combustion chamber in the head, any dish in the piston, the head gasket and the gap to the deck.',
+  'combustion-chamber': 'The pocket in the cylinder head where the fuel and air burn.',
+  deck: 'The flat top surface of the engine block where the head gasket sits.',
+  'piston-dish': 'A shallow bowl in the top of the piston. It adds to the clearance volume and lowers the compression ratio. A dome does the opposite.',
+  'head-gasket': 'The seal between the engine block and cylinder head. A thicker gasket adds clearance volume.',
+  'mean-piston-speed': 'The average speed of the piston: two strokes per revolution times the stroke times the engine speed. It limits how fast an engine can safely rev.',
+  knock: 'An abnormal explosion of the fuel and air that can damage the engine. High compression ratios make it more likely, which is why they need higher-octane fuel.',
+  octane: 'A fuel rating of its resistance to knock. Higher octane resists knock better.',
+  stroker: 'An engine rebuilt with a longer-stroke crankshaft to raise its displacement.',
+  overbore: 'Machining the cylinders to a larger diameter, usually to fit bigger pistons and raise the displacement slightly.',
+};

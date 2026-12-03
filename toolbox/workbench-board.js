@@ -7,6 +7,6 @@ export const TOOLS = [
     decal: 'toolbox/decals/gear-ratio.svg', path: 'workbench/gear-ratio/', status: 'open', related: ['transmission', 'driveline', 'engine', 'tires'] },
   { id: 'torque-units', title: 'Torque Specs & Unit Converter', blurb: 'Convert torque, pressure, length and more, with common torque values.',
     decal: 'toolbox/decals/workbench.svg', path: 'workbench/torque-units/', status: 'soon', related: ['engine'] },
-  { id: 'displacement', title: 'Engine Displacement Calculator', blurb: 'Bore, stroke and cylinders to displacement and compression ratio.',
-    decal: 'toolbox/decals/workbench.svg', path: 'workbench/displacement/', status: 'soon', related: ['engine'] },
+  { id: 'displacement', title: 'Engine Displacement Calculator', blurb: 'Bore, stroke and cylinders to displacement, compression ratio and piston speed, and what an overbore or stroker would change.',
+    decal: 'toolbox/decals/displacement.svg', path: 'workbench/displacement/', status: 'open', related: ['engine', 'fuel-ignition', 'diesel'] },
 ];

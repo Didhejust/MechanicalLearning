@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine Displacement Calculator — MechanicalLearning</title>
+<meta name="description" content="Work out engine displacement from bore, stroke and cylinders, plus compression ratio, piston speed and the effect of an overbore or stroker. Runs in your browser.">
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-tool="displacement" data-math>
+<main id="main" class="wrap">
+  <h1>Engine Displacement Calculator</h1>
+  <div class="big-idea"><strong>Big idea</strong> An engine’s size is the volume its pistons sweep: <dfn data-term="bore">bore</dfn> × <dfn data-term="stroke">stroke</dfn> × cylinders. The shape of that volume, the <dfn data-term="bore-stroke-ratio">bore to stroke ratio</dfn>, and the <dfn data-term="compression-ratio">compression ratio</dfn> decide how the engine feels.</div>
+  <p>Enter your bore, stroke and number of cylinders to get the <dfn data-term="displacement">displacement</dfn> in cc, litres and cubic inches. Add chamber details to get the compression ratio, and try an overbore or a stroker crank. Use the <strong>Imperial units</strong> button for inches and cubic inches.</p>
+  <div id="rig"></div>
+  <section class="math" aria-label="The math">
+    <h2>The math</h2>
+    <p>Swept volume per cylinder = π ÷ 4 × bore² × stroke = <span id="m-per">0</span> cc. Displacement = <span id="m-per2">0</span> cc × <span id="m-n">0</span> cylinders = <span id="m-tot">0</span> cc.</p>
+    <p>Mean piston speed = 2 × stroke × rpm ÷ 60,000 = <span id="m-ps">0</span> m/s. Compression ratio = (swept + clearance) ÷ clearance = <span id="m-cr">–</span>.</p>
+  </section>
+  <noscript><p>This calculator needs JavaScript.</p></noscript>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../toolbox/tools/glossary.js';
+  import { GLOSSARY } from './specs/glossary.js';
+  import { mountDisplacementRig } from './rigs/displacement-rig.js';
+  const $ = (id) => document.getElementById(id);
+  mountDisplacementRig($('rig'), { onUpdate: (s) => {
+    $('m-per').textContent = s.per.toFixed(1); $('m-per2').textContent = s.per.toFixed(1); $('m-n').textContent = s.st.cyl; $('m-tot').textContent = Math.round(s.total); $('m-ps').textContent = s.ps.toFixed(1); $('m-cr').textContent = s.cr ? s.cr.toFixed(1) + ' : 1' : '–';
+  } });
+  initGlossary(GLOSSARY);
+</script>
+</body>
+</html>
