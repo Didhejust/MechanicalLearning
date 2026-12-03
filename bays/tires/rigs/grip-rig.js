@@ -16,13 +16,13 @@ export function mountGripRig(host, { onUpdate } = {}) {
   host.append(svg);
   const st = { surface: 'dry', tire: 'allseason', temp: 20, speed: 60, radius: 100, brake: 0 };
   const controls = document.createElement('div'); controls.className = 'controls';
-  const group = (name, items, key) => {
+  const group = (name, items, key, pre) => {
     const g = document.createElement('div'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', name); g.style.cssText = 'display:flex;gap:.4rem;flex-wrap:wrap;align-items:center';
     const l = document.createElement('span'); l.textContent = name + ':'; l.style.fontWeight = 600; g.append(l);
-    const btns = {}; for (const [k, v] of Object.entries(items)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'toggle'; b.id = `${key}-${k}`; b.textContent = v; b.addEventListener('click', () => { st[key] = k; render(); }); btns[k] = b; g.append(b); }
+    const btns = {}; for (const [k, v] of Object.entries(items)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'toggle'; b.id = `${pre}-${k}`; b.textContent = v; b.addEventListener('click', () => { st[key] = k; render(); }); btns[k] = b; g.append(b); }
     return { g, btns };
   };
-  const gs = group('Road', P.SURFACES, 'sf'), gt = group('Tires', P.TIRES, 'ti');
+  const gs = group('Road', P.SURFACES, 'surface', 'sf'), gt = group('Tires', P.TIRES, 'tire', 'ti');
   const mk = (id, label, min, max, step, v, unit) => { const s = createSlider({ label, min, max, step, value: v, unit }); s.el.id = id; return s; };
   const sT = mk('sl-temp', 'Air temperature', -15, 35, 1, 20, '°C'), sV = mk('sl-speed', 'Speed', 10, 130, 5, 60, 'km/h'), sR = mk('sl-radius', 'Turn radius', 20, 300, 5, 100, 'm'), sB = mk('sl-brake', 'Braking', 0, 10, 0.5, 0, 'm/s²');
   const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:.4rem;flex-wrap:wrap';
