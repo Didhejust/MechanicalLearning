@@ -57,7 +57,7 @@ export function mountPressureRig(host, { onUpdate } = {}) {
     else kids.push(lbl(gx + 35, gy + gh / 2, 'No standing', 'middle', 11), lbl(gx + 35, gy + gh / 2 + 14, 'water', 'middle', 11));
     for (const v of [0, 50, 100, 150]) kids.push(lbl(gx - 6, yv(v) + 4, String(v), 'end', 10, false));
     // tread depth drawing
-    kids.push(lbl(320, 316, 'Tread depth', 'middle', 13));
+    kids.push(lbl(320, 298, 'Tread depth', 'middle', 13));
     const td = (st.tread / 8) * 40, ty = 38;
     for (let i = 0; i < 9; i++) kids.push(el('rect', { x: 120 + i * 45, y: 316 + ty - td, width: 30, height: td + 10, fill: 'var(--text)', 'fill-opacity': 0.85 }));
     kids.push(el('rect', { x: 110, y: 326 + ty, width: 410, height: 10, fill: 'var(--text)' }), lbl(320, 406, `${st.tread.toFixed(1)} mm: ${ts.label}`, 'middle', 12));
