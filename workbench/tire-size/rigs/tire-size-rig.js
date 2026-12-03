@@ -89,7 +89,7 @@ export function mountTireSizeRig(host, { onUpdate } = {}) {
         pick.addEventListener('click', () => { st.compare = e.label; cmpInput.value = e.label; renderAll(); announce(`${e.label} loaded as the comparison`); });
         tb.append(h('tr', {}, [h('th', { scope: 'row' }, [pick]), h('td', { text: fmtLen(e.diameterMm) }), h('td', {}, [h('span', { class: `badge ${g.id}`, text: g.label }), document.createTextNode(` ${pctText(e.diffPct)} (${fmtDiff(e.diffMm)})`)]), h('td', { text: imp() ? `${e.trueMphAt60.toFixed(1)} mph` : `${e.trueKmhAt100.toFixed(1)} km/h` }), h('td', { text: `${e.rimWidthIn[0]} to ${e.rimWidthIn[1]} in` })]));
       }
-      tbl.append(tb); results.append(h('div', { class: 'wb-table-wrap' }, [tbl]));
+      tbl.append(tb); results.append(h('div', { class: 'wb-table-wrap', tabindex: '0', role: 'group', 'aria-label': `${rim}-inch wheel sizes table. Scrolls sideways on small screens.` }, [tbl]));
     }
   }
 

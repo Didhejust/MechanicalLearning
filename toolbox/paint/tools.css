@@ -73,3 +73,4 @@ svg text { fill: var(--text); font-family: var(--font); }
 .wb-draw { max-width: 100%; height: auto; }
 .wb-field { min-width: 0; max-width: 100%; }
 .wb-field select { max-width: 100%; }
+.wb-table-wrap:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

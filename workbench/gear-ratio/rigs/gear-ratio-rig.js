@@ -91,7 +91,7 @@ export function mountGearRatioRig(host, { onUpdate } = {}) {
     // table
     const tbl = h('table', { class: 'wb-table' }, [h('caption', { text: 'Every gear' }), h('thead', {}, [h('tr', {}, ['Gear', 'Gear ratio', 'Overall ratio', `Engine rpm at ${spd(st.speed)}`, `Speed at ${st.redline} rpm`, 'Upshift at redline lands at'].map((t) => h('th', { scope: 'col', text: t })))])]), tb = h('tbody');
     rowsA.forEach((r) => tb.append(h('tr', {}, [h('th', { scope: 'row', text: String(r.gear) }), h('td', { text: r.ratio.toFixed(2) }), h('td', { text: r.overall.toFixed(2) }), h('td', { text: `${Math.round(r.rpmAtSpeed)} rpm` }), h('td', { text: spd(r.topKmh) }), h('td', { text: r.upshiftRpm == null ? 'top gear' : `${Math.round(r.upshiftRpm)} rpm` })])));
-    tbl.append(tb); out.append(h('div', { class: 'wb-table-wrap' }, [tbl]), chart(rowsA, rowsB, st.redline, st.speed));
+    tbl.append(tb); out.append(h('div', { class: 'wb-table-wrap', tabindex: '0', role: 'group', 'aria-label': 'Gear table. Scrolls sideways on small screens.' }, [tbl]), chart(rowsA, rowsB, st.redline, st.speed));
     let whatText = '';
     if (hasWhat) {
       const topB = rowsB.at(-1), eq = G.axleToRestore(st.axle, dia, dia2), bandB = G.cruiseBand(topB.rpmAtSpeed), dir = ch > 0.05 ? 'shorter' : ch < -0.05 ? 'taller' : 'the same';
