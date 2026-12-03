@@ -1,0 +1,21 @@
+// Plain-language definitions used by <dfn data-term="..."> on the Tire & Rim Size Calculator page.
+export const GLOSSARY = {
+  'aspect-ratio': 'The height of the tire sidewall as a percentage of the tire width. In 265/70R17 the sidewall is 70% as tall as the tire is wide.',
+  sidewall: 'The side of the tire between the tread and the wheel. A taller sidewall gives a softer ride and a bigger overall tire.',
+  'overall-diameter': 'The height of the whole tire from the ground to the top. Keeping it the same keeps your speedometer accurate.',
+  'rim-diameter': 'The diameter of the wheel in inches, the last number in the tire size. A bigger wheel needs a shorter sidewall to keep the same overall diameter.',
+  flotation: 'A tire size written as overall diameter x section width, such as 33x12.50R15. Common on trucks and off-road tires.',
+  'plus-sizing': 'Fitting a bigger wheel and a tire with a shorter sidewall so the overall diameter stays about the same.',
+  speedometer: 'The dash gauge that shows speed. It counts wheel turns and assumes the original tire size, so a different tire makes it read wrong.',
+  'wheel-offset': 'How far the wheel’s mounting face is from the centre line of the wheel, in millimetres. A higher offset pulls the wheel in toward the car, and a lower offset pushes it out.',
+  backspacing: 'The distance from the wheel’s mounting face to its inner edge. More backspacing means the wheel sits closer to the suspension.',
+  poke: 'When the wheel and tire stick out past the fender.',
+  'scrub-radius': 'The distance, seen from the front, between where the steering pivot line meets the ground and the middle of the tire contact patch. Big offset changes alter it and can change the steering feel.',
+  'load-index': 'A number printed on the tire that shows the heaviest load it can carry.',
+  'speed-rating': 'A letter showing the highest speed the tire is designed for.',
+  'bolt-pattern': 'The number of wheel studs and the circle they sit on, such as 5x114.3. It must match the car exactly.',
+  'centre-bore': 'The hole in the middle of the wheel. It must fit over the hub, or the wheel needs hub-centric rings.',
+  'ride-height': 'How far the car body sits above the ground. A taller tire raises the axle and the car.',
+  'effective-gearing': 'How the engine speed relates to road speed. A taller tire acts like a taller final gear: lower revs at the same road speed.',
+  rubbing: 'When the tire touches the body, fender liner or suspension, usually at full steering lock or when the suspension compresses.',
+};

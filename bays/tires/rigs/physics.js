@@ -1,4 +1,5 @@
 // Pure tire and traction physics. No DOM. All numbers are simplified teaching models.
+import { parseSize } from '../../../workbench/tire-size/rigs/tire-math.js';
 export const G = 9.81;
 export const SURFACES = { dry: 'Dry road', wet: 'Wet road', snow: 'Snow', ice: 'Ice' };
 export const TIRES = { summer: 'Summer', allseason: 'All-season', winter: 'Winter' };
@@ -75,9 +76,9 @@ export function treadStatus(mm) {
 }
 
 // ---- reading the sidewall ----
-export function parseTireSize(s) {
-  const m = /^\s*(\d{3})\/(\d{2})\s*R\s*(\d{2})\s*$/i.exec(String(s));
-  return m ? { width: +m[1], aspect: +m[2], rim: +m[3] } : null;
+export function parseTireSize(text) {
+  const t = parseSize(text);
+  return t && t.system === 'metric' ? { width: t.widthMm, aspect: t.aspect, rim: t.rimIn } : null;
 }
 export const sidewallMm = ({ width, aspect }) => (width * aspect) / 100;
 export const diameterMm = (t) => t.rim * 25.4 + 2 * sidewallMm(t);

@@ -58,3 +58,7 @@ dfn { font-style: normal; border-bottom: 2px dotted var(--accent); cursor: help;
 [hidden] { display: none !important; }
 .category, .related-bays { margin-top: 2rem; }
 .category > h2, .related-bays > h2 { font-size: 1.4rem; margin-bottom: .6rem; }
+
+.header-link { font-weight: 600; color: var(--text); padding: .3rem .6rem; border-radius: 999px; text-decoration: none; border: 2px solid transparent; }
+.header-link:hover, .header-link[aria-current] { border-color: var(--border); background: var(--surface-2); }
+.workbench-band { margin-top: 2rem; }

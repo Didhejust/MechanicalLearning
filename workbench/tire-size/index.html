@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tire &amp; Rim Size Calculator — MechanicalLearning</title>
+<meta name="description" content="Enter your tire size and find other tire and rim sizes with the same overall diameter, compare two sizes and check what a wheel change does. Runs in your browser.">
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-tool="tire-size" data-math>
+<main id="main" class="wrap">
+  <h1>Tire &amp; Rim Size Calculator</h1>
+  <div class="big-idea"><strong>Big idea</strong> A tire’s <dfn data-term="overall-diameter">overall diameter</dfn> decides your speedometer, your gearing and whether it fits. Change the wheel size and you can keep the same overall diameter by changing the <dfn data-term="aspect-ratio">aspect ratio</dfn>, a trick called <dfn data-term="plus-sizing">plus-sizing</dfn>.</div>
+  <p>Type the size printed on your tire. You can find other sizes with nearly the same diameter, compare two sizes, and see what a new wheel’s width and <dfn data-term="wheel-offset">offset</dfn> do to <dfn data-term="backspacing">backspacing</dfn> and <dfn data-term="poke">poke</dfn>. Use the <strong>Imperial units</strong> button for inches and miles.</p>
+  <div id="rig"></div>
+  <section class="math" aria-label="The math">
+    <h2>The math</h2>
+    <p>Sidewall height = width × aspect ratio ÷ 100 = <span id="m-side">0</span> mm. Overall diameter = wheel diameter × 25.4 + 2 × sidewall = <span id="m-dia">0</span> mm.</p>
+    <p>Difference = new diameter ÷ old diameter − 1 = <span id="m-pct">0</span>%. True speed = indicated speed × new diameter ÷ old diameter, so 100 km/h shows as <span id="m-true">100</span> km/h.</p>
+    <p>Backspacing = wheel width ÷ 2 + offset ÷ 25.4 + 0.5 inch. Changing the offset by +10 mm moves the wheel 10 mm toward the suspension and the outer edge 10 mm away from the fender.</p>
+  </section>
+  <noscript><p>This calculator needs JavaScript.</p></noscript>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../toolbox/tools/glossary.js';
+  import { GLOSSARY } from './specs/glossary.js';
+  import { mountTireSizeRig } from './rigs/tire-size-rig.js';
+  import { diameterMm, sidewallMm, speedoActual } from './rigs/tire-math.js';
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountTireSizeRig($('rig'), { onUpdate: ({ a, b }) => {
+    if (!a) return;
+    $('m-side').textContent = sidewallMm(a).toFixed(1); $('m-dia').textContent = diameterMm(a).toFixed(1);
+    $('m-pct').textContent = b ? ((diameterMm(b) / diameterMm(a) - 1) * 100).toFixed(2) : '0';
+    $('m-true').textContent = b ? speedoActual(100, a, b).toFixed(1) : '100';
+  } });
+</script>
+</body>
+</html>

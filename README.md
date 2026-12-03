@@ -30,6 +30,20 @@ Fourteen bays, grouped on the home page by category.
 | Body & Comfort | [Lighting & Visibility](bays/lighting/) | Halogen vs LED and wiring voltage drop, beam aim and seeing distance, finding a lamp-circuit fault with a voltmeter |
 | Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, sixteen case files with scoring |
 
+## Workbench
+
+The [Workbench](workbench/) holds practical calculators for real jobs, separate from the teaching bays. Everything runs in the browser with no data sent anywhere.
+
+| Tool | What it does |
+| --- | --- |
+| [Tire & Rim Size Calculator](workbench/tire-size/) | Enter your tire size, find other tire and rim sizes with the same overall diameter, compare two sizes, and see what a wheel's width and offset do to fitment. Shareable by link. |
+
+Coming soon: gear ratio calculator, torque specs and unit converter, engine displacement calculator.
+
+## Metric and imperial
+
+Station pages have an **Imperial units** button. It switches the numbers inside the interactive diagrams (sliders, readouts, labels and messages). The explanatory text and the "math" sections keep the units they were written in. The choice is remembered in the browser.
+
 ## Run locally
 
 ```sh

@@ -45,7 +45,7 @@ export function convertText(text, sys = system) {
 }
 
 // ---- keep the rigs' text in step with the setting (browser only) ----
-const SKIP = '.slider output, .site-header, script, style, textarea, select, option';
+const SKIP = '[data-no-units], .slider output, .site-header, script, style, textarea, select, option';
 const tracked = new Map(); // text node -> { orig, shown }
 function process(node) {
   if (node.nodeType !== 3 || !node.parentElement || node.parentElement.closest(SKIP) || !node.parentElement.closest('.rig')) return;

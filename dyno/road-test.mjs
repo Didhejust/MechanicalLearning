@@ -18,6 +18,7 @@ import * as EV from '../bays/ev-hybrid/rigs/physics.js';
 import * as DG from '../bays/diagnostics/rigs/physics.js';
 import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
 import * as SN from '../bays/sensors/rigs/physics.js';
+import * as TM from '../workbench/tire-size/rigs/tire-math.js';
 import * as LT from '../bays/lighting/rigs/physics.js';
 import * as TR from '../bays/tires/rigs/physics.js';
 import * as HV from '../bays/hvac/rigs/physics.js';
@@ -63,7 +64,8 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/tires/index.html', 'bays/tires/stations/01-grip-and-the-friction-circle.html', 'bays/tires/stations/02-pressure-tread-and-wet-roads.html',
   'bays/tires/stations/03-reading-the-sidewall.html', 'bays/tires/stations/04-final-inspection.html',
   'bays/lighting/index.html', 'bays/lighting/stations/01-lamps-wiring-and-relays.html', 'bays/lighting/stations/02-beams-aim-and-seeing-distance.html',
-  'bays/lighting/stations/03-finding-the-fault.html', 'bays/lighting/stations/04-final-inspection.html'];
+  'bays/lighting/stations/03-finding-the-fault.html', 'bays/lighting/stations/04-final-inspection.html',
+  'workbench/index.html', 'workbench/tire-size/index.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -527,6 +529,28 @@ async function scenarios(page, failures) {
   for (const pt of ['F', 'K', 'L', 'G']) { await page.click('#pt-' + pt); check(Math.abs((await num('#ro-meter')) - Number(cc[pt].toFixed(1))) < 0.11, `probe ${pt} reads ${cc[pt].toFixed(1)} V for ${fk}`); }
   await page.click('#new-fault');
   check((await page.textContent('#ro-fault')) === 'Hidden', 'a new mystery fault is hidden again');
+  // Workbench: landing page, header link, tire size calculator
+  await page.goto(BASE + 'index.html');
+  check((await page.locator('header a.header-link[href$="workbench/index.html"]').count()) === 1, 'the header has a Workbench link');
+  check((await page.locator('.workbench-band a.card[href$="workbench/tire-size/index.html"]').count()) === 1, 'the home page has a Workbench band with the calculator');
+  await page.goto(BASE + 'workbench/index.html');
+  check((await page.locator('#tool-cards a.card[href$="workbench/tire-size/index.html"]').count()) === 1 && (await page.locator('#tool-cards .coming-soon').count()) >= 2, 'the Workbench landing page lists the calculator and coming-soon tools');
+  await page.click('#tool-cards a.card[href$="workbench/tire-size/index.html"]');
+  check((await page.locator('.breadcrumb').textContent()).includes('Workbench'), 'breadcrumb shows Shop > Workbench > the tool');
+  await page.fill('#ts-size', '265/70R17');
+  check((await page.textContent('#ts-status')).includes(TM.diameterMm(TM.parseSize('265/70R17')).toFixed(1)), 'entering 265/70R17 shows its diameter');
+  check((await page.locator('#ts-results tbody tr').count()) > 5, 'equivalents list is not empty');
+  await page.fill('#ts-size', 'abc');
+  check((await page.getAttribute('#ts-size', 'aria-invalid')) === 'true' && (await page.textContent('#ts-status')).length > 20, 'a bad size shows a friendly message');
+  await page.goto(BASE + 'workbench/tire-size/index.html?size=265/70R17&compare=285/70R17');
+  const wbPct = TM.compare(TM.parseSize('265/70R17'), TM.parseSize('285/70R17')).dDiaPct;
+  check((await page.inputValue('#ts-size')) === '265/70R17' && (await page.inputValue('#ts-compare')) === '285/70R17', 'the link pre-fills both sizes');
+  check((await page.textContent('#ts-summary')).includes(Math.abs(wbPct).toFixed(1) + '%'), `the summary shows the difference (${wbPct.toFixed(1)}%)`);
+  await page.click('#units-toggle');
+  check((await page.textContent('#ts-summary')).includes('mph'), 'imperial units show mph in the summary');
+  await page.click('#units-toggle'); await page.evaluate(() => localStorage.removeItem('ml:units'));
+  await page.goto(BASE + 'bays/tires/stations/03-reading-the-sidewall.html');
+  check((await page.locator('a[href*="workbench/tire-size/index.html?size="]').count()) === 1, 'the Tires bay links to the calculator with a size pre-filled');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

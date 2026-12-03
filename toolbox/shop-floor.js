@@ -1,6 +1,7 @@
 // Site shell: skip link, header + breadcrumb, footer, theme toggle, home bay cards.
 // Pages set <body data-root="../" data-bay="hydraulics" data-station="2" data-station-title="..." data-math>.
 import { BAYS, CATEGORIES } from './bay-board.js';
+import { TOOLS } from './workbench-board.js';
 import { mountMathToggle } from './tools/math-toggle.js';
 import { getProgress, isPassed } from './tools/station-nav.js';
 import { getUnits, setUnits, initUnits } from './tools/units.js';
@@ -28,11 +29,17 @@ function buildHeader() {
     crumbs.push(d.station ? `<a href="${bayHref}">${bay.title}</a>` : `<span aria-current="page">${bay.title}</span>`);
   }
   if (d.station) crumbs.push(`<span aria-current="page">Station ${d.station}</span>`);
+  const tool = TOOLS.find((t) => t.id === d.tool);
+  if (tool) crumbs.push(`<a href="${root}workbench/index.html">Workbench</a>`, `<span aria-current="page">${tool.title}</span>`);
+  else if ('workbench' in d) crumbs.push('<span aria-current="page">Workbench</span>');
   header.innerHTML = `<div class="wrap">
     <a class="site-name" href="${root}index.html">MechanicalLearning</a>
     <nav class="breadcrumb" aria-label="Breadcrumb">${crumbs.join(' › ')}</nav>
     <div class="header-tools"></div></div>`;
   const tools = header.querySelector('.header-tools');
+  const wb = document.createElement('a'); wb.className = 'header-link'; wb.href = root + 'workbench/index.html'; wb.textContent = 'Workbench';
+  if ('workbench' in d || d.tool) wb.setAttribute('aria-current', 'true');
+  tools.append(wb);
   if ('math' in d) mountMathToggle(tools);
   const theme = document.createElement('button');
   theme.type = 'button'; theme.className = 'toggle';
@@ -44,7 +51,7 @@ function buildHeader() {
     sync();
   });
   sync(); tools.append(theme);
-  if (d.station) {
+  if (d.station || d.tool) {
     const units = document.createElement('button');
     units.type = 'button'; units.className = 'toggle'; units.id = 'units-toggle'; units.textContent = 'Imperial units';
     units.setAttribute('aria-describedby', 'units-note');
@@ -81,6 +88,14 @@ function cardFor(b) {
   return li;
 }
 
+function toolCardFor(t) {
+  const li = document.createElement('li');
+  const open = t.status === 'open';
+  const inner = `<img src="${root}${t.decal}" alt="" width="56" height="56"><h3>${t.title}</h3><p>${t.blurb}</p><span class="tag">${open ? 'Open' : 'Coming soon'}</span>`;
+  li.innerHTML = open ? `<a class="card" href="${root}${t.path}index.html">${inner}</a>` : `<div class="card coming-soon" aria-disabled="true">${inner}</div>`;
+  return li;
+}
+
 function renderHome(host) {
   host.innerHTML = '';
   for (const c of CATEGORIES) {
@@ -94,11 +109,20 @@ function renderHome(host) {
     bays.forEach((b) => ul.append(cardFor(b)));
     host.append(sec);
   }
+  const wbSec = document.createElement('section');
+  wbSec.className = 'category workbench-band'; wbSec.setAttribute('aria-labelledby', 'cat-workbench');
+  wbSec.innerHTML = '<h2 id="cat-workbench">Workbench</h2><p>Practical calculators for real jobs. Everything runs in your browser.</p><ul class="card-grid"></ul>';
+  TOOLS.forEach((t) => wbSec.querySelector('ul').append(toolCardFor(t)));
+  host.append(wbSec);
 }
+
+// Landing page of the Workbench: <div id="tool-cards"></div>.
+export function renderTools(host) { host.innerHTML = ''; const ul = document.createElement('ul'); ul.className = 'card-grid'; TOOLS.forEach((t) => ul.append(toolCardFor(t))); host.append(ul); }
 
 // "Related bays" strip on a bay overview page (body has data-bay but no data-station).
 function renderRelated() {
   const d = document.body.dataset;
+  if (d.tool) { const tool = TOOLS.find((t) => t.id === d.tool), m = document.getElementById('main'); if (tool && m && tool.related.length) { const sec = document.createElement('section'); sec.className = 'related-bays'; sec.setAttribute('aria-labelledby', 'related-h'); sec.innerHTML = '<h2 id="related-h">Related bays</h2><ul class="card-grid"></ul>'; tool.related.forEach((id) => { const r = BAYS.find((b) => b.id === id); if (r) sec.querySelector('ul').append(cardFor(r)); }); m.append(sec); } return; }
   if (!d.bay || d.station) return;
   const bay = BAYS.find((b) => b.id === d.bay);
   const main = document.getElementById('main');
@@ -136,4 +160,6 @@ initUnits();
 document.body.append(buildFooter());
 const home = document.getElementById('bay-cards');
 if (home) renderHome(home);
+const toolHost = document.getElementById('tool-cards');
+if (toolHost) renderTools(toolHost);
 renderRelated();
