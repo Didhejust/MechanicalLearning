@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gear Ratio Calculator — MechanicalLearning</title>
+<meta name="description" content="See engine speed in every gear at any road speed from your tire size, gear ratios and axle ratio, and what a different axle ratio or tire size would change. Runs in your browser.">
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-tool="gear-ratio" data-math>
+<main id="main" class="wrap">
+  <h1>Gear Ratio Calculator</h1>
+  <div class="big-idea"><strong>Big idea</strong> Engine speed follows from road speed, tire size and the <dfn data-term="gear-ratio">gear ratios</dfn>. A numerically higher <dfn data-term="final-drive">axle ratio</dfn> or a smaller tire gives <dfn data-term="short-gearing">shorter gearing</dfn>: the engine turns faster and the vehicle pulls harder. The opposite is <dfn data-term="tall-gearing">tall gearing</dfn>.</div>
+  <p>Enter your tire size, axle ratio and transmission to see the <dfn data-term="rpm">rpm</dfn> in every gear. Then try a different axle ratio or tire size. Use the <strong>Imperial units</strong> button for miles per hour.</p>
+  <div id="rig"></div>
+  <section class="math" aria-label="The math">
+    <h2>The math</h2>
+    <p>Tire circumference = π × overall diameter = <span id="m-circ">0</span> mm. Overall ratio = gear ratio × axle ratio; in top gear that is <span id="m-over">0</span>.</p>
+    <p>Engine rpm = road speed (m/min) ÷ circumference (m) × overall ratio = <span id="m-rpm">0</span> rpm in top gear at the speed chosen.</p>
+    <p>Effective gearing change = (new axle ÷ new diameter) ÷ (old axle ÷ old diameter) − 1 = <span id="m-ch">0</span>%.</p>
+  </section>
+  <noscript><p>This calculator needs JavaScript.</p></noscript>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../toolbox/tools/glossary.js';
+  import { GLOSSARY } from './specs/glossary.js';
+  import { mountGearRatioRig } from './rigs/gear-ratio-rig.js';
+  const $ = (id) => document.getElementById(id);
+  mountGearRatioRig($('rig'), { onUpdate: (s) => {
+    $('m-circ').textContent = s.circ.toFixed(0); $('m-over').textContent = s.top.overall.toFixed(2); $('m-rpm').textContent = Math.round(s.top.rpmAtSpeed); $('m-ch').textContent = s.hasWhat ? s.ch.toFixed(2) : '0';
+  } });
+  initGlossary(GLOSSARY);
+</script>
+</body>
+</html>

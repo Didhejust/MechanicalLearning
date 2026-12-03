@@ -71,3 +71,5 @@ svg text { fill: var(--text); font-family: var(--font); }
 .wb-checks li { margin: .35rem 0; }
 .wb-note { font-size: .9rem; color: var(--text-soft); margin-top: 1rem; }
 .wb-draw { max-width: 100%; height: auto; }
+.wb-field { min-width: 0; max-width: 100%; }
+.wb-field select { max-width: 100%; }

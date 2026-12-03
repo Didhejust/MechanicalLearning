@@ -18,6 +18,7 @@ import * as EV from '../bays/ev-hybrid/rigs/physics.js';
 import * as DG from '../bays/diagnostics/rigs/physics.js';
 import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
 import * as SN from '../bays/sensors/rigs/physics.js';
+import * as GM from '../workbench/gear-ratio/rigs/gear-math.js';
 import * as TM from '../workbench/tire-size/rigs/tire-math.js';
 import * as LT from '../bays/lighting/rigs/physics.js';
 import * as TR from '../bays/tires/rigs/physics.js';
@@ -65,7 +66,7 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/tires/stations/03-reading-the-sidewall.html', 'bays/tires/stations/04-final-inspection.html',
   'bays/lighting/index.html', 'bays/lighting/stations/01-lamps-wiring-and-relays.html', 'bays/lighting/stations/02-beams-aim-and-seeing-distance.html',
   'bays/lighting/stations/03-finding-the-fault.html', 'bays/lighting/stations/04-final-inspection.html',
-  'workbench/index.html', 'workbench/tire-size/index.html'];
+  'workbench/index.html', 'workbench/tire-size/index.html', 'workbench/gear-ratio/index.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -534,7 +535,7 @@ async function scenarios(page, failures) {
   check((await page.locator('header a.header-link[href$="workbench/index.html"]').count()) === 1, 'the header has a Workbench link');
   check((await page.locator('.workbench-band a.card[href$="workbench/tire-size/index.html"]').count()) === 1, 'the home page has a Workbench band with the calculator');
   await page.goto(BASE + 'workbench/index.html');
-  check((await page.locator('#tool-cards a.card[href$="workbench/tire-size/index.html"]').count()) === 1 && (await page.locator('#tool-cards .coming-soon').count()) >= 2, 'the Workbench landing page lists the calculator and coming-soon tools');
+  check((await page.locator('#tool-cards a.card[href$="workbench/tire-size/index.html"]').count()) === 1 && (await page.locator('#tool-cards .coming-soon').count()) >= 1, 'the Workbench landing page lists the calculator and coming-soon tools');
   await page.click('#tool-cards a.card[href$="workbench/tire-size/index.html"]');
   check((await page.locator('.breadcrumb').textContent()).includes('Workbench'), 'breadcrumb shows Shop > Workbench > the tool');
   await page.fill('#ts-size', '265/70R17');
@@ -551,6 +552,28 @@ async function scenarios(page, failures) {
   await page.click('#units-toggle'); await page.evaluate(() => localStorage.removeItem('ml:units'));
   await page.goto(BASE + 'bays/tires/stations/03-reading-the-sidewall.html');
   check((await page.locator('a[href*="workbench/tire-size/index.html?size="]').count()) === 1, 'the Tires bay links to the calculator with a size pre-filled');
+  // Workbench: gear ratio calculator
+  await page.goto(BASE + 'workbench/gear-ratio/index.html?size=265/70R17&axle=3.73');
+  const grCirc = TM.circumferenceMm(TM.parseSize('265/70R17')), grTop = GM.PRESETS.auto6.gears.at(-1);
+  const grRpm = Math.round(GM.rpmAt({ speedKmh: 100, circumferenceMm: grCirc, gear: grTop, finalDrive: 3.73 }));
+  check((await page.locator('#gr-out tbody tr').count()) === 6, 'the gear table has a row for each of the six gears');
+  check((await page.textContent('#gr-summary')).includes(`${grRpm} rpm`), `top gear at 100 km/h is ${grRpm} rpm`);
+  await page.selectOption('#gr-trans', 'manual5');
+  check((await page.locator('#gr-out tbody tr').count()) === 5, 'choosing a 5-speed shows five gears');
+  await page.selectOption('#gr-trans', 'custom'); await page.fill('#gr-custom', 'oops');
+  check((await page.getAttribute('#gr-custom', 'aria-invalid')) === 'true', 'bad custom ratios are flagged');
+  await page.fill('#gr-custom', '3.5, 2, 1.2, 0.8');
+  check((await page.locator('#gr-out tbody tr').count()) === 4, 'custom ratios give four gears');
+  await page.fill('#gr-axle2', '4.10'); await page.fill('#gr-size2', '285/70R17');
+  const grCh = GM.gearingChangePct(3.73, TM.diameterMm(TM.parseSize('265/70R17')), 4.1, TM.diameterMm(TM.parseSize('285/70R17')));
+  check((await page.textContent('#gr-out')).includes(`${grCh > 0 ? '+' : '−'}${Math.abs(grCh).toFixed(1)}%`), `the what-if shows the gearing change (${grCh.toFixed(1)}%)`);
+  await page.fill('#gr-ring', '41'); await page.fill('#gr-pinion', '11');
+  check((await page.inputValue('#gr-axle')) === '3.73', '41 over 11 teeth gives a 3.73 axle');
+  await page.click('#units-toggle');
+  check((await page.textContent('#gr-summary')).includes('mph'), 'imperial shows mph');
+  await page.click('#units-toggle'); await page.evaluate(() => localStorage.removeItem('ml:units'));
+  await page.goto(BASE + 'workbench/index.html');
+  check((await page.locator('#tool-cards a.card[href$="workbench/gear-ratio/index.html"]').count()) === 1, 'the Workbench lists the gear ratio calculator');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');
