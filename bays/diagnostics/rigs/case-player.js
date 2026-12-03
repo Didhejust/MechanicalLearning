@@ -15,22 +15,22 @@ export function mountCasePlayer(host, cases, { onUpdate } = {}) {
   host.append(chooser, play);
 
   function renderChooser() {
-    const best = load(); chooser.replaceChildren(el('h3', { textContent: 'Choose a case file', style: 'margin:.2rem 0 .5rem' }));
+    const best = load(); chooser.replaceChildren(el('h2', { textContent: 'Choose a case file', style: 'margin:.2rem 0 .5rem' }));
     const ul = el('ul', { className: 'card-grid' }); ul.style.cssText = 'grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin:0';
     for (const c of cases) {
       const li = el('li'); const b = el('button', { type: 'button', className: 'card', id: 'case-' + c.id }); b.style.cssText = 'text-align:left;width:100%;cursor:pointer;font:inherit';
-      b.append(el('span', { className: 'tag' + (best[c.id] != null ? ' done' : ''), textContent: best[c.id] != null ? `✓ Best score ${best[c.id]}` : c.bay }), el('h4', { textContent: c.title, style: 'margin:.4rem 0' }), el('span', { textContent: c.vehicle, style: 'font-size:.9rem' }));
+      b.append(el('span', { className: 'tag' + (best[c.id] != null ? ' done' : ''), textContent: best[c.id] != null ? `✓ Best score ${best[c.id]}` : c.bay }), el('h3', { textContent: c.title, style: 'margin:.4rem 0' }), el('span', { textContent: c.vehicle, style: 'font-size:.9rem' }));
       b.addEventListener('click', () => start(c)); li.append(b); ul.append(li);
     }
     chooser.append(ul);
   }
-  function start(c) { st.c = c; st.done = []; st.result = null; chooser.hidden = true; play.hidden = false; renderPlay(); play.querySelector('h3').focus(); announce(`Case: ${c.title}`); }
+  function start(c) { st.c = c; st.done = []; st.result = null; chooser.hidden = true; play.hidden = false; renderPlay(); play.querySelector('h2').focus(); announce(`Case: ${c.title}`); }
   function renderPlay() {
     const c = st.c; play.replaceChildren();
-    play.append(el('h3', { textContent: c.title, tabIndex: -1, style: 'margin:.2rem 0' }), el('p', { textContent: c.vehicle, style: 'margin:.1rem 0;font-weight:600' }), el('p', { textContent: `Complaint: ${c.complaint}`, id: 'complaint' }));
+    play.append(el('h2', { textContent: c.title, tabIndex: -1, style: 'margin:.2rem 0' }), el('p', { textContent: c.vehicle, style: 'margin:.1rem 0;font-weight:600' }), el('p', { textContent: `Complaint: ${c.complaint}`, id: 'complaint' }));
     const bar = el('p', { id: 'timebar', style: 'margin:.4rem 0;font-weight:600' }); play.append(bar);
     // tests
-    play.append(el('h4', { textContent: 'Choose tests to run (each one takes workshop time)', style: 'margin:.6rem 0 .3rem' }));
+    play.append(el('h3', { textContent: 'Choose tests to run (each one takes workshop time)', style: 'margin:.6rem 0 .3rem' }));
     const tl = el('ul', { id: 'tests', style: 'list-style:none;padding:0;display:grid;gap:.3rem;margin:0' });
     for (const t of c.tests) {
       const li = el('li'); const done = st.done.includes(t.id), ok = canRun(t, st.done);
@@ -43,7 +43,7 @@ export function mountCasePlayer(host, cases, { onUpdate } = {}) {
     // log
     const log = el('ol', { id: 'log' }); log.setAttribute('aria-live', 'polite'); log.style.cssText = 'padding-left:1.2rem';
     st.done.forEach((id) => { const t = testById(c, id); const li = el('li', { style: 'margin:.3rem 0' }); li.append(el('strong', { textContent: t.label + ': ' }), document.createTextNode(t.result)); log.append(li); });
-    play.append(el('h4', { textContent: 'Test log', style: 'margin:.6rem 0 .2rem' }), st.done.length ? log : el('p', { textContent: 'No tests run yet.', style: 'margin:0' }));
+    play.append(el('h3', { textContent: 'Test log', style: 'margin:.6rem 0 .2rem' }), st.done.length ? log : el('p', { textContent: 'No tests run yet.', style: 'margin:0' }));
     // diagnosis
     if (!st.result) {
       const fs = el('fieldset', { id: 'dx', style: 'margin:.8rem 0;border:2px solid var(--border);border-radius:var(--radius);padding:.6rem' }); fs.append(el('legend', { textContent: 'Your diagnosis', style: 'font-weight:700;padding:0 .4rem' }));
@@ -67,7 +67,7 @@ export function mountCasePlayer(host, cases, { onUpdate } = {}) {
   }
   function renderResult() {
     const c = st.c, r = st.result, box = el('div', { id: 'result', tabIndex: -1 }); box.style.cssText = 'margin:.8rem 0;padding:.8rem;border:3px solid var(--text);border-radius:var(--radius);background:var(--surface)';
-    box.append(el('h4', { textContent: r.correct ? '✓ Correct diagnosis' : '✗ Not quite', style: 'margin:0 0 .3rem' }), el('p', { id: 'score', textContent: `Score: ${r.total} out of 100 · ${r.rating}`, style: 'font-weight:700;margin:.2rem 0' }));
+    box.append(el('h3', { textContent: r.correct ? '✓ Correct diagnosis' : '✗ Not quite', style: 'margin:0 0 .3rem' }), el('p', { id: 'score', textContent: `Score: ${r.total} out of 100 · ${r.rating}`, style: 'font-weight:700;margin:.2rem 0' }));
     const ul = el('ul'); [`Diagnosis: ${r.diagnosisPoints} of 60${r.lucky ? ' (a lucky guess: you did not gather enough evidence first)' : ''}`, r.correct ? `Evidence and efficiency: ${r.bonus} of 40 (key tests found ${r.keyFound} of ${r.keyTotal}, ${r.wasted} minutes wasted on unhelpful tests)` : `Good process: ${r.processPoints} of 10 (key tests found ${r.keyFound} of ${r.keyTotal})`, `Total time: ${r.minutes} minutes`].forEach((t) => ul.append(el('li', { textContent: t })));
     box.append(ul, el('p', { textContent: `Why: ${r.explanation}` }));
     if (!r.correct) { const right = c.diagnoses.find((d) => d.correct); box.append(el('p', { textContent: `The right answer was: ${right.label}. ${right.why}` })); }

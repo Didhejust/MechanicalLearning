@@ -68,7 +68,7 @@ export function mountGearboxRig(host, { onUpdate } = {}) {
   function setGear(i, say) {
     if (say && i !== st.gear) st.cut = 0.25; // short torque cut while the gears change
     st.gear = i;
-    gbtn.forEach((b, n) => { b.setAttribute('aria-checked', String(n === i)); b.setAttribute('aria-pressed', String(n === i)); b.tabIndex = n === i ? 0 : -1; });
+    gbtn.forEach((b, n) => { b.setAttribute('aria-checked', String(n === i)); b.tabIndex = n === i ? 0 : -1; });
     if (say) announce(`Gear ${i + 1}.`);
   }
   const lbl = document.createElement('p'); lbl.style.cssText = 'margin:0;font-weight:600'; lbl.textContent = 'Gear (arrow keys change it)';

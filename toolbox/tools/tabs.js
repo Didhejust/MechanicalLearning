@@ -19,7 +19,7 @@ export function mountTabs(host, { label = 'Topics', tabs, onChange } = {}) {
   });
   function select(i, focus) {
     current = i;
-    items.forEach((s, n) => { const on = n === i; s.tab.setAttribute('aria-selected', String(on)); s.tab.setAttribute('aria-pressed', String(on)); s.tab.tabIndex = on ? 0 : -1; s.panel.hidden = !on; });
+    items.forEach((s, n) => { const on = n === i; s.tab.setAttribute('aria-selected', String(on)); s.tab.tabIndex = on ? 0 : -1; s.panel.hidden = !on; });
     items[i].onShow && items[i].onShow();
     onChange && onChange(i, items[i].id);
     if (focus) items[i].tab.focus();

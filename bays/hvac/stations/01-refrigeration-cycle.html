@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: The refrigeration cycle — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="hvac" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: The refrigeration cycle</h1>
+  <div class="big-idea"><strong>Big idea</strong> An air conditioner moves heat. A special fluid boils inside the cabin where the pressure is low and soaks up heat, then it is squeezed so it condenses outside the cabin and gives that heat away.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>The <dfn data-term="refrigerant">refrigerant</dfn> goes round a closed loop and changes between gas and liquid. When a liquid boils it soaks up a lot of heat, and when a vapour condenses it gives that heat back. That is <dfn data-term="latent-heat">latent heat</dfn>, and it is how the A/C moves so much heat with so little fluid. Most cars from the 1990s to the 2010s use <dfn data-term="r134a">R-134a</dfn>.</p>
+      <ol>
+        <li>The <dfn data-term="compressor">compressor</dfn> squeezes cool gas into hot, high-pressure gas.</li>
+        <li>The <dfn data-term="condenser">condenser</dfn> at the front of the car cools the gas with outside air, so it condenses into a warm liquid.</li>
+        <li>The <dfn data-term="expansion-valve">expansion valve</dfn> drops the pressure suddenly, which makes the liquid very cold.</li>
+        <li>The <dfn data-term="evaporator">evaporator</dfn> behind the dash lets the cold refrigerant boil, absorbing heat from the cabin air.</li>
+      </ol>
+      <p>The half of the loop from compressor to expansion valve is the <dfn data-term="high-side">high side</dfn> (hot, high pressure). The rest is the <dfn data-term="low-side">low side</dfn> (cold, low pressure). A <dfn data-term="receiver-drier">receiver-drier</dfn> stores refrigerant and traps moisture, and a <dfn data-term="compressor-clutch">clutch</dfn> connects the compressor only when cooling is wanted.</p>
+      <p>Try it: change the outside temperature and the airflow through the condenser. On a hot day with no airflow the high side can climb until a <dfn data-term="pressure-switch">pressure switch</dfn> shuts the compressor off.</p>
+      <p class="callout"><strong>Safety:</strong> refrigerant can freeze skin and eyes instantly and it must never be vented into the air. A/C lines carry high pressure, and the compressor and condenser get very hot. Only certified technicians should open the system. Wear eye protection and gloves near any A/C component.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Refrigerant boils and condenses at a temperature set by the pressure. With a low-side pressure of <span id="m-lp">0</span> psi it boils at <span id="m-ev">0</span> °C. With a high-side pressure of <span id="m-hp">0</span> psi it condenses at <span id="m-cd">0</span> °C.</p>
+<p>Condenser temperature = outside temperature + a rise that grows when there is less airflow.</p>
+<p>Cooling per unit of compressor power ≈ 0.45 × T<sub>evap</sub> ÷ (T<sub>cond</sub> − T<sub>evap</sub>), with temperatures in kelvin = <span id="m-cop">0</span>.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>An air conditioner moves heat: refrigerant boils in the evaporator and condenses in the condenser.</li>
+    <li>The order is compressor, condenser, expansion valve, evaporator.</li>
+    <li>Pressure sets the boiling temperature: low pressure inside the cabin, high pressure outside.</li>
+    <li>Less airflow through the condenser means a hotter, higher-pressure high side and less efficient cooling.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountCycleRig } from '../rigs/cycle-rig.js';
+
+  const BAY_ID = 'hvac', CURRENT = 'cycle';
+  const STATIONS = [
+    { id: 'cycle', title: 'The refrigeration cycle', href: '01-refrigeration-cycle.html' },
+    { id: 'gauges', title: 'Gauges and faults', href: '02-gauges-and-faults.html' },
+    { id: 'climate', title: 'Heat, airflow and defrost', href: '03-heat-and-defrost.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountCycleRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-lp').textContent = Math.round(s.lowPsi); $('m-ev').textContent = Math.round(s.evapC); $('m-hp').textContent = Math.round(s.highPsi); $('m-cd').textContent = Math.round(s.condC); $('m-cop').textContent = s.on ? s.cop.toFixed(1) : '0';
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

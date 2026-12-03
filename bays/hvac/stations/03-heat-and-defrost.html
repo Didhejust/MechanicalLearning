@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Heat, airflow and defrost — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="hvac" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Heat, airflow and defrost</h1>
+  <div class="big-idea"><strong>Big idea</strong> The same box behind the dash cools, heats and dries the air. The blend door mixes hot and cold air, and fog forms when the glass is colder than the dew point of the cabin air.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>The <dfn data-term="blower">blower</dfn> pushes air through the <dfn data-term="evaporator">evaporator</dfn>, where the A/C can cool and dry it, and across the <dfn data-term="heater-core">heater core</dfn>, a small radiator full of hot engine coolant. A <dfn data-term="blend-door">blend door</dfn> mixes cold and hot air to set the temperature, and <dfn data-term="mode-door">mode doors</dfn> choose the face, floor or windshield. A <dfn data-term="cabin-filter">cabin filter</dfn> cleans the air that comes in.</p>
+      <p>Fog is water vapour condensing on cold glass. Air can only hold so much vapour, and the <dfn data-term="dew-point">dew point</dfn> is the temperature where it turns to liquid. If the windshield is colder than the cabin air's dew point, it fogs. Breath and wet clothes add moisture, and <dfn data-term="recirculation">recirculation</dfn> traps it.</p>
+      <p>To <dfn data-term="defrost">defrost</dfn> quickly, send air to the windshield, turn the A/C on to take moisture out of the air, use fresh air and add heat, which warms the glass. The A/C and the heater work together here: it dries the air, then the heater core warms it.</p>
+      <p>Try it: start with the cold, wet morning and clear the fog. Then try a cold engine start, where the heater has nothing to work with, and a hot summer day.</p>
+      <p class="callout"><strong>Safety:</strong> a fogged windshield is a safety risk. Clear it before you drive. The heater core carries hot, pressurised coolant: never open the cooling system when it is hot, and leave heater hoses to a technician.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Fog forms when the glass is colder than the dew point. Now the glass is <span id="m-g">0</span> °C and the dew point of the cabin air is <span id="m-d">0</span> °C, so the windshield is <span id="m-f">–</span>.</p>
+<p>Dew point from temperature and humidity: Td = 243.12 × γ ÷ (17.62 − γ), with γ = ln(RH ÷ 100) + 17.62 × T ÷ (243.12 + T).</p>
+<p>Air from the vents = (1 − blend) × cold air + blend × hot air = <span id="m-v">0</span> °C.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>The blend door mixes air from the evaporator with air from the heater core.</li>
+    <li>Fog forms when the glass is colder than the dew point of the cabin air.</li>
+    <li>Recirculation and passengers add moisture. The A/C removes it.</li>
+    <li>To clear fog: defrost mode, A/C on, fresh air and warm air.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountClimateRig } from '../rigs/climate-rig.js';
+
+  const BAY_ID = 'hvac', CURRENT = 'climate';
+  const STATIONS = [
+    { id: 'cycle', title: 'The refrigeration cycle', href: '01-refrigeration-cycle.html' },
+    { id: 'gauges', title: 'Gauges and faults', href: '02-gauges-and-faults.html' },
+    { id: 'climate', title: 'Heat, airflow and defrost', href: '03-heat-and-defrost.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountClimateRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-g').textContent = s.glassC.toFixed(1); $('m-d').textContent = s.dewC.toFixed(1); $('m-f').textContent = s.fog; $('m-v').textContent = Math.round(s.ventC);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

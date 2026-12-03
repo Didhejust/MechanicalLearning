@@ -36,7 +36,7 @@ export function mountScanToolRig(host, { onUpdate } = {}) {
     if (!d) { out.append(el('p', { textContent: `“${st.code || ' '}” is not a valid trouble code. A code has five characters: a letter P, B, C or U, then a digit 0 to 3, then three more digits or letters (0 to 9, A to F). Try P0420.` })); announce('Not a valid code'); onUpdate && onUpdate({ code: st.code, valid: false }); return; }
     const row = el('div'); row.style.cssText = 'display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem'; row.setAttribute('aria-hidden', 'false');
     for (const p of d.parts) { const b = el('div'); b.style.cssText = 'border:2px solid var(--text);border-radius:8px;padding:.3rem .6rem;min-width:5rem;text-align:center;background:var(--surface-2)'; b.append(el('div', { textContent: p.ch, style: 'font:700 1.6rem var(--mono)' }), el('div', { textContent: p.what, style: 'font-size:.8rem' })); row.append(b); }
-    out.append(el('h3', { textContent: `${d.code}: ${CODES[d.code] ? CODES[d.code].title : 'decoded'}`, style: 'margin:.2rem 0 .5rem' }), row);
+    out.append(el('h2', { textContent: `${d.code}: ${CODES[d.code] ? CODES[d.code].title : 'decoded'}`, style: 'margin:.2rem 0 .5rem' }), row);
     const dl = el('dl'); for (const [k, v] of [['System', d.systemName], ['Type', d.kindName], ...(d.subsystem ? [['Subsystem', d.subsystem]] : []), ['Fault number', `${d.faultNumber} (a specific fault within that group)`]]) { dl.append(el('dt', { textContent: k }), el('dd', { textContent: v })); } out.append(dl);
     const k = CODES[d.code];
     if (k) {

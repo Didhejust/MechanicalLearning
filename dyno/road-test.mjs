@@ -17,6 +17,8 @@ import * as DL from '../bays/driveline/rigs/physics.js';
 import * as EV from '../bays/ev-hybrid/rigs/physics.js';
 import * as DG from '../bays/diagnostics/rigs/physics.js';
 import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
+import * as SN from '../bays/sensors/rigs/physics.js';
+import * as HV from '../bays/hvac/rigs/physics.js';
 import * as EN from '../bays/engine/rigs/physics.js';
 
 import { BAYS, CATEGORIES } from '../toolbox/bay-board.js';
@@ -51,7 +53,11 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/ev-hybrid/index.html', 'bays/ev-hybrid/stations/01-battery-pack.html', 'bays/ev-hybrid/stations/02-electric-motor.html',
   'bays/ev-hybrid/stations/03-regen-and-hybrids.html', 'bays/ev-hybrid/stations/04-final-inspection.html',
   'bays/diagnostics/index.html', 'bays/diagnostics/stations/01-thinking-like-a-tech.html', 'bays/diagnostics/stations/02-reading-codes.html',
-  'bays/diagnostics/stations/03-case-files.html', 'bays/diagnostics/stations/04-final-inspection.html'];
+  'bays/diagnostics/stations/03-case-files.html', 'bays/diagnostics/stations/04-final-inspection.html',
+  'bays/sensors/index.html', 'bays/sensors/stations/01-sensors-and-signals.html', 'bays/sensors/stations/02-closed-loop-fuel.html',
+  'bays/sensors/stations/03-live-data-detective.html', 'bays/sensors/stations/04-final-inspection.html',
+  'bays/hvac/index.html', 'bays/hvac/stations/01-refrigeration-cycle.html', 'bays/hvac/stations/02-gauges-and-faults.html',
+  'bays/hvac/stations/03-heat-and-defrost.html', 'bays/hvac/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -118,7 +124,7 @@ async function scenarios(page, failures) {
   check(await page.locator('.parts-panel').isVisible(), 'parts panel opens');
   // keyboard-only: part opens with Enter
   await page.focus('.rig svg [role=button][aria-label^="Filter"]'); await page.keyboard.press('Enter');
-  check((await page.textContent('.parts-panel h3')).includes('Filter'), 'part opens via keyboard');
+  check((await page.textContent('.parts-panel h2')).includes('Filter'), 'part opens via keyboard');
 
   // Station 4: tabs
   await page.goto(BASE + 'bays/hydraulics/stations/04-real-world.html');
@@ -389,12 +395,67 @@ async function scenarios(page, failures) {
   const dc = DCASES.find((c) => c.id === 'spongy-brake'), want = DG.scoreCase(dc, ['pump', 'bleed'], 'air').total;
   check((await page.textContent('#score')).includes(`Score: ${want} out of 100`), `case 1 score matches the scoring logic (${want})`);
   check((await page.locator('#result a[href$="hydraulics/stations/01-why-liquids.html"]').count()) === 1, 'the result links back to the matching station');
+  // Sensors bay: sensor voltages and faults, closed-loop trims, live-data detective
+  await page.goto(BASE + 'bays/sensors/stations/01-sensors-and-signals.html');
+  await page.fill('#sl-input input', '90');
+  check((await page.textContent('#ro-volts')) === `${SN.ectVoltage(90).toFixed(2)} V`, 'coolant sensor voltage matches physics');
+  await page.click('#f-open');
+  check((await page.textContent('#ro-code')) === 'P0118' && (await page.textContent('#ro-ecu')).includes('No valid'), 'open circuit sets P0118');
+  await page.click('#f-ground');
+  check((await page.textContent('#ro-code')) === 'P0117', 'short to ground sets P0117');
+  await page.click('#f-drift');
+  check((await page.textContent('#ro-code')) === 'None' && (await page.textContent('#ro-status')) === 'In range', 'a corroded connector gives a wrong reading with no code');
+  await page.click('#sn-tps'); await page.click('#f-ok');
+  check((await page.textContent('#ro-code')) === 'None', 'throttle sensor healthy');
+  await page.goto(BASE + 'bays/sensors/stations/02-closed-loop-fuel.html');
+  await page.click('#ff-vacuum'); await page.click('#p-idle'); await page.click('#settle');
+  const needIdle = Number((await page.textContent('#ro-need')).replace(/[^\d.-]/g, ''));
+  check(needIdle === Math.round(SN.requiredTrimPct({ rpm: 800, load: 0.22, fault: 'vacuum', leakGps: 0.7 })), `vacuum leak trim at idle (${needIdle}%) matches physics`);
+  await page.click('#p-cruise'); await page.click('#settle');
+  const needCruise = Number((await page.textContent('#ro-need')).replace(/[^\d.-]/g, ''));
+  check(needCruise < needIdle / 3, `the same leak needs far less correction at cruise (${needCruise}% vs ${needIdle}%)`);
+  await page.click('#ff-maf'); await page.click('#p-idle'); await page.click('#settle');
+  const mIdle = (await page.textContent('#ro-need')); await page.click('#p-cruise'); await page.click('#settle');
+  check(mIdle === (await page.textContent('#ro-need')), 'a dirty airflow sensor needs the same trim at every speed');
+  await page.click('#ff-injector'); await page.click('#settle');
+  check((await page.textContent('#ro-total')).startsWith('-') || (await page.textContent('#ro-total')).startsWith('−'), 'a leaking injector gives negative trim');
+  await page.click('#ff-vacuum'); await page.fill('#sl-leak input', '1.5'); await page.click('#p-idle'); await page.click('#settle');
+  check((await page.textContent('#ro-status')).includes('P0171'), 'a big vacuum leak at idle sets P0171');
+  await page.goto(BASE + 'bays/sensors/stations/03-live-data-detective.html');
+  await page.click('#sc-vacuum');
+  check((await page.textContent('#pid-stft .flag')).includes('HIGH'), 'idle fuel trim is flagged high for the vacuum-leak car');
+  await page.click('#cond-cruise');
+  check((await page.textContent('#pid-stft .flag')) === 'OK', 'cruise trim is normal for the vacuum-leak car');
+  await page.click('#cond-idle'); await page.check('#dx-vacuum'); await page.click('#submit');
+  check((await page.textContent('#score')).includes('Well done'), 'correct live-data diagnosis is rewarded');
+  // Air conditioning bay: cycle, gauge faults, fog
+  await page.goto(BASE + 'bays/hvac/stations/01-refrigeration-cycle.html');
+  const cy = HV.cycle({ ambientC: 30, speedKmh: 0, fanOn: true, compressorOn: true });
+  check(Math.abs(Number((await page.textContent('#ro-low')).replace(/[^\d.-]/g, '')) - cy.lowPsi) <= 1.5, 'cycle low-side gauge matches physics');
+  await page.click('#comp');
+  check(!(await page.textContent('#ro-state')).toLowerCase().includes('cut'), 'compressor off is not a cut-out');
+  await page.goto(BASE + 'bays/hvac/stations/02-gauges-and-faults.html');
+  await page.click('#fl-blocked');
+  check((await page.textContent('#ro-pattern')).length > 3, 'a blocked condenser airflow fault gives a gauge pattern');
+  await page.click('#fl-none');
+  await page.goto(BASE + 'bays/hvac/stations/03-heat-and-defrost.html');
+  await page.click('#p-wet');
+  const wetFog = HV.climate({ outsideC: 3, outsideRH: 85, dial: 0.5, mode: 'feet', acOn: false, recirc: true, blower: 3, occupants: 2, coolantC: 90 }).fog;
+  const fogName = { clear: 'Clear', misting: 'Misting up', fogged: 'FOGGED' };
+  check((await page.textContent('#ro-fog')) === fogName[wetFog], `cold wet morning windshield state matches physics (${wetFog})`);
+  await page.click('#md-defrost'); await page.click('#ac'); await page.click('#recirc');
+  check((await page.textContent('#ro-fog')) === 'Clear', 'defrost with A/C on and fresh air clears the glass');
+  await page.click('#p-cold-engine');
+  check(Number((await page.textContent('#ro-vent')).replace(/[^\d.-]/g, '')) < 10, 'a cold engine start gives cold air from the heater vents');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');
   for (let i = 0; i < 3; i++) { await page.click('.inspection .choice >> nth=1'); await page.click('.inspection .btn'); }
   await page.goto(BASE + 'bays/hydraulics/index.html');
   check((await page.locator('.tag.done').count()) >= 1, 'completed station shows on overview');
+  await page.goto(BASE + 'index.html');
+  check((await page.textContent('a.card[href$="hydraulics/index.html"]')).includes('1 of 5 stations done'), 'home card shows station progress');
+  check((await page.locator('svg[role="img"] a, [role="img"] [tabindex]').count()) === 0, 'no focusable controls inside role=img');
 }
 
 let ok = await run(undefined);

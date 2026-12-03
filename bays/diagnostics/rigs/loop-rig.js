@@ -14,7 +14,7 @@ export function mountLoopRig(host, { onUpdate } = {}) {
   const detail = document.createElement('div'); detail.className = 'callout'; detail.id = 'loop-detail'; detail.tabIndex = -1; detail.setAttribute('role', 'status');
   detail.textContent = 'Click or tab to a step in the flowchart to learn what it means.';
   const ex = document.createElement('div'); ex.id = 'example'; ex.style.cssText = 'margin-top:1rem;padding:.8rem;border:2px solid var(--border);border-radius:var(--radius);background:var(--surface)';
-  const title = document.createElement('h3'); title.textContent = EXAMPLE.title; title.style.margin = '0 0 .4rem';
+  const title = document.createElement('h2'); title.textContent = EXAMPLE.title; title.style.margin = '0 0 .4rem';
   const text = document.createElement('p'); text.id = 'example-text'; text.setAttribute('role', 'status');
   const choices = document.createElement('div'); choices.id = 'example-choices'; choices.style.cssText = 'display:flex;gap:.4rem;flex-wrap:wrap';
   const prog = document.createElement('p'); prog.id = 'example-progress'; prog.style.cssText = 'margin:.5rem 0 0;font-size:.9rem';

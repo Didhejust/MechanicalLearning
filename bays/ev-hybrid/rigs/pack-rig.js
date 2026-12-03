@@ -10,7 +10,7 @@ const lbl = (x, y, t, a = 'middle', sz = 12, b = true) => el('text', { x, y, 'te
 const ORANGE = '#d9570a';
 export function mountPackRig(host, { onUpdate } = {}) {
   host.classList.add('rig');
-  const svg = el('svg', { viewBox: '0 0 640 456', role: 'img', 'aria-label': 'A battery pack drawn as a grid of cells. Columns are cells in series, rows are cells in parallel. An orange high-voltage cable leaves the pack through a contactor. Bars below compare the pack voltage with a 12 volt car battery and the 60 volt high-voltage limit.' });
+  const svg = el('svg', { viewBox: '0 0 640 456', role: 'group', 'aria-label': 'A battery pack drawn as a grid of cells. Columns are cells in series, rows are cells in parallel. An orange high-voltage cable leaves the pack through a contactor. Bars below compare the pack voltage with a 12 volt car battery and the 60 volt high-voltage limit.' });
   host.append(svg);
   const st = { s: 108, p: 36, speed: 90, charger: 150 };
   const controls = document.createElement('div'); controls.className = 'controls';

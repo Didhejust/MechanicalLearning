@@ -153,7 +153,7 @@ export function mountCircuitRig(host, { onUpdate } = {}) {
   });
   function setLever(id, say) {
     st.lever = id;
-    leverBtns.forEach((b) => { const on = b.dataset.lever === id; b.setAttribute('aria-checked', String(on)); b.setAttribute('aria-pressed', String(on)); b.tabIndex = on ? 0 : -1; });
+    leverBtns.forEach((b) => { const on = b.dataset.lever === id; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
     if (say) announce(`Lever: ${LEVERS.find(([l]) => l === id)[1]}.`);
   }
   const lbl = document.createElement('p'); lbl.style.cssText = 'margin:0;font-weight:600'; lbl.textContent = 'Valve lever (arrow keys change it)';

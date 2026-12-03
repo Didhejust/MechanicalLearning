@@ -35,16 +35,16 @@ test('every code and case link points to a real station page', () => {
 test('codes cover every open bay that has OBD-style faults, and all vehicle codes exist', () => {
   for (const v of VEHICLES) for (const [code] of v.codes) assert.ok(CODES[code], `${v.id} ${code}`);
   const bayIds = new Set(Object.values(CODES).map((c) => c.link.split('/')[0]));
-  for (const b of ['engine', 'fuel-ignition', 'cooling', 'electrical', 'diesel', 'transmission', 'brakes', 'suspension', 'driveline', 'hydraulics', 'ev-hybrid']) assert.ok(bayIds.has(b), `no code links to ${b}`);
+  for (const b of ['engine', 'sensors', 'fuel-ignition', 'cooling', 'electrical', 'diesel', 'transmission', 'brakes', 'suspension', 'driveline', 'hydraulics', 'ev-hybrid', 'hvac']) assert.ok(bayIds.has(b), `no code links to ${b}`);
   for (const id of bayIds) assert.ok(BAYS.some((b) => b.id === id), id);
 });
-test('there are 4 to 6 cases and each one is well formed', () => {
-  assert.ok(CASES.length >= 4 && CASES.length <= 6);
+test('there are several cases and each one is well formed', () => {
+  assert.ok(CASES.length >= 4 && CASES.length <= 12);
   for (const c of CASES) { assert.deepEqual(D.validateCase(c), [], c.id); assert.ok(c.tests.length >= 6, c.id); assert.ok(c.diagnoses.length >= 4, c.id); assert.ok(D.keyTests(c).length >= 2, c.id); }
 });
 test('the planned scenarios are present', () => {
   const ids = CASES.map((c) => c.id).join(' ');
-  for (const k of ['spongy', 'overheat', 'battery', 'air-leak']) assert.ok(ids.includes(k), k);
+  for (const k of ['spongy', 'overheat', 'battery', 'air-leak', 'vacuum', 'thermostat', 'maf', 'misfire', 'ac-warm', 'foggy']) assert.ok(ids.includes(k), k);
 });
 test('tests with prerequisites are locked until the prerequisites are done', () => {
   const c = CASES[0], bleed = D.testById(c, 'bleed');

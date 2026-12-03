@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Closed-loop fuel control — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="sensors" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: Closed-loop fuel control</h1>
+  <div class="big-idea"><strong>Big idea</strong> The computer measures the exhaust with the oxygen sensor and keeps adjusting the fuel to hold the mixture ideal. How hard it has to adjust, the fuel trim, is a powerful clue to what is wrong.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>In <dfn data-term="closed-loop">closed loop</dfn> the computer calculates fuel from the airflow sensor, then checks the result with the front oxygen sensor. If the exhaust is lean it adds fuel, and if it is rich it removes fuel. That correction is the <dfn data-term="fuel-trim">fuel trim</dfn>, shown as a percentage.</p>
+      <p><dfn data-term="stft">Short-term trim</dfn> reacts within seconds. <dfn data-term="ltft">Long-term trim</dfn> slowly learns the average, so the short-term trim can swing back toward zero. In <dfn data-term="open-loop">open loop</dfn> (on a cold engine, or when a sensor fails) the computer ignores the oxygen sensor.</p>
+      <p>Different faults leave different fingerprints:</p>
+      <ul>
+        <li><strong>Vacuum leak:</strong> adds a steady amount of <dfn data-term="unmetered-air">unmetered air</dfn>. That is a big share of the small airflow at idle but a small share at cruise, so trims are high at idle and drop at higher rpm.</li>
+        <li><strong>Dirty airflow sensor:</strong> reads a fixed percentage low, so the trims are about the same at every speed.</li>
+        <li><strong>Weak fuel pump:</strong> gets worse with load.</li>
+        <li><strong>Leaking injector:</strong> adds fuel, so the trims go negative.</li>
+      </ul>
+      <p>If the needed correction is beyond about ±25%, the trims run out of range and the computer stores a lean or rich code.</p>
+      <p>Try it: pick a fault, then compare idle with cruise. Use the skip button to see where the trims end up.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>True air ÷ (measured air × fuel delivered) − 1 = the trim the computer needs. Now: <span id="m-need">0</span>%.</p>
+<p>A vacuum leak of <span id="m-leak">0</span> g/s at <span id="m-air">0</span> g/s of metered air is <span id="m-share">0</span>% extra air.</p>
+<p>Total trim = short-term + long-term = <span id="m-tot">0</span>%. Beyond ±25% the computer cannot correct and sets a code.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>The computer adds or removes fuel to keep the mixture ideal. That correction is the fuel trim.</li>
+    <li>Short-term trim is quick. Long-term trim learns the average.</li>
+    <li>High trims at idle that fade at cruise point to a vacuum leak. The same trim everywhere points to a sensor or fuel problem.</li>
+    <li>Past about ±25% the trims run out and a code is stored.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountTrimRig } from '../rigs/trim-rig.js';
+  import * as P from '../rigs/physics.js';
+
+  const BAY_ID = 'sensors', CURRENT = 'closed-loop';
+  const STATIONS = [
+    { id: 'sensors', title: 'Sensors and signals', href: '01-sensors-and-signals.html' },
+    { id: 'closed-loop', title: 'Closed-loop fuel control', href: '02-closed-loop-fuel.html' },
+    { id: 'live-data', title: 'Live-data detective', href: '03-live-data-detective.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountTrimRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const air = P.airFlowGps(s.rpm, s.load);
+    $('m-need').textContent = s.need.toFixed(0); $('m-leak').textContent = s.fault === 'vacuum' ? s.leak.toFixed(1) : '0.0'; $('m-air').textContent = air.toFixed(1);
+    $('m-share').textContent = s.fault === 'vacuum' ? (s.leak / air * 100).toFixed(0) : '0'; $('m-tot').textContent = s.total.toFixed(0);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

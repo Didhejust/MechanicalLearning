@@ -13,7 +13,7 @@ const lbl = (x, y, t, a = 'middle', sz = 12, b = true) => el('text', { x, y, 'te
 
 export function mountRideRig(host, { onUpdate } = {}) {
   host.classList.add('rig');
-  const svg = el('svg', { viewBox: '0 0 640 420', role: 'img', 'aria-label': 'Side view of one corner of a car: a wheel, a coil spring and a shock absorber holding up the car body. Below it, a chart plots the road height (dashed) and the body height (solid) over four seconds after the wheel hits a curb or drops into a pothole.' });
+  const svg = el('svg', { viewBox: '0 0 640 420', role: 'group', 'aria-label': 'Side view of one corner of a car: a wheel, a coil spring and a shock absorber holding up the car body. Below it, a chart plots the road height (dashed) and the body height (solid) over four seconds after the wheel hits a curb or drops into a pothole.' });
   host.append(svg);
   const st = { k: 25, c: 2200, m: 400, kind: 'curb', out: null, t: DUR };
   const controls = document.createElement('div'); controls.className = 'controls';

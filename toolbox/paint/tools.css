@@ -25,7 +25,9 @@
 /* Parts panel */
 .parts-panel { margin-top: .8rem; background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: .6rem 1rem; }
 .parts-panel[hidden] { display: none; }
-.parts-panel h3 { margin: .2rem 0; }
+.parts-panel h2 { margin: .2rem 0; font-size: 1.2rem; }
+.rig h2 { font-size: 1.3rem; }
+.rig h3 { font-size: 1.1rem; }
 .parts-panel dt { font-weight: 700; margin-top: .4rem; }
 .parts-panel dd { margin: 0; }
 /* Motion control */
@@ -34,3 +36,8 @@
 svg [role=button] { cursor: pointer; }
 svg [role=button]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 svg text { fill: var(--text); font-family: var(--font); }
+
+.svg-scroll { overflow-x: auto; }
+.svg-scroll > svg { min-width: 520px; }
+.svg-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.svg-hint { margin: .2rem 0 .6rem; font-size: .8rem; color: var(--text-soft); }

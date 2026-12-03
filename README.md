@@ -8,7 +8,7 @@ Plain HTML, CSS and JavaScript (ES modules). No build step, no framework, no run
 
 ## Bays
 
-Thirteen bays, grouped on the home page by category.
+Fourteen bays, grouped on the home page by category.
 
 | Category | Bay | What you can play with |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ Thirteen bays, grouped on the home page by category.
 | Fluid Power | [Pneumatics & Air Brakes](bays/pneumatics/) | Air vs oil, compressor and governor, truck brake chain, spring brakes and fail-safe |
 | Engine | [Engine Basics](bays/engine/) | The four strokes, displacement and compression, torque and horsepower curves |
 | Engine | [Fuel, Ignition & Emissions](bays/fuel-ignition/) | Air-fuel ratio, spark timing and injection, oxygen sensors, converter and check-engine light |
+| Engine | [Sensors & Engine Computers](bays/sensors/) | How sensors become voltages, closed-loop fuel trims and what they reveal, live-data detective |
 | Engine | [Diesel & Turbochargers](bays/diesel/) | Compression ignition, turbo lag and boost, DEF/SCR, soot filter and PTO |
 | Engine | [Engine Cooling](bays/cooling/) | Heat balance, the coolant loop and its failures, antifreeze and pressure |
 | Drivetrain | [Transmissions](bays/transmission/) | Gear ratios, a five-speed gearbox you shift yourself, clutch and torque converter |
@@ -24,7 +25,8 @@ Thirteen bays, grouped on the home page by category.
 | Chassis | [Suspension & Steering](bays/suspension/) | Springs and shocks over a curb, alignment and tire wear, rack-and-pinion and power assist |
 | Electrical & EV | [Electrical & Charging](bays/electrical/) | Ohm's law, series/parallel circuits and fuses, battery and alternator |
 | Electrical & EV | [EV & Hybrid](bays/ev-hybrid/) | Battery pack, electric motor torque, regenerative braking, series vs parallel hybrids |
-| Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, six case files with scoring |
+| Body & Comfort | [Air Conditioning & Climate](bays/hvac/) | The refrigeration cycle, reading A/C gauges and faults, heater, blend door and defrost |
+| Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, twelve case files with scoring |
 
 ## Run locally
 

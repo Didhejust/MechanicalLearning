@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensors & Engine Computers — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="sensors">
+<main id="main" class="wrap">
+  <h1>Sensors & Engine Computers</h1>
+  <p>A modern engine runs on information: sensors tell the computer what is happening, and the computer decides how much fuel and spark to give. Three short stations with interactive demos and a quick inspection (quiz) after each. It helps to know air and fuel from the <a href="../fuel-ignition/index.html">Fuel, Ignition &amp; Emissions bay</a>, and this bay pairs well with <a href="../diagnostics/index.html">Diagnostics</a>.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'sensors';
+  const STATIONS = [
+    { id: 'sensors', title: 'Sensors and signals', href: 'stations/01-sensors-and-signals.html', blurb: 'See how a sensor turns temperature, throttle or airflow into a voltage, and what wiring faults do.' },
+    { id: 'closed-loop', title: 'Closed-loop fuel control', href: 'stations/02-closed-loop-fuel.html', blurb: 'Watch fuel trims fight a vacuum leak, a dirty airflow sensor, a leaking injector or a weak pump.' },
+    { id: 'live-data', title: 'Live-data detective', href: 'stations/03-live-data-detective.html', blurb: 'Read a scan tool’s live data on five cars and work out what is wrong.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/04-final-inspection.html', blurb: 'Ten questions to show what you learned.' }
+  ];
+  const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>
