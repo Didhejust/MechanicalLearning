@@ -567,7 +567,7 @@ async function scenarios(page, failures) {
   await page.fill('#gr-axle2', '4.10'); await page.fill('#gr-size2', '285/70R17');
   const grCh = GM.gearingChangePct(3.73, TM.diameterMm(TM.parseSize('265/70R17')), 4.1, TM.diameterMm(TM.parseSize('285/70R17')));
   check((await page.textContent('#gr-out')).includes(`${grCh > 0 ? '+' : '−'}${Math.abs(grCh).toFixed(1)}%`), `the what-if shows the gearing change (${grCh.toFixed(1)}%)`);
-  await page.fill('#gr-ring', '41'); await page.fill('#gr-pinion', '11');
+  await page.click('summary:has-text("gear teeth")'); await page.fill('#gr-ring', '41'); await page.fill('#gr-pinion', '11');
   check((await page.inputValue('#gr-axle')) === '3.73', '41 over 11 teeth gives a 3.73 axle');
   await page.click('#units-toggle');
   check((await page.textContent('#gr-summary')).includes('mph'), 'imperial shows mph');
