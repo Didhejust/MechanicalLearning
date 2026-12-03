@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torque Specs &amp; Unit Converter — MechanicalLearning</title>
+<meta name="description" content="Convert torque, pressure, length, speed, volume, power, temperature and fuel economy, estimate bolt torque for ordinary fasteners and adjust a torque wrench for an extension. Runs in your browser.">
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-tool="torque-units" data-math>
+<main id="main" class="wrap">
+  <h1>Torque Specs &amp; Unit Converter</h1>
+  <div class="big-idea"><strong>Big idea</strong> <dfn data-term="torque">Torque</dfn> is a twist, and a bolt only holds because of the tension, or <dfn data-term="preload">preload</dfn>, that the twist builds. Friction decides how much tension each unit of torque makes, so the same number can be too loose or too tight depending on the threads.</div>
+  <p>Three small tools: a <dfn data-term="unit-conversion">unit converter</dfn> for the numbers in service manuals, an estimate of bolt torque for ordinary fasteners, and a helper for a torque wrench with a <dfn data-term="crowfoot">crowfoot</dfn> or extension. <strong>For a vehicle, the maker’s torque specification always wins.</strong></p>
+  <div id="rig"></div>
+  <section class="math" aria-label="The math">
+    <h2>The math</h2>
+    <p>Bolt torque T = K × d × F, where K is the friction factor (about 0.20 dry, 0.15 oiled, 0.12 with anti-seize), d is the bolt diameter and F is the preload. Preload F = 75% × proof strength × stress area.</p>
+    <p>A pound-foot is 1.3558 newton metres. A wrench setting with an extension E on a wrench of length L is desired × L ÷ (L + E).</p>
+  </section>
+  <noscript><p>This tool needs JavaScript.</p></noscript>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../toolbox/tools/glossary.js';
+  import { GLOSSARY } from './specs/glossary.js';
+  import { mountTorqueUnitsRig } from './rigs/torque-units-rig.js';
+  mountTorqueUnitsRig(document.getElementById('rig'));
+  initGlossary(GLOSSARY);
+</script>
+</body>
+</html>

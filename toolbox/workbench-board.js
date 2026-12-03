@@ -5,8 +5,8 @@ export const TOOLS = [
     decal: 'toolbox/decals/tire-size.svg', path: 'workbench/tire-size/', status: 'open', related: ['tires', 'suspension', 'transmission', 'brakes'] },
   { id: 'gear-ratio', title: 'Gear Ratio Calculator', blurb: 'Engine speed in every gear from your tire size, gear ratios and axle ratio, and what a regear or a tire change would do.',
     decal: 'toolbox/decals/gear-ratio.svg', path: 'workbench/gear-ratio/', status: 'open', related: ['transmission', 'driveline', 'engine', 'tires'] },
-  { id: 'torque-units', title: 'Torque Specs & Unit Converter', blurb: 'Convert torque, pressure, length and more, with common torque values.',
-    decal: 'toolbox/decals/workbench.svg', path: 'workbench/torque-units/', status: 'soon', related: ['engine'] },
+  { id: 'torque-units', title: 'Torque Specs & Unit Converter', blurb: 'Convert torque, pressure, speed, fuel economy and more, estimate bolt torque for ordinary fasteners, and set a torque wrench for an extension.',
+    decal: 'toolbox/decals/torque-units.svg', path: 'workbench/torque-units/', status: 'open', related: ['engine', 'brakes', 'suspension', 'tires'] },
   { id: 'displacement', title: 'Engine Displacement Calculator', blurb: 'Bore, stroke and cylinders to displacement, compression ratio and piston speed, and what an overbore or stroker would change.',
     decal: 'toolbox/decals/displacement.svg', path: 'workbench/displacement/', status: 'open', related: ['engine', 'fuel-ignition', 'diesel'] },
 ];

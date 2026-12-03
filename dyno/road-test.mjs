@@ -18,6 +18,7 @@ import * as EV from '../bays/ev-hybrid/rigs/physics.js';
 import * as DG from '../bays/diagnostics/rigs/physics.js';
 import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
 import * as SN from '../bays/sensors/rigs/physics.js';
+import * as TQ from '../workbench/torque-units/rigs/torque-math.js';
 import * as DM from '../workbench/displacement/rigs/displacement-math.js';
 import * as GM from '../workbench/gear-ratio/rigs/gear-math.js';
 import * as TM from '../workbench/tire-size/rigs/tire-math.js';
@@ -67,7 +68,7 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/tires/stations/03-reading-the-sidewall.html', 'bays/tires/stations/04-final-inspection.html',
   'bays/lighting/index.html', 'bays/lighting/stations/01-lamps-wiring-and-relays.html', 'bays/lighting/stations/02-beams-aim-and-seeing-distance.html',
   'bays/lighting/stations/03-finding-the-fault.html', 'bays/lighting/stations/04-final-inspection.html',
-  'workbench/index.html', 'workbench/tire-size/index.html', 'workbench/gear-ratio/index.html', 'workbench/displacement/index.html'];
+  'workbench/index.html', 'workbench/tire-size/index.html', 'workbench/gear-ratio/index.html', 'workbench/displacement/index.html', 'workbench/torque-units/index.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -536,7 +537,7 @@ async function scenarios(page, failures) {
   check((await page.locator('header a.header-link[href$="workbench/index.html"]').count()) === 1, 'the header has a Workbench link');
   check((await page.locator('.workbench-band a.card[href$="workbench/tire-size/index.html"]').count()) === 1, 'the home page has a Workbench band with the calculator');
   await page.goto(BASE + 'workbench/index.html');
-  check((await page.locator('#tool-cards a.card[href$="workbench/tire-size/index.html"]').count()) === 1 && (await page.locator('#tool-cards .coming-soon').count()) >= 1, 'the Workbench landing page lists the calculator and coming-soon tools');
+  check((await page.locator('#tool-cards a.card[href$="workbench/tire-size/index.html"]').count()) === 1, 'the Workbench landing page lists the calculator');
   await page.click('#tool-cards a.card[href$="workbench/tire-size/index.html"]');
   check((await page.locator('.breadcrumb').textContent()).includes('Workbench'), 'breadcrumb shows Shop > Workbench > the tool');
   await page.fill('#ts-size', '265/70R17');
@@ -596,6 +597,31 @@ async function scenarios(page, failures) {
   await page.click('#units-toggle'); await page.evaluate(() => localStorage.removeItem('ml:units'));
   await page.goto(BASE + 'bays/engine/stations/02-compression-and-displacement.html');
   check((await page.locator('a[href*="workbench/displacement/index.html"]').count()) === 1, 'the Engine bay links to the displacement calculator');
+  // Workbench: torque specs and unit converter
+  await page.goto(BASE + 'workbench/torque-units/index.html?cat=torque&unit=Nm&value=100');
+  const tqLb = TQ.convert('torque', 100, 'Nm').find((x) => x.id === 'lbft').value;
+  check((await page.textContent('#tu-out')).includes(TQ.fmt(tqLb)), `100 N·m converts to ${TQ.fmt(tqLb)} lb·ft`);
+  await page.selectOption('#tu-cat', 'temperature'); await page.fill('#tu-value', '100');
+  check((await page.textContent('#tu-out')).includes('212'), '100 °C converts to 212 °F');
+  await page.selectOption('#tu-cat', 'economy'); await page.selectOption('#tu-from', 'mpgus'); await page.fill('#tu-value', '30');
+  check((await page.textContent('#tu-out')).includes(TQ.fmt(TQ.convert('economy', 30, 'mpgus').find((x) => x.id === 'l100').value)), 'fuel economy converts both ways');
+  await page.fill('#tu-value', '');
+  check((await page.getAttribute('#tu-value', 'aria-invalid')) === 'true', 'an empty value is flagged');
+  await page.click('#tab-bolt');
+  const tqM10 = TQ.boltTorque({ diameterMm: 10, stressAreaMm2: 58, proofMPa: 580, k: 0.2 }).torqueNm;
+  await page.selectOption('#bt-size', 'M10'); await page.selectOption('#bt-cls', '8.8'); await page.selectOption('#bt-lube', 'dry');
+  check((await page.textContent('#bt-out')).includes(`${tqM10.toFixed(0)} N·m`), `M10 class 8.8 dry is about ${tqM10.toFixed(0)} N·m`);
+  await page.selectOption('#bt-lube', 'oiled');
+  check((await page.textContent('#bt-out')).includes('over-tighten'), 'oiled threads warn about using the dry figure');
+  await page.click('#sys-sae');
+  check((await page.locator('#bt-size option').count()) === TQ.SAE_SIZES.length, 'inch bolts list the inch sizes');
+  await page.click('#tab-ext'); await page.fill('#ex-want', '100'); await page.fill('#ex-wl', '300'); await page.fill('#ex-el', '100');
+  check((await page.textContent('#ex-out')).includes('75 N·m'), 'a 100 mm extension on a 300 mm wrench sets 75 N·m for 100 N·m');
+  await page.click('#units-toggle');
+  check((await page.textContent('#panel-ext')).includes('lb·ft'), 'imperial shows lb·ft in the extension helper');
+  await page.click('#units-toggle'); await page.evaluate(() => localStorage.removeItem('ml:units'));
+  await page.goto(BASE + 'bays/engine/stations/03-torque-and-horsepower.html');
+  check((await page.locator('a[href*="workbench/torque-units/index.html"]').count()) === 1, 'the Engine bay links to the unit converter');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');
