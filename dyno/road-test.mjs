@@ -676,7 +676,9 @@ async function scenarios(page, failures) {
   check(Math.abs((await num('#ro-ay')) - Number(dyC.ayG.toFixed(2))) < 0.011, `lateral g matches physics (${dyC.ayG.toFixed(2)})`);
   await page.goto(BASE + 'bays/dynamics/stations/03-sliding-tipping-and-stability-control.html');
   await page.click('#p-suv');
-  check((await page.textContent('#ro-result')) === 'Tips over' || (await page.textContent('#ro-result')) === 'Slides', 'the SUV at speed either slides or tips');
+  check((await page.textContent('#ro-result')) === 'Slides', 'a tall SUV at speed on a dry road slides first');
+  await page.click('#p-rack');
+  check((await page.textContent('#ro-result')) === 'Tips over', 'a loaded SUV on a dry road tips before it slides');
   await page.click('#p-wet');
   check((await page.textContent('#ro-result')) === 'Slides', 'a sedan too fast on a wet bend slides');
   await page.click('#p-esc');
