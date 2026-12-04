@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vehicle Dynamics — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="dynamics">
+<main id="main" class="wrap">
+  <h1>Vehicle Dynamics</h1>
+  <p>A vehicle is a moving mass held to the road by four small patches of rubber. Three short stations with interactive demos and a quick inspection (quiz) after each: how weight moves between the tires, why a car understeers or oversteers, and what makes a vehicle tip. It builds on the <a href="../tires/index.html">Tires</a>, <a href="../suspension/index.html">Suspension</a> and <a href="../brakes/index.html">Braking</a> bays.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'dynamics';
+  const STATIONS = [
+    { id: 'transfer', title: 'Weight transfer', href: 'stations/01-weight-transfer.html', blurb: 'See how braking, accelerating and cornering shift the load between the four tires.' },
+    { id: 'balance', title: 'Understeer and oversteer', href: 'stations/02-understeer-and-oversteer.html', blurb: 'See why a car runs wide or swings its tail, and what changes the balance.' },
+    { id: 'rollover', title: 'Sliding, tipping and stability control', href: 'stations/03-sliding-tipping-and-stability-control.html', blurb: 'See why tall vehicles tip, when a vehicle slides instead, and what ESC can and cannot do.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/04-final-inspection.html', blurb: 'Ten questions to show what you learned.' }
+  ];
+  const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>

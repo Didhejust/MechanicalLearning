@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Weight transfer — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="dynamics" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Weight transfer</h1>
+  <div class="big-idea"><strong>Big idea</strong> The weight of a vehicle does not change when you brake or turn, but how it is shared between the tires does. Tires carrying more weight grip more, and tires carrying less grip less.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>When you brake, the body pitches forward and <dfn data-term="weight-transfer">weight transfers</dfn> to the front tires. When you accelerate it moves to the rear, and in a turn it moves to the outside tires. The size of the transfer depends on how high the <dfn data-term="centre-of-gravity">centre of gravity</dfn> is, and how long the <dfn data-term="wheelbase">wheelbase</dfn> and how wide the <dfn data-term="track">track</dfn> are. A taller vehicle with a narrow track transfers more.</p>
+      <p>In a turn the sideways pull is the <dfn data-term="lateral-acceleration">lateral acceleration</dfn>, measured in g. The front and rear axles share the load transfer according to their <dfn data-term="roll-stiffness">roll stiffness</dfn>, which the springs and <dfn data-term="anti-roll-bar">anti-roll bars</dfn> set. A stiffer front end takes more of it. Because a tire’s grip rises more slowly than its load (<dfn data-term="load-sensitivity">load sensitivity</dfn>), shifting weight to one side costs a little total grip.</p>
+      <p>Try it: press <strong>Hard braking</strong> and watch the front tires gain and the rear tires lose weight. Then try <strong>Tall SUV, fast corner</strong> and look at the inside tires.</p>
+      <p class="callout"><strong>Safety:</strong> the more weight on a tire, the more grip it has. Hard braking in a corner moves weight forward and can unload the rear tires. Brake before the corner, not in it.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Weight moved to the front when braking = mass × deceleration × g × centre of gravity height ÷ wheelbase = <span id="m-long">0</span> N.</p>
+<p>Weight moved to the outside when cornering = mass × lateral acceleration × g × centre of gravity height ÷ track = <span id="m-lat">0</span> N. The tip-over limit is track ÷ (2 × height) = <span id="m-ssf">0</span> g.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Braking moves weight to the front, accelerating to the rear and cornering to the outside tires.</li>
+    <li>Transfer is proportional to the height of the centre of gravity, and smaller for a longer wheelbase and a wider track.</li>
+    <li>The tires with more load grip more, so changing the load changes the handling.</li>
+    <li>A tire that carries no load has left the ground and gives no grip.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountTransferRig } from '../rigs/transfer-rig.js';
+
+  const BAY_ID = 'dynamics', CURRENT = 'transfer';
+  const STATIONS = [
+    { id: 'transfer', title: 'Weight transfer', href: '01-weight-transfer.html' },
+    { id: 'balance', title: 'Understeer and oversteer', href: '02-understeer-and-oversteer.html' },
+    { id: 'rollover', title: 'Sliding, tipping and stability control', href: '03-sliding-tipping-and-stability-control.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountTransferRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-long').textContent = Math.round(Math.abs(s.w.longN)); $('m-lat').textContent = Math.round(s.w.totalLateralN); $('m-ssf').textContent = s.ssf.toFixed(2);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

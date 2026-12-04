@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Understeer and oversteer — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="dynamics" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: Understeer and oversteer</h1>
+  <div class="big-idea"><strong>Big idea</strong> Which end of the car loses grip first decides how it behaves at the limit. Front first is understeer and rear first is oversteer. Weight distribution, tire grip and what you do with the throttle all change the balance.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>A tire needs a <dfn data-term="slip-angle">slip angle</dfn> to make a sideways force. A car with <dfn data-term="understeer">understeer</dfn> needs more steering as speed rises because its front tires work harder than its rear ones, and at the limit the front slides and the car runs wide. A car with <dfn data-term="oversteer">oversteer</dfn> needs less steering as speed rises, and at the limit the tail slides out. A balanced car is <dfn data-term="neutral-steer">neutral</dfn>. The <dfn data-term="understeer-gradient">understeer gradient</dfn> puts a number on this.</p>
+      <p>A front-heavy car understeers, because the heavy front tires gain grip more slowly than their load. Worn or under-inflated tires at one end make that end give up first. Changing the load mid-corner changes the balance too: lifting off the throttle or braking moves weight to the front and unloads the rear, which causes <dfn data-term="lift-off-oversteer">lift-off oversteer</dfn>.</p>
+      <p>Try it: choose <strong>Front-heavy family car</strong> and watch the car run wide. Then choose <strong>Worn rear tires</strong>, then <strong>Lifting off mid-corner</strong>. The <dfn data-term="friction-circle">friction circle</dfn> from the Tires bay still applies: braking and cornering share the grip.</p>
+      <p class="callout"><strong>Safety:</strong> put the best tires on the rear axle, so that a loss of grip becomes understeer, which is easier to recover from. In a skid, look where you want to go, ease off the pedals smoothly and steer smoothly.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Steering angle needed = L ÷ R + K × lateral g, where L is the wheelbase, R is the radius and K is the understeer gradient: K = front load ÷ front stiffness − rear load ÷ rear stiffness.</p>
+<p>Here K is <span id="m-k">0</span>° per g, lateral acceleration is <span id="m-ay">0</span> g and the steering needed is <span id="m-steer">0</span>° instead of the neutral <span id="m-neutral">0</span>°.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Understeer: the front slides first and the car runs wide. Oversteer: the rear slides first and the tail swings out.</li>
+    <li>A front-heavy car understeers, and worn tires at one end make that end give up first.</li>
+    <li>Lifting off or braking in a corner moves weight forward and can cause oversteer.</li>
+    <li>Put the best tires on the rear, and slow down for corners: ease off smoothly.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountBalanceRig } from '../rigs/balance-rig.js';
+
+  const BAY_ID = 'dynamics', CURRENT = 'balance';
+  const STATIONS = [
+    { id: 'transfer', title: 'Weight transfer', href: '01-weight-transfer.html' },
+    { id: 'balance', title: 'Understeer and oversteer', href: '02-understeer-and-oversteer.html' },
+    { id: 'rollover', title: 'Sliding, tipping and stability control', href: '03-sliding-tipping-and-stability-control.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountBalanceRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-k').textContent = s.c.Kdeg.toFixed(1); $('m-ay').textContent = s.c.ayG.toFixed(2); $('m-steer').textContent = s.c.steerDeg.toFixed(1); $('m-neutral').textContent = s.c.neutralDeg.toFixed(1);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

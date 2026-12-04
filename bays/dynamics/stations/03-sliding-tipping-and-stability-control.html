@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Sliding, tipping and stability control — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="dynamics" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Sliding, tipping and stability control</h1>
+  <div class="big-idea"><strong>Big idea</strong> A vehicle in a turn either slides or tips, whichever limit comes first. The grip of the road sets one limit and the shape of the vehicle sets the other. Stability control can only help inside those limits.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>In a turn the road must supply a sideways force, and the vehicle’s weight acts at the <dfn data-term="centre-of-gravity">centre of gravity</dfn>. The tires slide when the sideways g reaches the road’s grip (about 1 g on dry road, 0.1 g on ice). A vehicle tips when the sideways g reaches the <dfn data-term="static-stability-factor">static stability factor</dfn>, the track divided by twice the height of the centre of gravity. A low sports car might not tip until 1.4 g or more. A tall van or loaded SUV may tip at around 0.8 g.</p>
+      <p>If the slide limit comes first, the vehicle skids wide. That is the safer outcome. But if something trips it, like a curb or soft shoulder, the sliding tires suddenly find much more grip (<dfn data-term="tripping">tripping</dfn>) and the vehicle can <dfn data-term="rollover">roll over</dfn>. A heavy <dfn data-term="roof-load">roof load</dfn> raises the centre of gravity a lot and lowers the tip limit.</p>
+      <p><dfn data-term="esc">Electronic stability control</dfn> compares the steering with the vehicle’s <dfn data-term="yaw-rate">yaw rate</dfn> and brakes individual wheels to correct a skid. It cannot change the grip of the road or the shape of the vehicle: it helps only inside the limit the tires and the road allow.</p>
+      <p>Try it: choose <strong>SUV on a tripping shoulder</strong>, then <strong>Loaded SUV roof rack</strong>, then compare <strong>Sedan on a wet bend</strong> with <strong>Same bend with ESC</strong>.</p>
+      <p class="callout"><strong>Safety:</strong> slow down before the turn. Keep heavy loads low and inside the vehicle, and keep tire pressures right. Do not rely on ESC to make up for too much speed. If a tire drops onto the shoulder, ease off the throttle and steer back gently rather than yanking the wheel.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Tip-over limit = track ÷ (2 × centre of gravity height) = <span id="m-ssf">0</span> g. Slide limit = tire grip coefficient = <span id="m-mu">0</span> g. Cornering force = speed² ÷ (radius × g) = <span id="m-ay">0</span> g.</p>
+<p>The fastest speed through this turn is √(smaller limit × g × radius) = <span id="m-safe">0</span> km/h.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>A vehicle slides if the grip limit is lower than its tip limit, and tips if the tip limit is lower.</li>
+    <li>The tip limit is track ÷ (2 × centre of gravity height): tall, narrow vehicles and roof loads lower it.</li>
+    <li>Most rollovers happen when a sliding vehicle trips on a curb or soft ground.</li>
+    <li>ESC helps inside the grip limit but cannot create grip: speed is the main factor.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountRolloverRig } from '../rigs/rollover-rig.js';
+  import * as P from '../rigs/physics.js';
+
+  const BAY_ID = 'dynamics', CURRENT = 'rollover';
+  const STATIONS = [
+    { id: 'transfer', title: 'Weight transfer', href: '01-weight-transfer.html' },
+    { id: 'balance', title: 'Understeer and oversteer', href: '02-understeer-and-oversteer.html' },
+    { id: 'rollover', title: 'Sliding, tipping and stability control', href: '03-sliding-tipping-and-stability-control.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountRolloverRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-ssf').textContent = s.ssf.toFixed(2); $('m-mu').textContent = P.SURFACES[s.surface].mu.toFixed(2); $('m-ay').textContent = s.o.ayG.toFixed(2); $('m-safe').textContent = Math.round(s.safe);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

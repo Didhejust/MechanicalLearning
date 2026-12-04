@@ -18,6 +18,7 @@ import * as EV from '../bays/ev-hybrid/rigs/physics.js';
 import * as DG from '../bays/diagnostics/rigs/physics.js';
 import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
 import * as SN from '../bays/sensors/rigs/physics.js';
+import * as DY from '../bays/dynamics/rigs/physics.js';
 import * as MT from '../bays/maintenance/rigs/physics.js';
 import * as TQ from '../workbench/torque-units/rigs/torque-math.js';
 import * as DM from '../workbench/displacement/rigs/displacement-math.js';
@@ -71,7 +72,9 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/lighting/stations/03-finding-the-fault.html', 'bays/lighting/stations/04-final-inspection.html',
   'workbench/index.html', 'workbench/tire-size/index.html', 'workbench/gear-ratio/index.html', 'workbench/displacement/index.html', 'workbench/torque-units/index.html',
   'bays/maintenance/index.html', 'bays/maintenance/stations/01-oil-and-lubrication.html', 'bays/maintenance/stations/02-filters-and-service-intervals.html',
-  'bays/maintenance/stations/03-reading-your-fluids.html', 'bays/maintenance/stations/04-final-inspection.html'];
+  'bays/maintenance/stations/03-reading-your-fluids.html', 'bays/maintenance/stations/04-final-inspection.html',
+  'bays/dynamics/index.html', 'bays/dynamics/stations/01-weight-transfer.html', 'bays/dynamics/stations/02-understeer-and-oversteer.html',
+  'bays/dynamics/stations/03-sliding-tipping-and-stability-control.html', 'bays/dynamics/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -650,6 +653,36 @@ async function scenarios(page, failures) {
   check(Math.abs((await num('#ro-bp')) - mtBp) <= 1, `5-year-old DOT4 boils at ${mtBp} °C`);
   await page.click('#fl-oil'); await page.fill('#sl-level input', '95');
   check((await page.textContent('#ro-lvl')).includes('Overfull'), 'an overfull dipstick is flagged');
+  // Dynamics bay: weight transfer, balance, rollover
+  await page.goto(BASE + 'bays/dynamics/stations/01-weight-transfer.html');
+  await page.click('#p-suv');
+  const dySsf = DY.ssf(0.85, 1.6);
+  check(Math.abs((await num('#ro-tip')) - Number(dySsf.toFixed(2))) < 0.011, `SUV tip-over limit is ${dySsf.toFixed(2)} g`);
+  check((await page.textContent('#ro-lift')) !== 'None', 'a tall SUV in a fast corner lifts an inside tire');
+  await page.click('#p-sports');
+  check((await page.textContent('#ro-lift')) === 'None', 'a low sports car keeps all four tires down');
+  await page.click('#p-brake');
+  const dyW = DY.wheelLoads({ mass: 1500, frontPct: 52, axG: -1, ayG: 0, cgHeight: 0.55, wheelbase: 2.7, track: 1.55, rollFrontPct: 55 });
+  check(Math.abs((await num('#ro-front')) - Math.round(dyW.front / DY.G)) <= 1, `braking at 1 g puts ${Math.round(dyW.front / DY.G)} kg on the front axle`);
+  await page.goto(BASE + 'bays/dynamics/stations/02-understeer-and-oversteer.html');
+  await page.click('#p-fwd');
+  check((await page.textContent('#ro-char')) === 'Understeer', 'a front-heavy car understeers');
+  await page.click('#p-worn');
+  check((await page.textContent('#ro-char')) === 'Oversteer', 'worn rear tires make the car oversteer');
+  await page.click('#p-ice');
+  check((await page.textContent('#ro-state')).includes('sliding'), 'a bend on ice exceeds the grip');
+  await page.click('#p-neutral');
+  const dyC = DY.cornering({ mass: 1500, frontPct: 50, wheelbase: 2.7, speedKmh: 90, radiusM: 100, mu: 1, axG: 0, cgHeight: 0.55, frontGrip: 1, rearGrip: 1 });
+  check(Math.abs((await num('#ro-ay')) - Number(dyC.ayG.toFixed(2))) < 0.011, `lateral g matches physics (${dyC.ayG.toFixed(2)})`);
+  await page.goto(BASE + 'bays/dynamics/stations/03-sliding-tipping-and-stability-control.html');
+  await page.click('#p-suv');
+  check((await page.textContent('#ro-result')) === 'Tips over' || (await page.textContent('#ro-result')) === 'Slides', 'the SUV at speed either slides or tips');
+  await page.click('#p-wet');
+  check((await page.textContent('#ro-result')) === 'Slides', 'a sedan too fast on a wet bend slides');
+  await page.click('#p-esc');
+  check((await page.textContent('#ro-result')) === 'ESC steps in', 'ESC steps in on the same bend');
+  await page.click('#vh-van'); await page.click('#sf-dry'); await page.click('#esc');
+  check((await num('#ro-ssf')) < 1.0, 'a tall van has a stability factor below 1');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');
