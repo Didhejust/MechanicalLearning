@@ -18,6 +18,7 @@ import * as EV from '../bays/ev-hybrid/rigs/physics.js';
 import * as DG from '../bays/diagnostics/rigs/physics.js';
 import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
 import * as SN from '../bays/sensors/rigs/physics.js';
+import * as MT from '../bays/maintenance/rigs/physics.js';
 import * as TQ from '../workbench/torque-units/rigs/torque-math.js';
 import * as DM from '../workbench/displacement/rigs/displacement-math.js';
 import * as GM from '../workbench/gear-ratio/rigs/gear-math.js';
@@ -68,7 +69,9 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/tires/stations/03-reading-the-sidewall.html', 'bays/tires/stations/04-final-inspection.html',
   'bays/lighting/index.html', 'bays/lighting/stations/01-lamps-wiring-and-relays.html', 'bays/lighting/stations/02-beams-aim-and-seeing-distance.html',
   'bays/lighting/stations/03-finding-the-fault.html', 'bays/lighting/stations/04-final-inspection.html',
-  'workbench/index.html', 'workbench/tire-size/index.html', 'workbench/gear-ratio/index.html', 'workbench/displacement/index.html', 'workbench/torque-units/index.html'];
+  'workbench/index.html', 'workbench/tire-size/index.html', 'workbench/gear-ratio/index.html', 'workbench/displacement/index.html', 'workbench/torque-units/index.html',
+  'bays/maintenance/index.html', 'bays/maintenance/stations/01-oil-and-lubrication.html', 'bays/maintenance/stations/02-filters-and-service-intervals.html',
+  'bays/maintenance/stations/03-reading-your-fluids.html', 'bays/maintenance/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -622,6 +625,31 @@ async function scenarios(page, failures) {
   await page.click('#units-toggle'); await page.evaluate(() => localStorage.removeItem('ml:units'));
   await page.goto(BASE + 'bays/engine/stations/03-torque-and-horsepower.html');
   check((await page.locator('a[href*="workbench/torque-units/index.html"]').count()) === 1, 'the Engine bay links to the unit converter');
+  // Maintenance bay: oil, filters and planner, fluids
+  await page.goto(BASE + 'bays/maintenance/stations/01-oil-and-lubrication.html');
+  await page.click('#p-arctic');
+  check((await page.textContent('#ro-start')) === 'Hard to crank', '20W-50 at minus 20 is hard to crank');
+  check(Math.abs((await num('#ro-vcold')) - Math.round(MT.viscosityCst('20W-50', -20))) <= 1, `20W-50 at -20 °C is ${Math.round(MT.viscosityCst('20W-50', -20))} cSt`);
+  await page.click('#p-arctic0');
+  check((await page.textContent('#ro-start')) !== 'Cannot pump' && (await num('#ro-delay')) < MT.coldFlowSeconds('20W-50', -20), '0W-20 flows sooner in the cold');
+  await page.click('#p-towing');
+  check((await page.textContent('#ro-hotstate')) === 'Too thin', '0W-20 at 150 °C is too thin');
+  await page.goto(BASE + 'bays/maintenance/stations/02-filters-and-service-intervals.html');
+  await page.fill('#sl-load input', '100');
+  const mfe = MT.filterEffect('oil', 100, 90);
+  check(Math.abs((await num('#ro-bp')) - Math.round(mfe.bypassPct)) <= 1 && (await num('#ro-bp')) > 0, `a fully clogged oil filter opens the bypass (${Math.round(mfe.bypassPct)}%)`);
+  await page.click('#tab-plan'); await page.click('#cd-short');
+  const mOil = MT.nextDue(MT.ITEMS[0], 'short', 23000, 15000);
+  check((await page.textContent('#plan-out')).includes(`${mOil.monthsLeft.toFixed(1)} months`), 'the planner shows the oil due date for short trips');
+  check((await page.locator('#plan-out tbody tr').count()) === MT.ITEMS.length, 'the planner lists every job');
+  await page.goto(BASE + 'bays/maintenance/stations/03-reading-your-fluids.html');
+  await page.click('#cd-milky');
+  check((await page.textContent('#ro-sev')) === 'Stop driving', 'milky oil says stop driving');
+  await page.click('#fl-brake'); await page.fill('#sl-years input', '5');
+  const mbp = Math.round(MT.brakeFluidBoilingC('DOT4', MT.waterAfterYears(5)));
+  check(Math.abs((await num('#ro-bp')) - mbp) <= 1, `5-year-old DOT4 boils at ${mbp} °C`);
+  await page.click('#fl-oil'); await page.fill('#sl-level input', '95');
+  check((await page.textContent('#ro-lvl')).includes('Overfull'), 'an overfull dipstick is flagged');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

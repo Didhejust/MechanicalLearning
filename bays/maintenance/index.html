@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintenance & Fluids — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="maintenance">
+<main id="main" class="wrap">
+  <h1>Maintenance & Fluids</h1>
+  <p>A vehicle lasts if you look after it. Three short stations with interactive demos and a quick inspection (quiz) after each: how oil works and why the grade matters, how filters and service intervals keep things healthy, and how to read the fluids in your vehicle. It pairs well with the <a href="../engine/index.html">Engine bay</a> and the <a href="../cooling/index.html">Cooling bay</a>.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'maintenance';
+  const STATIONS = [
+    { id: 'oil', title: 'Oil and lubrication', href: 'stations/01-oil-and-lubrication.html', blurb: 'See how oil thickness changes with temperature and why the grade matters on a cold start.' },
+    { id: 'service', title: 'Filters and service intervals', href: 'stations/02-filters-and-service-intervals.html', blurb: 'See what happens when filters clog and plan what is due for your driving.' },
+    { id: 'fluids', title: 'Reading your fluids', href: 'stations/03-reading-your-fluids.html', blurb: 'Learn what colour, smell and level tell you about oil, coolant, brake fluid and more.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/04-final-inspection.html', blurb: 'Ten questions to show what you learned.' }
+  ];
+  const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>

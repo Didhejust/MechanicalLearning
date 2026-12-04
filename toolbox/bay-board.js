@@ -7,6 +7,7 @@ export const CATEGORIES = [
   { id: 'chassis', label: 'Chassis' },
   { id: 'electrical', label: 'Electrical & EV' },
   { id: 'body', label: 'Body & Comfort' },
+  { id: 'care', label: 'Maintenance & Care' },
   { id: 'diagnostics', label: 'Diagnostics' },
 ];
 
@@ -43,6 +44,8 @@ export const BAYS = [
     decal: 'toolbox/decals/ev-hybrid.svg', path: 'bays/ev-hybrid/', stations: 4, status: 'open' },
   { id: 'hvac', category: 'body', related: ['cooling', 'electrical', 'ev-hybrid', 'diagnostics'], title: 'Air Conditioning & Climate', blurb: 'How an A/C moves heat, what the gauges say, and why windows fog.',
     decal: 'toolbox/decals/hvac.svg', path: 'bays/hvac/', stations: 4, status: 'open' },
-  { id: 'diagnostics', category: 'diagnostics', related: ['hydraulics', 'brakes', 'transmission', 'cooling', 'electrical', 'engine', 'fuel-ignition', 'sensors', 'diesel', 'pneumatics', 'hvac', 'tires', 'lighting', 'suspension', 'driveline', 'ev-hybrid'], title: 'Diagnostics', blurb: 'Think like a tech: read codes and solve case files.',
+  { id: 'maintenance', category: 'care', related: ['engine', 'cooling', 'brakes', 'transmission', 'diagnostics'], title: 'Maintenance & Fluids', blurb: 'Oil grades and cold starts, filters and service intervals, and reading the fluids in your vehicle.',
+    decal: 'toolbox/decals/maintenance.svg', path: 'bays/maintenance/', stations: 4, status: 'open' },
+  { id: 'diagnostics', category: 'diagnostics', related: ['hydraulics', 'brakes', 'transmission', 'cooling', 'electrical', 'engine', 'fuel-ignition', 'sensors', 'diesel', 'pneumatics', 'hvac', 'tires', 'lighting', 'maintenance', 'suspension', 'driveline', 'ev-hybrid'], title: 'Diagnostics', blurb: 'Think like a tech: read codes and solve case files.',
     decal: 'toolbox/decals/diagnostics.svg', path: 'bays/diagnostics/', stations: 4, status: 'open' },
 ];

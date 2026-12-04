@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Reading your fluids — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="maintenance" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Reading your fluids</h1>
+  <div class="big-idea"><strong>Big idea</strong> Fluids tell you how healthy a vehicle is. Their level, colour and smell often warn of trouble long before something fails.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Pull the <dfn data-term="dipstick">dipstick</dfn>, wipe it, push it back in and read the level. It should lie between the MIN and MAX marks. Too low risks starving parts, and too high can whip the oil into <dfn data-term="foaming">foam</dfn>. Then look at the fluid itself. Healthy engine oil is amber to dark brown and smooth. Milky oil points to a failed <dfn data-term="head-gasket">head gasket</dfn> letting <dfn data-term="coolant">coolant</dfn> in. Thin oil that smells of petrol shows <dfn data-term="fuel-dilution">fuel dilution</dfn>, and glittery oil means metal is wearing away.</p>
+      <p>Coolant should be bright and clear, never rusty, oily or sludgy, and it must only be checked when cold. <dfn data-term="atf">Automatic transmission fluid</dfn> is red and clear when healthy and brown with a burnt smell when overheated. <dfn data-term="brake-fluid">Brake fluid</dfn> is <dfn data-term="hygroscopic">hygroscopic</dfn>: it soaks up about 0.7% water a year, which lowers its <dfn data-term="boiling-point">boiling point</dfn>. Hard braking heats the fluid, and if wet fluid boils, vapour in the lines makes the pedal go soft and the brakes fade.</p>
+      <p>Try it: pick each fluid and each condition to see what it means. Then choose brake fluid and move the years slider to see the boiling point fall.</p>
+      <p class="callout"><strong>Safety:</strong> never open a radiator or coolant cap while the engine is hot: scalding coolant can spray out. Brake fluid damages paint and irritates skin, so wear gloves and rinse spills. Milky oil or a burnt, metallic or pink fluid is a reason to stop and get the vehicle checked, not to keep driving.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Brake fluid boiling point falls roughly in proportion to its water content: boiling point = dry boiling point − (dry − wet) ÷ 3.7 × water %. After <span id="m-y">0</span> years it holds <span id="m-w">0</span>% water and boils at <span id="m-bp">–</span> °C.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Read the level and the condition: between MIN and MAX, and the colour, smell and feel.</li>
+    <li>Milky oil, oily coolant, burnt or pink transmission fluid and metal flecks mean stop and get it checked.</li>
+    <li>Brake fluid absorbs water, which lowers its boiling point. Replace it about every two years.</li>
+    <li>Only open the radiator cap when the engine is cold.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountFluidsRig } from '../rigs/fluids-rig.js';
+  import * as P from '../rigs/physics.js';
+
+  const BAY_ID = 'maintenance', CURRENT = 'fluids';
+  const STATIONS = [
+    { id: 'oil', title: 'Oil and lubrication', href: '01-oil-and-lubrication.html' },
+    { id: 'service', title: 'Filters and service intervals', href: '02-filters-and-service-intervals.html' },
+    { id: 'fluids', title: 'Reading your fluids', href: '03-reading-your-fluids.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountFluidsRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-y').textContent = s.years.toFixed(1); $('m-w').textContent = P.waterAfterYears(s.years).toFixed(1); $('m-bp').textContent = Math.round(P.brakeFluidBoilingC(s.dot, P.waterAfterYears(s.years)));
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

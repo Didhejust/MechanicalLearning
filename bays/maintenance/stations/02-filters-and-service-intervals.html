@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Filters and service intervals — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="maintenance" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: Filters and service intervals</h1>
+  <div class="big-idea"><strong>Big idea</strong> Filters clean what flows through the engine and the cabin, and they fill up. A service schedule says when each wearing part or fluid needs attention, and hard driving brings every job around sooner.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Each filter has a job. The <dfn data-term="oil-filter">oil filter</dfn> traps dirt and metal particles. If it clogs, a spring-loaded <dfn data-term="bypass">bypass</dfn> valve opens so the engine is never starved of oil, but then unfiltered oil reaches the bearings. A clogged <dfn data-term="air-filter">air filter</dfn> restricts airflow, a clogged fuel filter starves the engine under load, and a clogged <dfn data-term="cabin-filter">cabin filter</dfn> weakens the airflow from the vents and fogs the windows.</p>
+      <p>A <dfn data-term="service-interval">service interval</dfn> is given in distance or time, whichever comes first, because oil and fluids age even in a parked car. The <dfn data-term="additive">additives</dfn> in oil wear out over time. <dfn data-term="severe-service">Severe service</dfn> such as short trips, towing and dusty roads shortens the intervals: the engine never warms up fully, or works harder, or breathes dirty air.</p>
+      <p>Try it: on the Filters tab, drag the oil filter to 100% and watch the bypass open. On the Service planner tab, change the driving conditions and see which jobs come due.</p>
+      <p class="callout"><strong>Safety:</strong> the maker’s manual sets the real schedule for your vehicle. Never reuse an old oil filter gasket, and never run an engine with an oil filter loose. Let exhaust parts and the engine cool before changing filters.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>The pressure drop across an oil filter rises with the dirt it holds and with how thick the oil is. At <span id="m-dp">0</span> kPa the bypass valve (which opens at 90 kPa) is <span id="m-bp">closed</span>.</p>
+<p>The next service is due at the next multiple of the interval. With the interval adjusted for your driving, the soonest job is due in <span id="m-next">0</span> months.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>A clogged filter restricts flow. Oil filters have a bypass valve so the engine is never starved.</li>
+    <li>Service intervals use distance or time, whichever comes first.</li>
+    <li>Short trips, towing and dust are severe service and need shorter intervals.</li>
+    <li>Follow the maker’s schedule for your vehicle: this planner shows how conditions change the timing.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountServiceRig } from '../rigs/service-rig.js';
+
+  const BAY_ID = 'maintenance', CURRENT = 'service';
+  const STATIONS = [
+    { id: 'oil', title: 'Oil and lubrication', href: '01-oil-and-lubrication.html' },
+    { id: 'service', title: 'Filters and service intervals', href: '02-filters-and-service-intervals.html' },
+    { id: 'fluids', title: 'Reading your fluids', href: '03-reading-your-fluids.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountServiceRig(document.getElementById('rig'), { onUpdate: (s) => {
+    if (s.filter) { $('m-dp').textContent = s.type === 'oil' ? s.filter.dpKpa.toFixed(0) : '–'; $('m-bp').textContent = s.type === 'oil' && s.filter.bypassPct > 0 ? 'open' : 'closed'; }
+    if (s.plan) $('m-next').textContent = s.plan[0].n.monthsLeft.toFixed(1);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

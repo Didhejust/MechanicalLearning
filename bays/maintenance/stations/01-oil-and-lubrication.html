@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Oil and lubrication — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="maintenance" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Oil and lubrication</h1>
+  <div class="big-idea"><strong>Big idea</strong> Oil is a thin film that keeps moving metal parts from touching. It has to flow when the engine is cold and still protect when the engine is hot, and that is what the numbers on the bottle describe.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Engine <dfn data-term="viscosity">viscosity</dfn> is how thick the oil is, measured in <dfn data-term="cst">centistokes</dfn>. Every oil thins as it warms up: a cold engine can have oil hundreds of times thicker than a hot one. The <dfn data-term="sae-grade">SAE grade</dfn> on the bottle, such as 5W-30, tells you both ends. The number before the W (for winter) is the cold behaviour, where lower flows better. The second number is how thick it stays at 100 °C. A <dfn data-term="multigrade">multigrade</dfn> oil is built to behave like a thin oil cold and a thicker one hot.</p>
+      <p>Most engine wear happens at a <dfn data-term="cold-start">cold start</dfn>, in the seconds before thick oil reaches every part. That is why 0W and 5W oils are valued in cold climates, and why a heavy oil such as 20W-50 can be hard to crank on a freezing morning. When the engine runs hot, the <dfn data-term="oil-film">oil film</dfn> must stay thick enough to keep parts apart. A film that is too thin lets metal touch, especially when towing or racing. <dfn data-term="synthetic-oil">Synthetic oil</dfn> resists thinning and thickening better than conventional oil.</p>
+      <p>Try it: choose <strong>Arctic morning, heavy oil</strong>, then switch to 0W-20 and compare the start. Then try <strong>Towing uphill, hot oil</strong>.</p>
+      <p class="callout"><strong>Safety:</strong> hot oil causes burns, so let the engine cool before draining. Support the vehicle on jack stands, never on a jack alone. Take used oil to a recycling point, and never pour it down a drain or onto the ground.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Oil thickness follows the Walther equation: ln ln(ν + 0.7) = A − B × ln T, with T in kelvin and ν in centistokes. Fitting it to the 40 °C and 100 °C values of the grade gives the whole curve.</p>
+<p>At the start temperature the oil is <span id="m-vc">0</span> cSt, and at the running temperature <span id="m-vh">0</span> cSt. The oil film grows with about the 0.67th power of the thickness, which gives <span id="m-f">0</span>% of the reference film strength.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Oil thins a lot as it warms up. A cold engine has far thicker oil than a hot one.</li>
+    <li>In 5W-30 the 5W is the cold behaviour (lower flows better) and the 30 is the thickness when hot.</li>
+    <li>Most engine wear happens in the first seconds after a cold start, before oil has reached every part.</li>
+    <li>Use the grade the maker specifies: too thin and the film fails when hot, too thick and it flows slowly when cold.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountOilRig } from '../rigs/oil-rig.js';
+
+  const BAY_ID = 'maintenance', CURRENT = 'oil';
+  const STATIONS = [
+    { id: 'oil', title: 'Oil and lubrication', href: '01-oil-and-lubrication.html' },
+    { id: 'service', title: 'Filters and service intervals', href: '02-filters-and-service-intervals.html' },
+    { id: 'fluids', title: 'Reading your fluids', href: '03-reading-your-fluids.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountOilRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-vc').textContent = Math.round(s.vc); $('m-vh').textContent = s.vh.toFixed(1); $('m-f').textContent = Math.round(s.film * 100);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>
