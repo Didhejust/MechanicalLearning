@@ -646,8 +646,8 @@ async function scenarios(page, failures) {
   await page.click('#cd-milky');
   check((await page.textContent('#ro-sev')) === 'Stop driving', 'milky oil says stop driving');
   await page.click('#fl-brake'); await page.fill('#sl-years input', '5');
-  const mbp = Math.round(MT.brakeFluidBoilingC('DOT4', MT.waterAfterYears(5)));
-  check(Math.abs((await num('#ro-bp')) - mbp) <= 1, `5-year-old DOT4 boils at ${mbp} °C`);
+  const mtBp = Math.round(MT.brakeFluidBoilingC('DOT4', MT.waterAfterYears(5)));
+  check(Math.abs((await num('#ro-bp')) - mtBp) <= 1, `5-year-old DOT4 boils at ${mtBp} °C`);
   await page.click('#fl-oil'); await page.fill('#sl-level input', '95');
   check((await page.textContent('#ro-lvl')).includes('Overfull'), 'an overfull dipstick is flagged');
   // <<scenarios>>
