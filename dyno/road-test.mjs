@@ -18,6 +18,7 @@ import * as EV from '../bays/ev-hybrid/rigs/physics.js';
 import * as DG from '../bays/diagnostics/rigs/physics.js';
 import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
 import * as SN from '../bays/sensors/rigs/physics.js';
+import * as SF from '../bays/safety/rigs/physics.js';
 import * as HH from '../bays/heavy-hydraulics/rigs/physics.js';
 import * as DY from '../bays/dynamics/rigs/physics.js';
 import * as MT from '../bays/maintenance/rigs/physics.js';
@@ -78,7 +79,9 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/dynamics/stations/03-sliding-tipping-and-stability-control.html', 'bays/dynamics/stations/04-final-inspection.html',
   'bays/heavy-hydraulics/index.html', 'bays/heavy-hydraulics/stations/01-pumps-and-system-types.html', 'bays/heavy-hydraulics/stations/02-valves-and-proportional-control.html',
   'bays/heavy-hydraulics/stations/03-hydrostatic-drives.html', 'bays/heavy-hydraulics/stations/04-reading-schematics.html', 'bays/heavy-hydraulics/stations/05-maintenance-failures-safety.html', 'bays/heavy-hydraulics/stations/06-final-inspection.html',
-  'workbench/hydraulic-calc/index.html'];
+  'workbench/hydraulic-calc/index.html',
+  'bays/safety/index.html', 'bays/safety/stations/01-crash-energy-and-crumple-zones.html', 'bays/safety/stations/02-seatbelts-and-airbags.html',
+  'bays/safety/stations/03-collision-avoidance-and-stability-control.html', 'bays/safety/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -738,6 +741,33 @@ async function scenarios(page, failures) {
   check((await page.locator('#tool-cards a.card[href$="workbench/hydraulic-calc/index.html"]').count()) === 1, 'the Workbench lists the hydraulic calculator');
   await page.goto(BASE + 'bays/hydraulics/index.html');
   check((await page.locator('.related-bays a[href$="heavy-hydraulics/index.html"]').count()) === 1, 'the Hydraulics bay overview shows Heavy Equipment Hydraulics as related');
+  // Safety bay: crash energy, restraints, assistance
+  await page.goto(BASE + 'bays/safety/stations/01-crash-energy-and-crumple-zones.html');
+  const sfA = SF.crashDecelG(50, 0.6);
+  check(Math.abs((await num('#ro-decel')) - Math.round(sfA)) <= 1, `50 km/h into 0.6 m is about ${Math.round(sfA)} g`);
+  await page.click('#p-rigid');
+  check((await num('#ro-decel')) > 150, 'a rigid car feels a far higher deceleration');
+  await page.click('#p-long');
+  check((await num('#ro-decel')) < 12, 'a long crumple zone gives a low deceleration');
+  check((await num('#ro-none')) > 5 * (await num('#ro-belt')), 'an unbelted occupant feels many times more than a belted one');
+  await page.goto(BASE + 'bays/safety/stations/02-seatbelts-and-airbags.html');
+  await page.click('#rs-none');
+  check((await page.textContent('#ro-strike')) === 'Yes', 'an unbelted occupant hits the interior');
+  const sfBelt = SF.occupantPeakG({ speedKmh: 50, crumpleM: 0.6, restraint: 'belt_pre_bag' });
+  await page.click('#rs-belt_pre_bag');
+  check((await page.textContent('#ro-strike')) === 'No' && Math.abs((await num('#ro-peak')) - Math.round(sfBelt)) <= 1, `belt, pretensioner and airbag keep the head clear at ${Math.round(sfBelt)} g`);
+  await page.fill('#sl-time input', '60');
+  check((await page.locator('svg [role="button"]').count()) >= 5, 'the restraint parts are selectable');
+  await page.goto(BASE + 'bays/safety/stations/03-collision-avoidance-and-stability-control.html');
+  await page.click('#p-city');
+  const sfNo = SF.collisionRun({ speedKmh: 50, gapM: 30 }), sfYes = SF.collisionRun({ speedKmh: 50, gapM: 30, aeb: true });
+  check((await page.textContent('#ro-without')).includes(String(Math.round(sfNo.impactKmh))) && (await page.textContent('#ro-with')) === 'No crash' && sfYes.collision === false, `driver alone crashes at ${Math.round(sfNo.impactKmh)} km/h, AEB avoids it`);
+  await page.click('#p-dirty');
+  check((await page.textContent('#ro-with')).startsWith('Crash'), 'fog and a dirty sensor stop AEB from saving it');
+  await page.click('#tab-esc'); await page.click('#p-push');
+  check((await page.textContent('#ro-dec')) === 'Understeer', 'a wet bend with an understeering car shows understeer');
+  await page.click('#p-snap');
+  check((await page.textContent('#ro-dec')) === 'Oversteer', 'an oversteering car shows oversteer');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

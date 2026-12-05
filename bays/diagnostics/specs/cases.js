@@ -535,3 +535,53 @@ CASES.push(
     learn: [{ file: 'heavy-hydraulics/stations/05-maintenance-failures-safety.html', label: 'Heavy hydraulics: maintenance, failures and safety' }, { file: 'maintenance/stations/03-reading-your-fluids.html', label: 'Maintenance: reading your fluids' }],
   },
 );
+
+// Safety systems cases (appended).
+CASES.push(
+  {
+    id: 'airbag-light', title: 'The airbag light came on after the seats were moved', bay: 'Safety systems',
+    complaint: 'A customer says the airbag warning light came on yesterday and has stayed on. Last week they took out the front seats to carry furniture and put them back. The car drives normally. They want it fixed so they can pass the inspection.',
+    vehicle: '2014 sedan, 90,000 km', needKey: 2, budget: 60,
+    tests: [
+      { id: 'scan', label: 'Scan the airbag control module for codes', minutes: 6, key: true, result: 'The module has a stored code for the driver side seat circuit: an open circuit in the side airbag or the seatbelt pretensioner wiring under the driver’s seat.' },
+      { id: 'history', label: 'Ask what was done recently and look under the driver’s seat', minutes: 8, key: true, requires: ['scan'], result: 'The yellow airbag connector under the driver’s seat is not fully clipped in: it was unplugged when the seat was removed.' },
+      { id: 'reseat', label: 'With the battery disconnected for the specified time, reconnect the connector firmly and clear the code', minutes: 20, key: true, requires: ['history'], result: 'After reseating the connector and clearing the code, the light goes out and stays out. The system check passes.' },
+      { id: 'clock', label: 'Check the steering wheel clock spring signal with a scan tool', minutes: 12, useful: true, result: 'The clock spring signal reads normally. The wheel is fine.' },
+      { id: 'battery', label: 'Check the battery voltage and the module power', minutes: 5, useful: true, result: 'The battery and the module supply are normal.' },
+      { id: 'lamp', label: 'Probe the airbag connector with a test lamp to check for current', minutes: 15, result: 'This is dangerous: probing an airbag circuit can fire the airbag. Never do it. The proper test uses the scan tool.' },
+      { id: 'module', label: 'Replace the airbag control module', minutes: 90, result: 'No change at first. The module was working, and the cost was wasted.' },
+      { id: 'seat', label: 'Replace the seat belt pretensioner', minutes: 60, result: 'No change. The pretensioner was not at fault.' },
+    ],
+    diagnoses: [
+      { id: 'connector', label: 'An airbag connector under the seat was not fully reconnected', correct: true, why: 'The code points to an open circuit at the driver’s seat, and the connector that was unplugged during the seat removal was not clipped in. Reseating it clears the fault. Always disconnect the battery and wait before touching airbag connectors, and use a scan tool, not a lamp.' },
+      { id: 'module', label: 'A failed airbag module', correct: false, why: 'The module reported the fault correctly, and clearing the code after reseating the connector fixed it.' },
+      { id: 'clock', label: 'A broken clock spring', correct: false, why: 'The clock spring signal is normal and the code is for the seat circuit.' },
+      { id: 'battery', label: 'A weak battery', correct: false, why: 'The battery and module supply are fine.' },
+      { id: 'pre', label: 'A used pretensioner', correct: false, why: 'A used pretensioner would be flagged after a crash. Nothing was deployed here.' },
+    ],
+    learn: [{ file: 'safety/stations/02-seatbelts-and-airbags.html', label: 'Safety: seatbelts and airbags' }],
+  },
+  {
+    id: 'adas-calibration', title: 'Collision warning errors after a new windshield', bay: 'Safety systems',
+    complaint: 'A customer says that since the windshield was replaced last week the dash shows "Front camera unavailable" now and then, the lane keeping drifts to one side, and the forward collision warning went off for no reason at a bend. It all worked before the windshield was changed.',
+    vehicle: '2020 crossover, 40,000 km', needKey: 2, budget: 60,
+    tests: [
+      { id: 'scan', label: 'Scan the driver assistance module for codes', minutes: 8, key: true, result: 'A code says the forward camera is not calibrated or its aim is out of range. There is no hardware fault code.' },
+      { id: 'history', label: 'Ask about the windshield repair and whether the camera was recalibrated', minutes: 4, key: true, requires: ['scan'], result: 'The glass shop replaced the windshield and did not do a camera calibration. They only reconnected the camera.' },
+      { id: 'calib', label: 'Perform the static and dynamic camera calibration with the proper targets', minutes: 60, key: true, requires: ['history'], result: 'After the calibration the camera message goes away, the lane keeping is centred and the false collision warnings stop.' },
+      { id: 'clean', label: 'Clean the windshield area in front of the camera and check the bracket', minutes: 6, useful: true, result: 'The glass is clean and the camera is firmly in its bracket. There is no blockage.' },
+      { id: 'radar', label: 'Check the front radar behind the bumper', minutes: 12, useful: true, result: 'The radar is undamaged and aligned.' },
+      { id: 'battery', label: 'Check the battery and the module power', minutes: 5, useful: true, result: 'The battery and the supply are normal.' },
+      { id: 'camera', label: 'Replace the forward camera', minutes: 80, result: 'No change at first: the new camera also needs calibration. The old one was fine.' },
+      { id: 'steer', label: 'Replace the steering angle sensor', minutes: 70, result: 'No change. The sensor was not the cause.' },
+    ],
+    diagnoses: [
+      { id: 'calib', label: 'The forward camera needs calibrating after the windshield replacement', correct: true, why: 'The code says the camera is not calibrated, and the problems began right after the glass was changed without a recalibration. A camera that points a little differently misjudges the lane and the distance. Calibrate it with the correct targets and procedure.' },
+      { id: 'camera', label: 'A faulty forward camera', correct: false, why: 'There is no hardware fault code and calibration fixed it.' },
+      { id: 'radar', label: 'A misaligned radar', correct: false, why: 'The radar is fine and aligned.' },
+      { id: 'dirty', label: 'A dirty windshield', correct: false, why: 'The glass is clean and there is no blockage.' },
+      { id: 'steer', label: 'A faulty steering angle sensor', correct: false, why: 'The steering sensor was not the cause, and replacing it changed nothing.' },
+    ],
+    learn: [{ file: 'safety/stations/03-collision-avoidance-and-stability-control.html', label: 'Safety: collision avoidance and stability control' }, { file: 'sensors/stations/01-sensors-and-signals.html', label: 'Sensors: sensors and signals' }],
+  },
+);

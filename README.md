@@ -24,6 +24,7 @@ Fourteen bays, grouped on the home page by category.
 | Drivetrain | [Driveline & Differentials](bays/driveline/) | U-joint speed variation, the differential on a corner and on ice, 4WD and AWD |
 | Chassis | [Braking Systems](bays/brakes/) | Stopping distance, discs vs drums and brake fade, ABS |
 | Chassis | [Tires & Traction](bays/tires/) | The friction circle and grip on dry, wet, snow and ice, pressure and wear, hydroplaning, reading the sidewall |
+| Chassis | [Safety Systems](bays/safety/) | Crash energy and crumple zones, seatbelts, pretensioners and airbags in the first 120 ms, automatic emergency braking and stability control |
 | Chassis | [Vehicle Dynamics](bays/dynamics/) | Weight transfer, understeer and oversteer, sliding versus tipping and what stability control can do |
 | Chassis | [Suspension & Steering](bays/suspension/) | Springs and shocks over a curb, alignment and tire wear, rack-and-pinion and power assist |
 | Electrical & EV | [Electrical & Charging](bays/electrical/) | Ohm's law, series/parallel circuits and fuses, battery and alternator |
@@ -31,7 +32,7 @@ Fourteen bays, grouped on the home page by category.
 | Body & Comfort | [Air Conditioning & Climate](bays/hvac/) | The refrigeration cycle, reading A/C gauges and faults, heater, blend door and defrost |
 | Body & Comfort | [Lighting & Visibility](bays/lighting/) | Halogen vs LED and wiring voltage drop, beam aim and seeing distance, finding a lamp-circuit fault with a voltmeter |
 | Maintenance & Care | [Maintenance & Fluids](bays/maintenance/) | Oil grades and cold starts, clogging filters and service intervals for your driving, reading oil, coolant, brake and transmission fluid |
-| Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, twenty-three case files with scoring |
+| Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, twenty-five case files with scoring |
 
 ## Workbench
 
