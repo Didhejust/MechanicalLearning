@@ -22,6 +22,7 @@ const spdc = (ms) => (imp() ? `${(ms * 1000 * INS).toFixed(1)} in/s` : `${(ms * 
 
 export function mountHydraulicRig(host, { onUpdate } = {}) {
   host.classList.add('rig'); host.setAttribute('data-no-units', '');
+  let ready = false;
   const src = new URLSearchParams(location.search), g = (k, d) => { const v = parseFloat(src.get(k)); return Number.isFinite(v) ? v : d; };
   const st = { tab: TABS.includes(src.get('tab')) ? src.get('tab') : 'cyl', bore: g('bore', 100), rod: g('rod', 50), p: g('p', 200), q: g('q', 100), stroke: g('stroke', 600), cc: g('cc', 100), rpm: g('rpm', 1800), ve: g('ve', 95), oe: g('oe', 85), mcc: g('mcc', 100), mq: g('mq', 50), mp: g('mp', 200), mve: g('mve', 95), mme: g('mme', 92), lq: g('lq', 100), lid: g('lid', 25), lk: ['suction', 'return', 'pressure'].includes(src.get('lk')) ? src.get('lk') : 'pressure' };
   const labels = [];
@@ -82,7 +83,7 @@ export function mountHydraulicRig(host, { onUpdate } = {}) {
   const tabs = mountTabs(host, { label: 'Calculator', tabs: [{ id: 'cyl', label: 'Cylinder', root: cylRoot }, { id: 'pump', label: 'Pump and power', root: pumpRoot }, { id: 'motor', label: 'Motor', root: motorRoot }, { id: 'line', label: 'Hose and line check', root: lineRoot }], onChange: (i, id) => { st.tab = id; if (ready) { syncUrl(); announce(id === 'cyl' ? 'Cylinder' : id === 'pump' ? 'Pump and power' : id === 'motor' ? 'Motor' : 'Hose and line check'); } } });
   const copyBtn = h('button', { type: 'button', class: 'btn secondary', id: 'copy-link', text: 'Copy link to this view' }), linkBox = h('input', { type: 'text', id: 'hc-link', readonly: '', 'aria-label': 'Link to this view', style: 'width:100%;max-width:36rem;margin-top:.4rem;font:inherit;padding:.4rem', hidden: '' }), copyMsg = h('p', { class: 'wb-status', role: 'status', id: 'copy-msg' });
   host.append(h('div', {}, [copyBtn, linkBox, copyMsg]), h('p', { class: 'wb-note', html: '<strong>How this works.</strong> Force = pressure × area. Speed = flow ÷ area. Hydraulic power = pressure × flow ÷ 600. Motor torque = pressure × displacement ÷ 20π. It is the same physics module the Heavy Equipment Hydraulics bay uses. The relief valve sets the most force, and every component has a pressure rating: the maker’s data and a qualified person always come first. Everything runs in your browser and nothing is sent anywhere.' }));
-  let ready = false, last = {};
+  let last = {};
   function syncUrl() { const p = new URLSearchParams(); p.set('tab', st.tab); for (const k of ['bore', 'rod', 'p', 'q', 'stroke', 'cc', 'rpm', 've', 'oe', 'mcc', 'mq', 'mp', 'mve', 'mme', 'lq', 'lid']) if (Number.isFinite(st[k])) p.set(k, String(Math.round(st[k] * 1000) / 1000)); p.set('lk', st.lk); try { history.replaceState(null, '', `?${p}`); } catch {} }
   function renderAll() { labels.forEach((f) => f()); last = { cyl: renderCyl(), pump: renderPump(), motor: renderMotor(), line: renderLine() }; if (ready) { syncUrl(); onUpdate && onUpdate({ st, ...last }); } }
   const all = [cBore, cRod, cP, cQ, cS, pCc, pRpm, pP, pVe, pOe, mCc, mQ, mP, mVe, mMe, lQ, lId];

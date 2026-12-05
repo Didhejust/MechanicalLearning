@@ -11,6 +11,7 @@ const lbl = (x, y, t, a = 'middle', sz = 12, b = true, fill = 'var(--text)') => 
 const tog = (id, text, on) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'toggle'; b.id = id; b.textContent = text; b.addEventListener('click', on); return b; };
 export function mountValvesRig(host, { onUpdate } = {}) {
   host.classList.add('rig');
+  let ready = false;
   const svg = el('svg', { viewBox: '0 0 640 320', role: 'group', 'aria-label': 'A chart or diagram for the selected tab: flow against joystick position for several loads, bars showing how limited flow is split between functions, or a boom that sinks or holds when a hose bursts. Select a part for details.' });
   host.append(svg);
   const st = { tab: 'prop', pos: 60, load: 100, comp: true, ja: 80, jb: 80, avail: 100, share: true, steering: false, mass: 5000, cb: false, burst: false, t: 2 };
@@ -28,7 +29,7 @@ export function mountValvesRig(host, { onUpdate } = {}) {
   const ro = document.createElement('div'); ro.className = 'readouts'; const msg = document.createElement('p'); msg.className = 'callout'; msg.setAttribute('role', 'status'); msg.id = 'valve-msg';
   host.append(ro, msg, panelEl);
   const setRo = (rows) => { ro.innerHTML = rows.map(([k, n, v]) => `<div class="readout"><b id="ro-${k}">${v}</b><span>${n}</span></div>`).join(''); };
-  let ready = false, lastKey = '';
+  let lastKey = '';
   const SUPPLY = 250, BORE = 100, ROD = 50;
   function renderProp() {
     const kids = [lbl(320, 18, 'Flow to the cylinder against joystick position', 'middle', 13)], X0 = 70, X1 = 600, Y0 = 270, Y1 = 40, maxQ = 110, sx = (p) => X0 + (p / 100) * (X1 - X0), sy = (q) => Y0 - (Math.min(q, maxQ) / maxQ) * (Y0 - Y1);

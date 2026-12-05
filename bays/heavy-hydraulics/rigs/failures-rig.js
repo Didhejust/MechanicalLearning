@@ -8,6 +8,7 @@ import * as P from './physics.js';
 const lbl = (x, y, t, a = 'middle', sz = 12, b = true, fill = 'var(--text)') => el('text', { x, y, 'text-anchor': a, 'font-size': sz, 'font-weight': b ? 700 : 400, fill }, [t]);
 export function mountFailuresRig(host, { onUpdate } = {}) {
   host.classList.add('rig');
+  let ready = false;
   const svg = el('svg', { viewBox: '0 0 640 300', role: 'img', 'aria-label': 'A drawing for the selected tab: particles before and after a filter with the ISO cleanliness code, a pump inlet with vacuum and air, or a gauge of the pump test result.' });
   host.append(svg);
   const st = { tab: 'clean', count: 1500, beta: 200, comp: 'piston', lift: 0.3, id: 38, cold: false, air: 0, level: 100, stall: 350, noload: 100, atp: 95, drift: 0 };
@@ -27,7 +28,7 @@ export function mountFailuresRig(host, { onUpdate } = {}) {
   mountTabs(host, { label: 'Failures', tabs: [{ id: 'clean', label: 'Contamination', root: mkTab.clean }, { id: 'noise', label: 'Noise: cavitation or aeration', root: mkTab.noise }, { id: 'test', label: 'Slow function test', root: mkTab.test }], onChange: (i, id) => { st.tab = id; if (ready) render(); } });
   const ro = document.createElement('div'); ro.className = 'readouts'; const msg = document.createElement('p'); msg.className = 'callout'; msg.setAttribute('role', 'status'); msg.id = 'fail-msg'; host.append(ro, msg);
   const setRo = (rows) => { ro.innerHTML = rows.map(([k, n, v]) => `<div class="readout"><b id="ro-${k}">${v}</b><span>${n}</span></div>`).join(''); };
-  let ready = false, lastKey = '';
+  let lastKey = '';
   function renderClean() {
     const down = P.downstreamCount(st.count, st.beta), c6 = st.count / 3.4, c14 = st.count / 15, dc6 = down / 3.4, dc14 = down / 15, before = P.isoString({ c4: st.count, c6, c14 }), after = P.isoString({ c4: down, c6: dc6, c14: dc14 }), target = P.TARGETS[st.comp], eff = P.filterEfficiencyPct(st.beta);
     const kids = [lbl(320, 18, 'Particles in the oil before and after the filter (one pass)', 'middle', 13)];

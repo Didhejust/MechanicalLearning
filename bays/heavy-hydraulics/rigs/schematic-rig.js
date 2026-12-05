@@ -25,6 +25,7 @@ export const FAULTS = [
 export const FAULT_CHOICES = { pump: 'The pump is worn', relief: 'The main relief valve is stuck open', cylinder: 'The boom cylinder seals are leaking', filter: 'The return filter is blocked' };
 export function mountSchematicRig(host, { onUpdate } = {}) {
   host.classList.add('rig');
+  let ready = false;
   const st = { tab: 'lib', sym: 'pump-fixed', boom: 'neutral', bucket: 'neutral', pictorial: false, fault: 0, answered: null };
   const svg = el('svg', { viewBox: '0 0 640 340', role: 'group', 'aria-label': 'The drawing for the selected tab: a library of hydraulic symbols you can select, an excavator circuit with the active oil paths highlighted, or the same circuit for fault finding.' });
   host.append(svg);
@@ -38,7 +39,6 @@ export function mountSchematicRig(host, { onUpdate } = {}) {
   const lib = mkRoot(libNote), circ = mkRoot(gB.g, gK.g, pic), fault = mkRoot(faultBox);
   const tabs = mountTabs(host, { label: 'Schematic practice', tabs: [{ id: 'lib', label: 'Symbol library', root: lib }, { id: 'circuit', label: 'Excavator circuit', root: circ }, { id: 'fault', label: 'Find the fault', root: fault }], onChange: (i, id) => { st.tab = id; if (ready) render(); } });
   host.append(msg);
-  let ready = false;
   function renderLib() {
     const kids = [lbl(320, 18, 'ISO 1219 symbols (select one)', 'middle', 13)], cols = 5, w = 120, h = 90;
     SYMBOLS.forEach((s, i) => { const x = 20 + (i % cols) * w, y = 30 + Math.floor(i / cols) * h, on = s.id === st.sym; const g = el('g', { transform: `translate(${x + 20} ${y})`, class: 'part', role: 'button', tabindex: '0', 'aria-label': `${s.name}: show details`, 'aria-pressed': String(on) }, [el('rect', { x: -14, y: -4, width: 108, height: 78, rx: 8, fill: on ? 'var(--accent)' : 'var(--surface)', 'fill-opacity': on ? 0.18 : 1, stroke: on ? 'var(--accent)' : 'var(--border)', 'stroke-width': on ? 3 : 2 }), ...s.shapes.map(draw), lbl(40, 72, s.name.length > 22 ? s.name.slice(0, 20) + '…' : s.name, 'middle', 9, false)]); const pick = () => { st.sym = s.id; render(); announce(`${s.name} selected`); }; g.addEventListener('click', pick); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }); kids.push(g); });

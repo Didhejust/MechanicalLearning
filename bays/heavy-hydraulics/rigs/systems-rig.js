@@ -16,6 +16,7 @@ const DESC = {
 };
 export function mountSystemsRig(host, { onUpdate } = {}) {
   host.classList.add('rig');
+  let ready = false;
   const svg = el('svg', { viewBox: '0 0 640 340', role: 'group', 'aria-label': 'Left: a pump feeding a control valve, a boom cylinder and a swing motor, with the relief valve and load-sensing line. Select a part for details. Middle: bars for the power the pump makes, the useful power and the wasted power. Right: how the oil temperature rises over an hour for each system.' });
   host.append(svg);
   const st = { mode: 'open', pA: 150, qA: 60, pB: 80, qB: 0, ambient: 25, dirty: false };
@@ -36,7 +37,7 @@ export function mountSystemsRig(host, { onUpdate } = {}) {
   const $ = (k) => ro.querySelector('#ro-' + k);
   const msg = document.createElement('p'); msg.className = 'callout'; msg.setAttribute('role', 'status'); msg.id = 'sys-msg';
   host.append(ro, msg, panelEl);
-  let ready = false, lastHot = false;
+  let lastHot = false;
   const run = (mode) => P.systemModes({ loads: [{ p: st.pA, q: st.qA }, { p: st.pB, q: st.qB }], mode });
   const temp = (r, m) => P.oilTempC({ heatKw: r.heatKw, minutes: m, ambientC: st.ambient, coolKwPerK: st.dirty ? 0.45 : 0.9 });
   function render() {
@@ -47,7 +48,7 @@ export function mountSystemsRig(host, { onUpdate } = {}) {
     const pumpId = st.mode === 'open' ? 'gear-pump' : 'piston-pump';
     kids.push(bind(el('g', {}, [el('circle', { cx: 50, cy: 120, r: 28, fill: 'var(--surface-2)', stroke: 'var(--text)', 'stroke-width': 3 }), lbl(50, 125, 'Pump', 'middle', 12), lbl(50, 164, st.mode === 'open' ? 'fixed gear' : 'piston, swash plate', 'middle', 10, false)]), pumpId));
     kids.push(el('path', { d: 'M78 120 H130', stroke: 'var(--pressure)', 'stroke-width': 5 }), bind(el('g', {}, [el('rect', { x: 130, y: 95, width: 70, height: 50, rx: 6, fill: 'var(--surface-2)', stroke: 'var(--text)', 'stroke-width': 3 }), lbl(165, 124, 'Valve', 'middle', 12)]), 'valve'));
-    kids.push(el('path', { d: 'M200 108 H240', stroke: 'var(--pressure)', 'stroke-width': 4 }), el('path', { d: 'M200 132 H240', stroke: 'var(--pressure)', 'stroke-width': 4 }), bind(el('g', {}, [el('rect', { x: 240, y: 94, width: 56, height: 24, fill: 'var(--surface-2)', stroke: 'var(--text)', 'stroke-width': 3 }), lbl(268, 110, 'Boom', 'middle', 11)]), 'cylinder'), bind(el('g', {}, [el('circle', { cx: 268, cy: 146, r: 14, fill: 'var(--surface-2)', stroke: 'var(--text)', 'stroke-width': 3 }), lbl(268, 150, 'M', 'middle', 11)]), 'motor'), lbl(310, 150, 'Swing', 'start', 11, false));
+    kids.push(el('path', { d: 'M200 108 H240', stroke: 'var(--pressure)', 'stroke-width': 4 }), el('path', { d: 'M200 132 H240', stroke: 'var(--pressure)', 'stroke-width': 4 }), bind(el('g', {}, [el('rect', { x: 240, y: 94, width: 56, height: 24, fill: 'var(--surface-2)', stroke: 'var(--text)', 'stroke-width': 3 }), lbl(268, 110, 'Boom', 'middle', 11)]), 'cylinder'), bind(el('g', {}, [el('circle', { cx: 268, cy: 146, r: 14, fill: 'var(--surface-2)', stroke: 'var(--text)', 'stroke-width': 3 }), lbl(268, 150, 'M', 'middle', 11)]), 'motor'), lbl(268, 172, 'Swing motor', 'middle', 10, false));
     kids.push(bind(el('g', {}, [el('rect', { x: 100, y: 38, width: 40, height: 28, rx: 4, fill: 'var(--surface-2)', stroke: 'var(--text)', 'stroke-width': 3 }), lbl(120, 56, 'Relief', 'middle', 10)]), 'relief'), el('path', { d: 'M104 120 V66', stroke: 'var(--pressure)', 'stroke-width': 3 }));
     if (st.mode !== 'open') kids.push(bind(el('g', {}, [el('rect', { x: 20, y: 180, width: 60, height: 26, rx: 4, fill: 'var(--surface-2)', stroke: 'var(--accent)', 'stroke-width': 3 }), lbl(50, 197, st.mode === 'ls' ? 'LS control' : 'Compensator', 'middle', 10)]), 'compensator'), el('path', { d: 'M50 148 V180', stroke: 'var(--accent)', 'stroke-width': 3 }));
     if (st.mode === 'ls') kids.push(el('path', { d: 'M165 145 V220 H50 V206', fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3, 'stroke-dasharray': '6 4' }), lbl(110, 236, 'load-sense signal: highest load pressure', 'middle', 10, false, 'var(--accent)'));
