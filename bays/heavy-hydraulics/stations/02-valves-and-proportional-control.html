@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Valves and proportional control — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="heavy-hydraulics" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: Valves and proportional control</h1>
+  <div class="big-idea"><strong>Big idea</strong> A joystick does not move the oil: it opens a valve by a small or a large amount. How the valve shares the oil, and how the cylinder holds its load, decide how safe and how smooth a machine is.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>The operator moves a joystick, which sends a <dfn data-term="pilot">pilot</dfn> signal that moves the main <dfn data-term="spool">spool</dfn> of a <dfn data-term="proportional-valve">proportional valve</dfn> by an amount that follows the joystick. The opening works like an <dfn data-term="orifice">orifice</dfn>: flow rises with the square root of the pressure drop across it. A heavier load means a smaller drop, so the movement would slow down. A <dfn data-term="pressure-compensator">pressure compensator</dfn> holds the drop steady, so the same joystick position gives the same speed whatever the load.</p>
+      <p>When several functions ask for more oil than the pump can make, <dfn data-term="flow-sharing">flow sharing</dfn> divides the shortage in proportion so they all slow down together. Without compensators the lighter load takes the oil and the heavy one can stop. A <dfn data-term="priority-valve">priority valve</dfn> serves steering first. A <dfn data-term="counterbalance">counterbalance valve</dfn> sits on the cylinder itself and traps the oil to hold the load, even if a hose bursts.</p>
+      <p>Try it: on the first tab move the load pressure with the compensator off and on. On the last tab burst the hose with and without the counterbalance valve.</p>
+      <p class="callout"><strong>Safety:</strong> never work under a raised boom, bucket or attachment, and never trust hydraulics alone to hold a load. Lower it to the ground or support it on proper stands. Never remove or bypass a counterbalance or load-holding valve.</p>
+      <p class="callout"><strong>Try it on the Workbench:</strong> the <a href="../../../workbench/hydraulic-calc/index.html">Hydraulic Cylinder &amp; Pump Calculator</a> sizes cylinders, pumps, motors and hoses.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Orifice flow = Cd × area × √(2 × pressure drop ÷ density). With a 10 bar compensated drop this valve passes <span id="m-q">0</span> L/min.</p>
+<p>Holding pressure = load × g ÷ cylinder area. The load needs <span id="m-hold">0</span> bar to be held, and without a load-holding valve a burst hose lets it sink at <span id="m-v">0</span> m/s.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>A joystick opens the spool in proportion, and flow follows the square root of the pressure drop.</li>
+    <li>A compensator holds the drop steady so the speed does not change with the load.</li>
+    <li>Flow sharing divides a shortage in proportion, and a priority valve serves steering first.</li>
+    <li>A counterbalance valve on the cylinder holds the load if a hose bursts. Never bypass one.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountValvesRig } from '../rigs/valves-rig.js';
+  import * as P from '../rigs/physics.js';
+
+  const BAY_ID = 'heavy-hydraulics', CURRENT = 'valves';
+  const STATIONS = [
+    { id: 'pumps', title: 'Pumps and system types', href: '01-pumps-and-system-types.html' },
+    { id: 'valves', title: 'Valves and proportional control', href: '02-valves-and-proportional-control.html' },
+    { id: 'hydrostatic', title: 'Hydrostatic drives', href: '03-hydrostatic-drives.html' },
+    { id: 'schematics', title: 'Reading schematics', href: '04-reading-schematics.html' },
+    { id: 'failures', title: 'Maintenance, failures and safety', href: '05-maintenance-failures-safety.html' },
+    { id: 'final', title: 'Final inspection', href: '06-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountValvesRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-q').textContent = P.spoolFlowLpm({ pos: s.pos / 100, supplyBar: 250, loadBar: s.load, compensated: true }).toFixed(0);
+    $('m-hold').textContent = P.holdingPressureBar(s.mass, P.cylinderAreaMm2(100, 50)).toFixed(0); $('m-v').textContent = P.loadDropSpeedMs({ massKg: s.mass, boreMm: 100 }).toFixed(2);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

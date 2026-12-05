@@ -18,6 +18,7 @@ import * as EV from '../bays/ev-hybrid/rigs/physics.js';
 import * as DG from '../bays/diagnostics/rigs/physics.js';
 import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
 import * as SN from '../bays/sensors/rigs/physics.js';
+import * as HH from '../bays/heavy-hydraulics/rigs/physics.js';
 import * as DY from '../bays/dynamics/rigs/physics.js';
 import * as MT from '../bays/maintenance/rigs/physics.js';
 import * as TQ from '../workbench/torque-units/rigs/torque-math.js';
@@ -74,7 +75,10 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/maintenance/index.html', 'bays/maintenance/stations/01-oil-and-lubrication.html', 'bays/maintenance/stations/02-filters-and-service-intervals.html',
   'bays/maintenance/stations/03-reading-your-fluids.html', 'bays/maintenance/stations/04-final-inspection.html',
   'bays/dynamics/index.html', 'bays/dynamics/stations/01-weight-transfer.html', 'bays/dynamics/stations/02-understeer-and-oversteer.html',
-  'bays/dynamics/stations/03-sliding-tipping-and-stability-control.html', 'bays/dynamics/stations/04-final-inspection.html'];
+  'bays/dynamics/stations/03-sliding-tipping-and-stability-control.html', 'bays/dynamics/stations/04-final-inspection.html',
+  'bays/heavy-hydraulics/index.html', 'bays/heavy-hydraulics/stations/01-pumps-and-system-types.html', 'bays/heavy-hydraulics/stations/02-valves-and-proportional-control.html',
+  'bays/heavy-hydraulics/stations/03-hydrostatic-drives.html', 'bays/heavy-hydraulics/stations/04-reading-schematics.html', 'bays/heavy-hydraulics/stations/05-maintenance-failures-safety.html', 'bays/heavy-hydraulics/stations/06-final-inspection.html',
+  'workbench/hydraulic-calc/index.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -685,6 +689,55 @@ async function scenarios(page, failures) {
   check((await page.textContent('#ro-result')) === 'ESC steps in', 'ESC steps in on the same bend');
   await page.click('#vh-van'); await page.click('#sf-dry'); await page.click('#esc');
   check((await num('#ro-ssf')) < 1.0, 'a tall van has a stability factor below 1');
+  // Heavy hydraulics bay: system types, valves, hydrostatic drive, schematics, failures; and the calculator
+  await page.goto(BASE + 'bays/heavy-hydraulics/stations/01-pumps-and-system-types.html');
+  await page.click('#p-fine');
+  const hhLs = HH.systemModes({ loads: [{ p: 120, q: 40 }, { p: 80, q: 0 }], mode: 'ls' }), hhOpen = HH.systemModes({ loads: [{ p: 120, q: 40 }, { p: 80, q: 0 }], mode: 'open' });
+  await page.click('#tab-ls'); const lsWaste = await num('#ro-waste');
+  await page.click('#tab-open'); const openWaste = await num('#ro-waste');
+  check(lsWaste < openWaste && Math.abs(lsWaste - Number(hhLs.wastedKw.toFixed(1))) < 0.11 && Math.abs(openWaste - Number(hhOpen.wastedKw.toFixed(1))) < 0.11, `load sensing wastes ${lsWaste} kW, open center ${openWaste} kW (matches physics)`);
+  await page.click('#p-hot');
+  check((await num('#ro-temp')) > 0, 'the hot-day preset shows an oil temperature');
+  await page.goto(BASE + 'bays/heavy-hydraulics/stations/02-valves-and-proportional-control.html');
+  await page.click('#tab-hold'); await page.click('#burst'); await page.fill('#sl-t input', '2');
+  const dropNo = await num('#ro-drop');
+  await page.click('#cb');
+  const dropCb = await num('#ro-drop');
+  check(dropNo > 0.3 && dropCb === 0, `a burst hose drops the boom ${dropNo} m without a counterbalance valve and 0 m with one`);
+  await page.click('#tab-prop'); await page.click('#comp');
+  check((await page.getAttribute('#comp', 'aria-pressed')) === 'false', 'the compensator toggle works');
+  await page.goto(BASE + 'bays/heavy-hydraulics/stations/03-hydrostatic-drives.html');
+  await page.click('#p-neutral');
+  check((await num('#ro-rpm')) === 0, 'swash plate at zero: the motor does not turn');
+  await page.click('#p-travel');
+  const hsF = HH.hydrostatic({ swash: 1, engineRpm: 2000, motorCc: 80, loadNm: 80 });
+  check(Math.abs((await num('#ro-rpm')) - Math.round(hsF.motorRpm)) <= 1, `full swash turns the motor at ${Math.round(hsF.motorRpm)} rpm`);
+  await page.click('#p-stall');
+  check((await page.textContent('#hs-msg')).includes('stalls'), 'an overloaded drive stalls');
+  await page.goto(BASE + 'bays/heavy-hydraulics/stations/04-reading-schematics.html');
+  check((await page.locator('svg [role="button"]').count()) >= 10, 'the symbol library has clickable symbols');
+  await page.click('#tab-circuit'); await page.click('#bm-up');
+  check((await page.textContent('#sch-msg')).includes('cap end'), 'raising the boom sends oil to the cap end');
+  await page.click('#pictorial');
+  check((await page.getAttribute('#pictorial', 'aria-pressed')) === 'true', 'the picture view toggle works');
+  await page.click('#tab-fault'); await page.click('#fc-relief');
+  check((await page.textContent('#sch-msg')).startsWith('Correct'), 'the relief valve is the right answer for the first fault case');
+  await page.goto(BASE + 'bays/heavy-hydraulics/stations/05-maintenance-failures-safety.html');
+  await page.fill('#sl-count input', '1500');
+  check((await page.textContent('#ro-iso')) === HH.isoString({ c4: 1500, c6: 1500 / 3.4, c14: 1500 / 15 }), 'the ISO 4406 code matches the physics');
+  await page.click('#tab-noise'); await page.fill('#sl-id input', '16');
+  check((await page.textContent('#ro-diag')) === 'Cavitation', 'a thin suction line causes cavitation');
+  await page.goto(BASE + 'workbench/hydraulic-calc/index.html?bore=100&rod=50&p=200&q=100');
+  check((await page.textContent('#hc-cyl-out')).includes('157'), 'the calculator shows about 157 kN for a 100 mm bore at 200 bar');
+  await page.click('#tab-pump');
+  check((await page.textContent('#hc-pump-out')).includes('171'), 'the pump tab shows 171 L/min for 100 cc at 1,800 rpm');
+  await page.click('#units-toggle');
+  check((await page.textContent('#hc-pump-out')).includes('gpm'), 'imperial shows gpm');
+  await page.click('#units-toggle'); await page.evaluate(() => localStorage.removeItem('ml:units'));
+  await page.goto(BASE + 'workbench/index.html');
+  check((await page.locator('#tool-cards a.card[href$="workbench/hydraulic-calc/index.html"]').count()) === 1, 'the Workbench lists the hydraulic calculator');
+  await page.goto(BASE + 'bays/hydraulics/index.html');
+  check((await page.locator('.related-bays a[href$="heavy-hydraulics/index.html"]').count()) === 1, 'the Hydraulics bay overview shows Heavy Equipment Hydraulics as related');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

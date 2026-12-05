@@ -13,6 +13,7 @@ Fourteen bays, grouped on the home page by category.
 | Category | Bay | What you can play with |
 | --- | --- | --- |
 | Fluid Power | [Hydraulic Systems](bays/hydraulics/) | Pascal's law, a full hydraulic circuit, jack, brakes, excavator, dump truck |
+| Fluid Power | [Heavy Equipment Hydraulics](bays/heavy-hydraulics/) | Load sensing vs open center, proportional valves and load holding, hydrostatic drives, ISO symbols and excavator schematics, contamination, cavitation and hydraulic safety |
 | Fluid Power | [Pneumatics & Air Brakes](bays/pneumatics/) | Air vs oil, compressor and governor, truck brake chain, spring brakes and fail-safe |
 | Engine | [Engine Basics](bays/engine/) | The four strokes, displacement and compression, torque and horsepower curves |
 | Engine | [Fuel, Ignition & Emissions](bays/fuel-ignition/) | Air-fuel ratio, spark timing and injection, oxygen sensors, converter and check-engine light |
@@ -30,7 +31,7 @@ Fourteen bays, grouped on the home page by category.
 | Body & Comfort | [Air Conditioning & Climate](bays/hvac/) | The refrigeration cycle, reading A/C gauges and faults, heater, blend door and defrost |
 | Body & Comfort | [Lighting & Visibility](bays/lighting/) | Halogen vs LED and wiring voltage drop, beam aim and seeing distance, finding a lamp-circuit fault with a voltmeter |
 | Maintenance & Care | [Maintenance & Fluids](bays/maintenance/) | Oil grades and cold starts, clogging filters and service intervals for your driving, reading oil, coolant, brake and transmission fluid |
-| Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, twenty case files with scoring |
+| Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, twenty-three case files with scoring |
 
 ## Workbench
 
@@ -41,6 +42,7 @@ The [Workbench](workbench/) holds practical calculators for real jobs, separate 
 | [Tire & Rim Size Calculator](workbench/tire-size/) | Enter your tire size, find other tire and rim sizes with the same overall diameter, compare two sizes, and see what a wheel's width and offset do to fitment. Shareable by link. |
 | [Gear Ratio Calculator](workbench/gear-ratio/) | Engine speed in every gear from tire size, gear ratios and axle ratio. Try a different axle ratio or tire, and get the axle ratio that keeps stock rpm. Shareable by link. |
 | [Engine Displacement Calculator](workbench/displacement/) | Displacement from bore, stroke and cylinders in cc, litres and cubic inches; bore-to-stroke ratio, piston speed, compression ratio from chamber volume, and the effect of an overbore or stroker. Shareable by link. |
+| [Hydraulic Cylinder & Pump Calculator](workbench/hydraulic-calc/) | Cylinder force, speed and cycle time; pump flow and the engine power it needs; motor speed and torque; and a hose oil-speed check against rules of thumb. Shareable by link. |
 | [Torque Specs & Unit Converter](workbench/torque-units/) | Convert torque, pressure, length, speed, volume, power, temperature and fuel economy; estimate bolt torque for ordinary fasteners; set a torque wrench for an extension or crowfoot. Shareable by link. |
 
 ## Metric and imperial

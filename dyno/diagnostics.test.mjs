@@ -39,7 +39,7 @@ test('codes cover every open bay that has OBD-style faults, and all vehicle code
   for (const id of bayIds) assert.ok(BAYS.some((b) => b.id === id), id);
 });
 test('there are several cases and each one is well formed', () => {
-  assert.ok(CASES.length >= 4 && CASES.length <= 20);
+  assert.ok(CASES.length >= 4 && CASES.length <= 24);
   for (const c of CASES) { assert.deepEqual(D.validateCase(c), [], c.id); assert.ok(c.tests.length >= 6, c.id); assert.ok(c.diagnoses.length >= 4, c.id); assert.ok(D.keyTests(c).length >= 2, c.id); }
 });
 test('the planned scenarios are present', () => {

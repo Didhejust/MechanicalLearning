@@ -463,3 +463,75 @@ export const CASES = [
     learn: [{ file: 'dynamics/stations/03-sliding-tipping-and-stability-control.html', label: 'Dynamics: sliding, tipping and stability control' }, { file: 'dynamics/stations/01-weight-transfer.html', label: 'Dynamics: weight transfer' }],
   },
 ];
+
+// Heavy equipment hydraulics cases (appended).
+CASES.push(
+  {
+    id: 'boom-slow-hot', title: 'Excavator boom is slow when the oil is hot', bay: 'Heavy equipment hydraulics',
+    complaint: 'An operator says the excavator is fine first thing in the morning, but after an hour of work the boom and the bucket both get slow and the engine does not sound loaded. The oil level and the filters were checked last week.',
+    vehicle: 'Excavator, 7,800 hours', needKey: 2, budget: 80,
+    tests: [
+      { id: 'level', label: 'Check the hydraulic oil level and the filter indicator', minutes: 5, useful: true, result: 'The oil level is correct and the filter indicator is green.' },
+      { id: 'flowcold', label: 'Test the pump flow with no load, cold', minutes: 15, useful: true, result: 'The flow is 98% of the rated value when cold.' },
+      { id: 'flowhot', label: 'Test the pump flow at working pressure after the oil has warmed up', minutes: 25, key: true, requires: ['flowcold'], result: 'When hot the flow at working pressure is only 68% of the no-load flow. Hot oil is thin and leaks more past the worn parts.' },
+      { id: 'stall', label: 'Stall test: hold a function against its stop and read the pressure', minutes: 15, key: true, requires: ['flowhot'], result: 'The pressure reaches the relief setting, so the relief valve is working. The pump is the part that cannot hold its flow.' },
+      { id: 'drain', label: 'Measure the pump case drain flow', minutes: 15, key: true, requires: ['flowhot'], result: 'The case drain flow is four times the allowed value, which shows a lot of internal leakage in the pump.' },
+      { id: 'cylinder', label: 'Check the boom cylinder for drift', minutes: 10, useful: true, result: 'The boom holds its height. The cylinder seals are fine.' },
+      { id: 'valve', label: 'Replace the main control valve', minutes: 240, result: 'No change. The valve was not the cause and the cost was large.' },
+      { id: 'relief', label: 'Replace the main relief valve', minutes: 40, result: 'No change. The relief valve was not leaking.' },
+    ],
+    diagnoses: [
+      { id: 'pump', label: 'A worn pump leaking internally', correct: true, why: 'The flow falls badly under pressure and when the oil is thin from heat. The relief valve holds pressure, the cylinders hold their load, and the case drain flow is far above the limit. Replace or rebuild the pump, and find out why it wore: check oil cleanliness and the filters.' },
+      { id: 'valve', label: 'A worn main control valve', correct: false, why: 'A worn valve spool leaks across the sections, but the pressure and the case drain results point to the pump.' },
+      { id: 'relief', label: 'A leaking main relief valve', correct: false, why: 'The stall test reached the relief setting, so the valve holds.' },
+      { id: 'cyl', label: 'Leaking cylinder seals', correct: false, why: 'The cylinders hold, and a leaking cylinder would affect only one function.' },
+      { id: 'filter', label: 'Clogged return filter', correct: false, why: 'The filter indicator is green and a clogged filter would not cause a heat-related loss of flow.' },
+    ],
+    learn: [{ file: 'heavy-hydraulics/stations/05-maintenance-failures-safety.html', label: 'Heavy hydraulics: maintenance, failures and safety' }, { file: 'heavy-hydraulics/stations/01-pumps-and-system-types.html', label: 'Heavy hydraulics: pumps and system types' }],
+  },
+  {
+    id: 'skid-steer-weak', title: 'Skid steer drives weakly in reverse', bay: 'Heavy equipment hydraulics',
+    complaint: 'An operator says the skid steer pushes well going forward, but in reverse it is weak and will not climb a ramp. The lift and tilt work normally. The machine has been used heavily and the oil was changed on time.',
+    vehicle: 'Skid steer loader, 3,200 hours', needKey: 2, budget: 80,
+    tests: [
+      { id: 'charge', label: 'Measure the charge pressure of the hydrostatic loop', minutes: 10, useful: true, result: 'The charge pressure is a steady 25 bar in both directions. The charge pump and the flushing valve are fine.' },
+      { id: 'fwd', label: 'Read the loop pressure when stalled going forward', minutes: 10, useful: true, result: 'The loop pressure climbs to the full 350 bar going forward.' },
+      { id: 'rev', label: 'Read the loop pressure when stalled going in reverse', minutes: 10, key: true, result: 'In reverse the pressure stops rising at about 200 bar. The reverse high-pressure relief valve is opening early or leaking.' },
+      { id: 'swap', label: 'Swap the forward and the reverse high-pressure relief valves and test again', minutes: 30, key: true, requires: ['rev'], result: 'After swapping the cartridges, the weak direction moves to forward. The problem travels with the valve, so it is the valve and not the pump or the motors.' },
+      { id: 'drain', label: 'Check the motor case drain flow', minutes: 15, useful: true, result: 'The case drain flow is normal. The motors are not worn.' },
+      { id: 'filter', label: 'Check the charge filter and its indicator', minutes: 8, useful: true, result: 'The filter is clean and the indicator is green.' },
+      { id: 'pump', label: 'Replace the main hydrostatic pump', minutes: 300, result: 'No change. The pump was not worn and the cost was large.' },
+      { id: 'motors', label: 'Replace both drive motors', minutes: 360, result: 'No change. The motors were not worn.' },
+    ],
+    diagnoses: [
+      { id: 'hprv', label: 'A leaking or weak high-pressure relief valve on the reverse side', correct: true, why: 'Reverse loop pressure stops at about 200 bar, the forward direction reaches 350 bar, and swapping the valves moves the problem. Replace or clean the relief valve cartridge and check the oil for dirt that holds it open.' },
+      { id: 'pump', label: 'A worn main pump', correct: false, why: 'A worn pump would be weak in both directions, and the pressure and flow would fall in forward too.' },
+      { id: 'motors', label: 'Worn drive motors', correct: false, why: 'The case drain flow is normal.' },
+      { id: 'charge', label: 'A failed charge pump', correct: false, why: 'The charge pressure is a steady 25 bar.' },
+      { id: 'filter', label: 'A blocked charge filter', correct: false, why: 'The filter is clean.' },
+    ],
+    learn: [{ file: 'heavy-hydraulics/stations/03-hydrostatic-drives.html', label: 'Heavy hydraulics: hydrostatic drives' }, { file: 'heavy-hydraulics/stations/04-reading-schematics.html', label: 'Heavy hydraulics: reading schematics' }],
+  },
+  {
+    id: 'whine-foam', title: 'The pump whines and the oil is foamy', bay: 'Heavy equipment hydraulics',
+    complaint: 'An operator says that since last week the hydraulic pump has a loud whine and the controls feel spongy and jerky. The oil in the tank looks like a milkshake. The machine was topped up with oil a few days ago after a hose repair.',
+    vehicle: 'Wheel loader, 5,400 hours', needKey: 2, budget: 60,
+    tests: [
+      { id: 'level', label: 'Check the oil level and look at the oil in the sight glass', minutes: 4, key: true, result: 'The oil is milky with tiny bubbles and the level is at the bottom of the sight glass: low.' },
+      { id: 'suction', label: 'Inspect the suction hose, the clamps and fittings with the engine running', minutes: 15, key: true, requires: ['level'], result: 'A clamp on the suction hose from the repair is loose, and bubbles stream into the line when oil is poured over the joint. Air is being drawn in.' },
+      { id: 'vacuum', label: 'Read the vacuum at the pump inlet', minutes: 10, useful: true, result: 'The inlet vacuum is only a little above normal, not enough to cause cavitation on its own.' },
+      { id: 'water', label: 'Test a sample of the oil for water', minutes: 12, useful: true, result: 'The test shows no water in the oil. The milky look is air, not water.' },
+      { id: 'filter', label: 'Check the suction strainer and the filters', minutes: 10, useful: true, result: 'The suction strainer and the filters are clean.' },
+      { id: 'pump', label: 'Replace the main pump', minutes: 240, result: 'The new pump whines in the same way. The air leak was never fixed.' },
+      { id: 'oil', label: 'Change all the oil and leave the clamp as it is', minutes: 90, result: 'The oil is milky again within an hour. The cause is still there.' },
+    ],
+    diagnoses: [
+      { id: 'air', label: 'Aeration: air drawn in at a loose suction clamp, with a low oil level', correct: true, why: 'The oil is full of bubbles, the pump whines, the level is low, and air enters at the loose suction clamp. Fix the clamp, top up the oil to the correct level, run the machine and bleed the air out. Check the pump for damage afterwards.' },
+      { id: 'cav', label: 'Cavitation from a blocked suction strainer', correct: false, why: 'The strainer is clean and the inlet vacuum is only slightly above normal. Cavitation sounds like gravel, not a whine with foam.' },
+      { id: 'water', label: 'Water in the oil', correct: false, why: 'The water test is negative.' },
+      { id: 'pump', label: 'A worn pump', correct: false, why: 'The new pump whined in the same way, so the pump was not the cause.' },
+      { id: 'filter', label: 'A clogged filter', correct: false, why: 'The filters are clean.' },
+    ],
+    learn: [{ file: 'heavy-hydraulics/stations/05-maintenance-failures-safety.html', label: 'Heavy hydraulics: maintenance, failures and safety' }, { file: 'maintenance/stations/03-reading-your-fluids.html', label: 'Maintenance: reading your fluids' }],
+  },
+);

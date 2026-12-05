@@ -12,8 +12,10 @@ export const CATEGORIES = [
 ];
 
 export const BAYS = [
-  { id: 'hydraulics', category: 'fluid-power', related: ['pneumatics', 'brakes', 'diesel'], title: 'Hydraulic Systems', blurb: 'How liquid under pressure lifts tons, stops cars and moves excavator arms.',
+  { id: 'hydraulics', category: 'fluid-power', related: ['heavy-hydraulics', 'pneumatics', 'brakes', 'diesel'], title: 'Hydraulic Systems', blurb: 'How liquid under pressure lifts tons, stops cars and moves excavator arms.',
     decal: 'toolbox/decals/hydraulics.svg', path: 'bays/hydraulics/', stations: 5, status: 'open' },
+  { id: 'heavy-hydraulics', category: 'fluid-power', related: ['hydraulics', 'pneumatics', 'diesel', 'maintenance'], title: 'Heavy Equipment Hydraulics', blurb: 'Load sensing, proportional valves, hydrostatic drives, reading schematics, and keeping big hydraulic machines healthy and safe.',
+    decal: 'toolbox/decals/heavy-hydraulics.svg', path: 'bays/heavy-hydraulics/', stations: 6, status: 'open' },
   { id: 'pneumatics', category: 'fluid-power', related: ['hydraulics', 'brakes', 'diesel'], title: 'Pneumatics & Air Brakes', blurb: 'Compressed air, truck brakes and why spring brakes fail safe.',
     decal: 'toolbox/decals/pneumatics.svg', path: 'bays/pneumatics/', stations: 4, status: 'open' },
   { id: 'engine', category: 'engine', related: ['fuel-ignition', 'cooling', 'diesel', 'transmission'], title: 'Engine Basics', blurb: 'Four strokes, compression and what makes torque and horsepower.',
@@ -48,6 +50,6 @@ export const BAYS = [
     decal: 'toolbox/decals/hvac.svg', path: 'bays/hvac/', stations: 4, status: 'open' },
   { id: 'maintenance', category: 'care', related: ['engine', 'cooling', 'brakes', 'transmission', 'diagnostics'], title: 'Maintenance & Fluids', blurb: 'Oil grades and cold starts, filters and service intervals, and reading the fluids in your vehicle.',
     decal: 'toolbox/decals/maintenance.svg', path: 'bays/maintenance/', stations: 4, status: 'open' },
-  { id: 'diagnostics', category: 'diagnostics', related: ['hydraulics', 'brakes', 'transmission', 'cooling', 'electrical', 'engine', 'fuel-ignition', 'sensors', 'diesel', 'pneumatics', 'hvac', 'tires', 'lighting', 'maintenance', 'dynamics', 'suspension', 'driveline', 'ev-hybrid'], title: 'Diagnostics', blurb: 'Think like a tech: read codes and solve case files.',
+  { id: 'diagnostics', category: 'diagnostics', related: ['hydraulics', 'brakes', 'transmission', 'cooling', 'electrical', 'engine', 'fuel-ignition', 'sensors', 'diesel', 'pneumatics', 'hvac', 'tires', 'lighting', 'maintenance', 'dynamics', 'heavy-hydraulics', 'suspension', 'driveline', 'ev-hybrid'], title: 'Diagnostics', blurb: 'Think like a tech: read codes and solve case files.',
     decal: 'toolbox/decals/diagnostics.svg', path: 'bays/diagnostics/', stations: 4, status: 'open' },
 ];
