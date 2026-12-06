@@ -19,6 +19,7 @@ import * as DG from '../bays/diagnostics/rigs/physics.js';
 import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
 import * as SN from '../bays/sensors/rigs/physics.js';
 import * as SF from '../bays/safety/rigs/physics.js';
+import * as EX from '../bays/exhaust/rigs/physics.js';
 import * as HH from '../bays/heavy-hydraulics/rigs/physics.js';
 import * as DY from '../bays/dynamics/rigs/physics.js';
 import * as MT from '../bays/maintenance/rigs/physics.js';
@@ -81,7 +82,9 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/heavy-hydraulics/stations/03-hydrostatic-drives.html', 'bays/heavy-hydraulics/stations/04-reading-schematics.html', 'bays/heavy-hydraulics/stations/05-maintenance-failures-safety.html', 'bays/heavy-hydraulics/stations/06-final-inspection.html',
   'workbench/hydraulic-calc/index.html',
   'bays/safety/index.html', 'bays/safety/stations/01-crash-energy-and-crumple-zones.html', 'bays/safety/stations/02-seatbelts-and-airbags.html',
-  'bays/safety/stations/03-collision-avoidance-and-stability-control.html', 'bays/safety/stations/04-final-inspection.html'];
+  'bays/safety/stations/03-collision-avoidance-and-stability-control.html', 'bays/safety/stations/04-final-inspection.html',
+  'bays/exhaust/index.html', 'bays/exhaust/stations/01-exhaust-flow-back-pressure-and-noise.html', 'bays/exhaust/stations/02-converter-oxygen-sensors-and-fuel-trim.html',
+  'bays/exhaust/stations/03-egr-evap-particulate-filters-and-scr.html', 'bays/exhaust/stations/04-final-inspection.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -768,6 +771,44 @@ async function scenarios(page, failures) {
   check((await page.textContent('#ro-dec')) === 'Understeer', 'a wet bend with an understeering car shows understeer');
   await page.click('#p-snap');
   check((await page.textContent('#ro-dec')) === 'Oversteer', 'an oversteering car shows oversteer');
+  // Exhaust bay: flow and back pressure, converter window and trim, EGR, filter and SCR
+  await page.goto(BASE + 'bays/exhaust/stations/01-exhaust-flow-back-pressure-and-noise.html');
+  const exWot = EX.backPressureKpa({ displacementL: 2, rpm: 6000, load: 1, diameterMm: 55 }).kpa;
+  await page.click('#p-wot');
+  check(Math.abs((await num('#ro-bp')) - Math.round(exWot)) <= 1, `full throttle gives about ${Math.round(exWot)} kPa of back pressure`);
+  await page.click('#p-clog');
+  check((await num('#ro-bp')) > 3 * exWot, 'a clogged converter raises the back pressure several times');
+  await page.click('#p-wide');
+  check((await num('#ro-bp')) < exWot && (await num('#ro-noise')) > 74, 'a wide straight-through system lowers the back pressure and breaks the noise limit');
+  check((await page.locator('svg [role="button"]').count()) >= 5, 'the exhaust parts are selectable');
+  await page.goto(BASE + 'bays/exhaust/stations/02-converter-oxygen-sensors-and-fuel-trim.html');
+  check((await page.textContent('#ro-result')) === 'Pass', 'an ideal mixture with a healthy hot converter passes');
+  await page.click('#p-rich');
+  check((await page.textContent('#ro-result')) === 'Fail', 'a rich mixture fails');
+  await page.click('#p-cold');
+  check((await page.textContent('#ro-result')) === 'Fail', 'a cold converter fails');
+  await page.click('#p-worn');
+  check((await num('#ro-ratio')) >= 50, 'a worn converter lets the rear sensor copy the front one');
+  await page.click('#tab-trim'); await page.click('#p-big');
+  check((await page.textContent('#ro-tcode')) === 'P0171', 'a big vacuum leak sets P0171');
+  await page.click('#p-richer');
+  check((await page.textContent('#ro-tcode')) === 'P0172', 'a leaking injector sets P0172');
+  await page.click('#p-open');
+  check((await page.textContent('#ro-tcode')) === 'None', 'with no feedback no trim code is set');
+  await page.goto(BASE + 'bays/exhaust/stations/03-egr-evap-particulate-filters-and-scr.html');
+  check((await num('#ro-act')) === EX.egrDemandPct({ load: 0.45, coolantC: 90 }), 'steady cruise lets the computer ask for exhaust gas');
+  await page.click('#p-open');
+  check((await page.textContent('#ro-idle')) === 'Stalls' && (await page.textContent('#ro-code')) === 'P0402', 'a stuck-open EGR valve at idle stalls and sets P0402');
+  await page.click('#p-shut');
+  check((await page.textContent('#ro-code')) === 'P0401', 'a stuck-closed EGR valve sets P0401');
+  await page.click('#tab-dpf'); await page.click('#pt-city');
+  check((await page.textContent('#ro-dlimp')) !== 'Never', 'short city trips fill the filter');
+  await page.click('#pt-highway');
+  check((await page.textContent('#ro-dlimp')) === 'Never', 'motorway runs keep the filter clean');
+  await page.click('#tab-scr');
+  check((await page.textContent('#ro-ncheck')) === 'Pass', 'warm SCR with correct DEF passes');
+  await page.click('#p-empty');
+  check((await page.textContent('#ro-ncheck')) === 'Fail', 'an empty DEF tank fails');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');
