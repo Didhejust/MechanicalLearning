@@ -32,6 +32,7 @@ function buildHeader() {
   const tool = TOOLS.find((t) => t.id === d.tool);
   if (tool) crumbs.push(`<a href="${root}workbench/index.html">Workbench</a>`, `<span aria-current="page">${tool.title}</span>`);
   else if ('workbench' in d) crumbs.push('<span aria-current="page">Workbench</span>');
+  else if ('progress' in d) crumbs.push('<span aria-current="page">Progress</span>');
   header.innerHTML = `<div class="wrap">
     <a class="site-name" href="${root}index.html">MechanicalLearning</a>
     <nav class="breadcrumb" aria-label="Breadcrumb">${crumbs.join(' › ')}</nav>
@@ -40,6 +41,9 @@ function buildHeader() {
   const wb = document.createElement('a'); wb.className = 'header-link'; wb.href = root + 'workbench/index.html'; wb.textContent = 'Workbench';
   if ('workbench' in d || d.tool) wb.setAttribute('aria-current', 'true');
   tools.append(wb);
+  const pg = document.createElement('a'); pg.className = 'header-link'; pg.href = root + 'progress/index.html'; pg.textContent = 'Progress';
+  if ('progress' in d) pg.setAttribute('aria-current', 'true');
+  tools.append(pg);
   if ('math' in d) mountMathToggle(tools);
   const theme = document.createElement('button');
   theme.type = 'button'; theme.className = 'toggle';

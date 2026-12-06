@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your progress — MechanicalLearning</title>
+<meta name="description" content="See which stations and final inspections you have completed in every bay. Your progress is saved only in this browser.">
+<link rel="stylesheet" href="../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../toolbox/paint/base.css">
+<link rel="stylesheet" href="../toolbox/paint/tools.css">
+</head>
+<body data-root="../" data-progress>
+<main id="main" class="wrap">
+  <h1>Your progress</h1>
+  <p>Every station you finish and every final inspection you pass is saved in this browser only. Nothing is sent anywhere, so a different browser or device starts fresh.</p>
+  <div id="progress-summary"></div>
+  <div id="progress-groups"></div>
+  <section aria-labelledby="cases-h" id="progress-cases"></section>
+  <section aria-labelledby="reset-h" class="progress-reset">
+    <h2 id="reset-h">Start again</h2>
+    <p>This clears the stations, badges and case-file scores on this device. Your dark mode and unit choices are kept.</p>
+    <div id="reset-area"></div>
+  </section>
+</main>
+<script type="module">
+  import '../toolbox/shop-floor.js';
+  import { BAYS, CATEGORIES } from '../toolbox/bay-board.js';
+  import { getProgress, isPassed } from '../toolbox/tools/station-nav.js';
+  import { summarize, percent, isProgressKey } from '../toolbox/tools/progress-summary.js';
+  import { announce } from '../toolbox/tools/announce.js';
+  import { CASES } from '../bays/diagnostics/specs/cases.js';
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const STATE_TEXT = { passed: '★ Passed inspection', started: 'In progress', new: 'Not started' };
+  const bestScores = () => { try { return JSON.parse(localStorage.getItem('ml:cases:diagnostics')) || {}; } catch { return {}; } };
+
+  function render() {
+    const s = summarize(BAYS, CATEGORIES, { done: getProgress, passed: isPassed });
+    const pct = percent(s.totals.done, s.totals.stations);
+    $('progress-summary').innerHTML = `<section aria-labelledby="sum-h"><h2 id="sum-h">Overview</h2>
+      <ul class="stat-grid">
+        <li><b>${s.totals.done} of ${s.totals.stations}</b><span>stations finished</span></li>
+        <li><b>${s.totals.passed} of ${s.totals.bays}</b><span>bays passed</span></li>
+        <li><b>${s.totals.started}</b><span>bays in progress</span></li>
+      </ul>
+      <p><progress max="100" value="${pct}" aria-label="All stations: ${pct} percent finished"></progress> <span>${pct}% of all stations</span></p>
+      <div id="next-up"></div></section>`;
+    if (s.next) {
+      const n = s.next;
+      $('next-up').innerHTML = `<p class="next-up"><strong>${n.state === 'started' ? 'Pick up where you left off' : 'Start somewhere new'}:</strong> <a href="../${esc(n.path)}index.html">${esc(n.title)}</a>${n.state === 'started' ? ` (${n.done} of ${n.total} stations done)` : ''}</p>`;
+    } else $('next-up').innerHTML = '<p class="next-up"><strong>Every bay passed.</strong> That is the whole shop. Well done.</p>';
+    $('progress-groups').innerHTML = s.groups.map((g) => `<section aria-labelledby="g-${g.id}"><h2 id="g-${g.id}">${esc(g.label)}</h2>
+      <table class="progress-table"><thead><tr><th scope="col">Bay</th><th scope="col">Stations</th><th scope="col">Status</th></tr></thead><tbody>
+      ${g.rows.map((r) => `<tr><th scope="row"><a href="../${esc(r.path)}index.html">${esc(r.title)}</a></th>
+        <td><progress max="${r.total}" value="${r.done}" aria-label="${esc(r.title)}: ${r.done} of ${r.total} stations"></progress> ${r.done} of ${r.total}</td>
+        <td><span class="tag${r.passed ? ' done' : ''}">${STATE_TEXT[r.state]}</span></td></tr>`).join('')}
+      </tbody></table></section>`).join('');
+    const best = bestScores(), ids = CASES.map((c) => c.id), tried = ids.filter((id) => best[id] != null), mastered = ids.filter((id) => best[id] === 100);
+    $('progress-cases').innerHTML = `<h2 id="cases-h">Diagnostics case files</h2>
+      <p>${tried.length} of ${ids.length} case files tried, and ${mastered.length} solved with a perfect score. <a href="../bays/diagnostics/stations/03-case-files.html">Open the case files</a>.</p>`;
+  }
+
+  function resetArea() {
+    const area = $('reset-area');
+    const ask = document.createElement('button'); ask.type = 'button'; ask.className = 'btn secondary'; ask.id = 'reset-ask'; ask.textContent = 'Clear my progress…';
+    ask.addEventListener('click', () => {
+      area.innerHTML = '<div role="group" aria-label="Confirm clearing progress"><p><strong>Clear all progress on this device?</strong> This cannot be undone.</p><button type="button" class="btn" id="reset-yes">Yes, clear it</button> <button type="button" class="btn secondary" id="reset-no">Cancel</button></div>';
+      $('reset-yes').focus();
+      $('reset-no').addEventListener('click', () => { resetArea(); $('reset-ask').focus(); });
+      $('reset-yes').addEventListener('click', () => {
+        try { Object.keys(localStorage).filter(isProgressKey).forEach((k) => localStorage.removeItem(k)); } catch {}
+        render(); resetArea(); $('reset-ask').focus(); announce('Progress cleared');
+      });
+    });
+    area.replaceChildren(ask);
+  }
+  render(); resetArea();
+</script>
+</body>
+</html>

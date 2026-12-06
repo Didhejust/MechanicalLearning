@@ -74,3 +74,20 @@ svg text { fill: var(--text); font-family: var(--font); }
 .wb-field { min-width: 0; max-width: 100%; }
 .wb-field select { max-width: 100%; }
 .wb-table-wrap:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Progress page */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; padding: 0; list-style: none; margin: .6rem 0; }
+.stat-grid li { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: .7rem .9rem; }
+.stat-grid b { display: block; font-size: 1.5rem; }
+progress { accent-color: var(--accent); width: 9rem; max-width: 40vw; height: 1rem; vertical-align: middle; }
+.progress-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: .4rem 0 1.4rem; }
+.progress-table th:nth-child(1) { width: 40%; } .progress-table th:nth-child(2) { width: 33%; } .progress-table th:nth-child(3) { width: 27%; }
+.progress-table th, .progress-table td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.progress-table thead th { font-size: .85rem; color: var(--text-soft); }
+.next-up { background: var(--surface-2); border-left: 4px solid var(--accent); padding: .6rem .9rem; border-radius: 6px; }
+.progress-reset { margin-top: 2rem; }
+@media (max-width: 600px) {
+  .progress-table th, .progress-table td { padding: .5rem .3rem; font-size: .9rem; }
+  .progress-table progress { display: block; width: 100%; max-width: none; margin-bottom: .2rem; }
+  .progress-table .tag { font-size: .72rem; padding: .1rem .4rem; }
+}

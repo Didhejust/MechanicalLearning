@@ -84,7 +84,7 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/safety/index.html', 'bays/safety/stations/01-crash-energy-and-crumple-zones.html', 'bays/safety/stations/02-seatbelts-and-airbags.html',
   'bays/safety/stations/03-collision-avoidance-and-stability-control.html', 'bays/safety/stations/04-final-inspection.html',
   'bays/exhaust/index.html', 'bays/exhaust/stations/01-exhaust-flow-back-pressure-and-noise.html', 'bays/exhaust/stations/02-converter-oxygen-sensors-and-fuel-trim.html',
-  'bays/exhaust/stations/03-egr-evap-particulate-filters-and-scr.html', 'bays/exhaust/stations/04-final-inspection.html'];
+  'bays/exhaust/stations/03-egr-evap-particulate-filters-and-scr.html', 'bays/exhaust/stations/04-final-inspection.html', 'progress/index.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -809,6 +809,19 @@ async function scenarios(page, failures) {
   check((await page.textContent('#ro-ncheck')) === 'Pass', 'warm SCR with correct DEF passes');
   await page.click('#p-empty');
   check((await page.textContent('#ro-ncheck')) === 'Fail', 'an empty DEF tank fails');
+  // Progress page: totals follow the saved progress, the next bay is suggested, and reset clears it
+  await page.goto(BASE + 'progress/index.html');
+  await page.evaluate(() => { localStorage.setItem('ml:progress:engine', JSON.stringify(['a', 'b'])); localStorage.setItem('ml:progress:safety', JSON.stringify(['a', 'b', 'c', 'final'])); localStorage.setItem('ml:passed:safety', '1'); });
+  await page.reload();
+  check((await page.textContent('.stat-grid li')).startsWith('6 of'), 'the progress page counts finished stations');
+  check((await page.textContent('.next-up')).includes('Engine Basics'), 'the progress page suggests the bay already in progress');
+  check((await page.locator('.progress-table .tag.done').count()) === 1, 'one bay shows as passed');
+  check((await page.locator('progress[aria-label]').count()) >= 20, 'every bay has a labelled progress bar');
+  await page.click('#reset-ask'); await page.click('#reset-yes');
+  check((await page.textContent('.stat-grid li')).startsWith('0 of') && (await page.evaluate(() => document.activeElement.id)) === 'reset-ask', 'clearing progress resets the totals and returns focus');
+  check((await page.evaluate(() => localStorage.getItem('ml:progress:engine'))) === null, 'clearing progress removes the saved data');
+  await page.goto(BASE + 'index.html');
+  check((await page.locator('.header-link', { hasText: 'Progress' }).count()) === 1, 'the header links to the progress page');
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

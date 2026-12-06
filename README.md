@@ -35,6 +35,10 @@ Fourteen bays, grouped on the home page by category.
 | Maintenance & Care | [Maintenance & Fluids](bays/maintenance/) | Oil grades and cold starts, clogging filters and service intervals for your driving, reading oil, coolant, brake and transmission fluid |
 | Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, twenty-seven case files with scoring |
 
+## Progress
+
+The [Progress](progress/) page shows every bay with the stations finished and the final inspections passed, suggests where to go next, and can clear it all. Progress is stored only in the browser (`localStorage`).
+
 ## Workbench
 
 The [Workbench](workbench/) holds practical calculators for real jobs, separate from the teaching bays. Everything runs in the browser with no data sent anywhere.
