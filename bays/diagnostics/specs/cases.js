@@ -585,3 +585,53 @@ CASES.push(
     learn: [{ file: 'safety/stations/03-collision-avoidance-and-stability-control.html', label: 'Safety: collision avoidance and stability control' }, { file: 'sensors/stations/01-sensors-and-signals.html', label: 'Sensors: sensors and signals' }],
   },
 );
+
+// Exhaust and emissions cases (appended).
+CASES.push(
+  {
+    id: 'cat-clog', title: 'Weak on the highway and a smell of rotten eggs', bay: 'Exhaust and emissions',
+    complaint: 'A customer says their SUV has been getting slower for weeks. It feels as if it is being strangled above 3,000 rpm, and there is a rotten-egg smell after a long drive. The check-engine light is on. A cylinder was misfiring about a year ago and was never fixed.',
+    vehicle: '2009 SUV, 190,000 km', needKey: 2, budget: 60,
+    tests: [
+      { id: 'scan', label: 'Scan for codes and read the stored data', minutes: 6, key: true, result: 'Stored: P0420 (catalyst efficiency below threshold) and an old P0302 (cylinder 2 misfire). The fuel trims are normal.' },
+      { id: 'bp', label: 'Measure the back pressure at the front oxygen sensor port at 2,500 rpm', minutes: 14, key: true, requires: ['scan'], result: 'The gauge reads 55 kPa. A healthy system reads under 15 kPa. Something after the sensor is blocking the exhaust.' },
+      { id: 'inspect', label: 'Inspect the converter: temperature after a drive and a tap test', minutes: 18, key: true, requires: ['bp'], result: 'The converter is glowing hot at the inlet and the outlet is cool. When tapped, the inside rattles: the honeycomb has melted and collapsed after the old misfire.' },
+      { id: 'history', label: 'Ask about the old misfire and how the car has been driven', minutes: 5, useful: true, result: 'The misfire was never repaired. Raw fuel went through the converter for months.' },
+      { id: 'o2', label: 'Look at the rear oxygen sensor signal', minutes: 10, useful: true, result: 'The rear sensor copies the front one, which fits the P0420, but it does not explain the lack of power.' },
+      { id: 'o2swap', label: 'Replace both oxygen sensors', minutes: 45, result: 'No change. The sensors were reporting correctly.' },
+      { id: 'fuel', label: 'Replace the fuel pump', minutes: 90, result: 'No change. The fuel pressure was normal and the trims were fine.' },
+      { id: 'filter', label: 'Replace the air filter', minutes: 10, result: 'No change. The filter was clean enough.' },
+    ],
+    diagnoses: [
+      { id: 'cat', label: 'A clogged, melted catalytic converter, caused by an unrepaired misfire', correct: true, why: 'The back pressure is far too high and the converter is blocked. Raw fuel from the old misfire overheated it. Fix the misfire as well as replacing the converter, or the new one will fail too.' },
+      { id: 'o2', label: 'A failed rear oxygen sensor', correct: false, why: 'The sensor reports correctly. It is the converter that is wrong.' },
+      { id: 'pump', label: 'A weak fuel pump', correct: false, why: 'The fuel pressure and trims are normal. The back pressure is the problem.' },
+      { id: 'air', label: 'A dirty air filter', correct: false, why: 'It would not raise the back pressure.' },
+      { id: 'brake', label: 'A dragging brake', correct: false, why: 'The car is only slow at high rpm, and the exhaust back pressure is the cause.' },
+    ],
+    learn: [{ file: 'exhaust/stations/01-exhaust-flow-back-pressure-and-noise.html', label: 'Exhaust: flow and back pressure' }, { file: 'exhaust/stations/02-converter-oxygen-sensors-and-fuel-trim.html', label: 'Exhaust: the converter and fuel trim' }],
+  },
+  {
+    id: 'egr-stuck', title: 'Stalls at every stop light', bay: 'Exhaust and emissions',
+    complaint: 'A customer says their diesel van has started to idle roughly and stalls at stop lights. It drives fine on the road once it is moving. The check-engine light came on last week.',
+    vehicle: '2013 diesel van, 220,000 km', needKey: 2, budget: 60,
+    tests: [
+      { id: 'scan', label: 'Scan for codes and look at the live data', minutes: 6, key: true, result: 'Stored: P0402 (EGR flow excessive). At idle the computer commands 0 percent EGR but the position sensor reads 100 percent open.' },
+      { id: 'block', label: 'Block off the EGR valve (or unplug it) and let the engine idle', minutes: 14, key: true, requires: ['scan'], result: 'With the valve blocked the idle is smooth and the stalling stops. Exhaust is reaching the intake at idle through the valve.' },
+      { id: 'valve', label: 'Remove the EGR valve and look at the valve seat', minutes: 20, key: true, requires: ['block'], result: 'The valve is stuck half open with a thick layer of carbon on the seat. The motor works, but the valve cannot close.' },
+      { id: 'maf', label: 'Check the air-flow sensor reading at idle', minutes: 8, useful: true, result: 'It reads low because the exhaust gas takes the place of fresh air, which fits the stuck-open valve.' },
+      { id: 'hist', label: 'Ask about how the van is used', minutes: 5, useful: true, result: 'It mostly makes short deliveries with a lot of idling, which makes carbon build up in the EGR system.' },
+      { id: 'inj', label: 'Replace all the fuel injectors', minutes: 180, result: 'Very expensive and no change. The injectors were fine.' },
+      { id: 'batt', label: 'Replace the battery', minutes: 20, result: 'No change. The battery and starter are healthy.' },
+      { id: 'cap', label: 'Replace the fuel cap', minutes: 3, result: 'No change. The fuel cap has nothing to do with it.' },
+    ],
+    diagnoses: [
+      { id: 'egr', label: 'An EGR valve stuck partly open with carbon', correct: true, why: 'At idle no exhaust gas should enter the intake. The valve cannot close, so the engine gets gas that cannot burn and idles roughly. Clean or replace the valve and the passages.' },
+      { id: 'inj', label: 'Worn fuel injectors', correct: false, why: 'The engine runs fine when moving, and blocking the EGR cures the idle.' },
+      { id: 'batt', label: 'A weak battery', correct: false, why: 'The battery is fine and it would not cause stalling at idle.' },
+      { id: 'cap', label: 'A loose fuel cap', correct: false, why: 'It could cause an EVAP code but not stalling.' },
+      { id: 'maf', label: 'A faulty air-flow sensor', correct: false, why: 'The reading is low because of the extra gas, not because the sensor is wrong.' },
+    ],
+    learn: [{ file: 'exhaust/stations/03-egr-evap-particulate-filters-and-scr.html', label: 'Exhaust: EGR, EVAP, filters and SCR' }],
+  },
+);

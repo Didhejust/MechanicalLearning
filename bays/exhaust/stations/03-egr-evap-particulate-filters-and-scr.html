@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: EGR, EVAP, particulate filters and SCR — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="exhaust" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: EGR, EVAP, particulate filters and SCR</h1>
+  <div class="big-idea"><strong>Big idea</strong> Petrol and diesel engines add more systems to cut the rest of the harm: EGR to make less NOx, a trap for fuel vapour and soot, and a spray of urea to clean what remains.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>NOx forms when combustion is very hot. <dfn data-term="egr">Exhaust gas recirculation</dfn> feeds some exhaust back into the intake. It cannot burn, so it cools the combustion and makes less NOx. The <dfn data-term="egr-valve">EGR valve</dfn> is shut when the engine is cold, idling or at full load. If it sticks open the idle is rough, and if it sticks closed the NOx goes up (codes P0402 and P0401).</p>
+      <p>The <dfn data-term="evap">EVAP system</dfn> keeps fuel vapour out of the air. A <dfn data-term="charcoal-canister">charcoal canister</dfn> soaks up vapour from the tank and a <dfn data-term="purge-valve">purge valve</dfn> lets the engine burn it when it is warm. A loose fuel cap is the most common cause of an EVAP leak code. The computer runs a leak test only during a suitable <dfn data-term="drive-cycle">drive cycle</dfn>.</p>
+      <p>A diesel makes <dfn data-term="soot">soot</dfn>, which the <dfn data-term="dpf">particulate filter</dfn> traps. It has to be burnt off by <dfn data-term="regeneration">regeneration</dfn>: passively on a long, hot drive, or actively when the computer injects extra fuel. On short trips it never finishes and the filter clogs. Diesel NOx is cleaned by <dfn data-term="scr">selective catalytic reduction</dfn>: a spray of <dfn data-term="def">diesel exhaust fluid</dfn> in the hot exhaust, which needs the right strength and an exhaust above about 250 °C.</p>
+      <p>Try it: on the EGR tab press <strong>Valve stuck open, idling</strong>. On the filter tab compare <strong>Short city trips</strong> with <strong>Long motorway runs</strong>. On the third tab try <strong>DEF tank empty</strong> and <strong>Water in the DEF tank</strong>.</p>
+      <p class="callout"><strong>Safety:</strong> never force a filter regeneration in a closed garage or over dry grass: the exhaust gets very hot. DEF is harmless to touch but corrodes metal, so wipe up spills. Never put anything else in the DEF tank.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>NOx with EGR compared with none = e<sup>−0.07 × EGR percent</sup>. At <span id="m-egr">0</span> percent EGR that is <span id="m-nox">100</span> percent.</p>
+<p>A filter gains soot at a rate set by the engine and loses it at a rate set by the exhaust temperature: the passive burn rate is 0.12 percent per km for every 50 °C above 300 °C. NOx out of the SCR = NOx from the engine × (1 − conversion).</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>EGR cools combustion with gas that cannot burn, which cuts NOx. It must be off when cold, idling and at full load.</li>
+    <li>EVAP traps fuel vapour in a charcoal canister and burns it in the engine. A loose fuel cap is a common cause of an EVAP code.</li>
+    <li>A diesel particulate filter needs long, hot drives to clean itself, and short trips clog it.</li>
+    <li>SCR needs the right DEF, in the right strength, in a hot enough exhaust. Never use water.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountSystemsRig } from '../rigs/systems-rig.js';
+  import * as P from '../rigs/physics.js';
+
+  const BAY_ID = 'exhaust', CURRENT = 'systems';
+  const STATIONS = [
+    { id: 'flow', title: 'Exhaust flow, back pressure and noise', href: '01-exhaust-flow-back-pressure-and-noise.html' },
+    { id: 'window', title: 'The converter, the oxygen sensors and fuel trim', href: '02-converter-oxygen-sensors-and-fuel-trim.html' },
+    { id: 'systems', title: 'EGR, EVAP, particulate filters and SCR', href: '03-egr-evap-particulate-filters-and-scr.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountSystemsRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const d = P.egrDemandPct({ load: s.eload / 100, coolantC: s.coolant }), a = P.egrActualPct(d, s.valve);
+    $('m-egr').textContent = a; $('m-nox').textContent = Math.round(P.noxRelative(a) * 100);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

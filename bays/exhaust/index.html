@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exhaust & Emissions — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="exhaust">
+<main id="main" class="wrap">
+  <h1>Exhaust & Emissions</h1>
+  <p>Every engine has to get rid of what it burns, and clean it on the way out. Three short stations with interactive demos and a quick inspection (quiz) after each: how the exhaust flows and why back pressure costs power, how the catalytic converter and the oxygen sensors keep the mixture clean, and how EGR, particulate filters and SCR deal with NOx and soot. This bay goes deeper than the exhaust parts of <a href="../fuel-ignition/index.html">Fuel, Ignition &amp; Emissions</a> and <a href="../diesel/index.html">Diesel &amp; Turbochargers</a>, and works with <a href="../sensors/index.html">Sensors &amp; Engine Computers</a>.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'exhaust';
+  const STATIONS = [
+    { id: 'flow', title: 'Exhaust flow, back pressure and noise', href: 'stations/01-exhaust-flow-back-pressure-and-noise.html', blurb: 'See how much gas an engine pushes out and what every restriction costs.' },
+    { id: 'window', title: 'The converter, the oxygen sensors and fuel trim', href: 'stations/02-converter-oxygen-sensors-and-fuel-trim.html', blurb: 'Find the narrow window where a converter cleans all three gases, and see how the computer holds it there.' },
+    { id: 'systems', title: 'EGR, EVAP, particulate filters and SCR', href: 'stations/03-egr-evap-particulate-filters-and-scr.html', blurb: 'Cool the combustion, trap the soot and clean the NOx with a urea spray.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/04-final-inspection.html', blurb: 'Ten questions to show what you learned.' }
+  ];
+  const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>

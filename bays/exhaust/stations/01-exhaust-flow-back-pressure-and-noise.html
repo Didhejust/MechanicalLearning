@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Exhaust flow, back pressure and noise — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="exhaust" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Exhaust flow, back pressure and noise</h1>
+  <div class="big-idea"><strong>Big idea</strong> An engine has to push all the burnt gas out against whatever is in the way. Every restriction in the exhaust costs power, and the muffler and converter are the biggest ones.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Burnt gas leaves each cylinder through the <dfn data-term="exhaust-manifold">exhaust manifold</dfn>, then passes the <dfn data-term="catalytic-converter">catalytic converter</dfn> and the <dfn data-term="muffler">muffler</dfn> before it leaves by the tailpipe. A small <dfn data-term="resonator">resonator</dfn> can remove a drone at one speed. The <dfn data-term="exhaust-gas-temperature">gas temperature</dfn> goes from about 300 °C at idle to over 800 °C at full load, so the gas takes up a lot of room and moves fast.</p>
+      <p>The engine has to push that gas out against the <dfn data-term="back-pressure">back pressure</dfn> in the pipe. Each part adds to it, and the loss grows with the <em>square</em> of the gas speed: twice the flow means about four times the back pressure. A wider pipe slows the gas and cuts the loss a great deal. A clogged converter or a collapsed muffler can add so much that the engine loses power and runs hot.</p>
+      <p>A less restrictive muffler lowers the back pressure but lets more sound through, and a road vehicle has to stay under a noise limit. Removing the converter is <dfn data-term="tampering">tampering</dfn> and is illegal on the road. It lets <dfn data-term="carbon-monoxide">carbon monoxide</dfn>, <dfn data-term="hydrocarbons">hydrocarbons</dfn> and <dfn data-term="nox">NOx</dfn> out unchanged.</p>
+      <p>Try it: choose <strong>Full throttle</strong>, then <strong>Clogged converter, full throttle</strong>. Then try <strong>Wide pipe, straight-through</strong> and watch the noise. Select the parts for details.</p>
+      <p class="callout"><strong>Safety:</strong> exhaust is very hot and carbon monoxide has no smell. Let the system cool before working on it, never run an engine in a closed garage, and have leaks under the car repaired quickly, because gas can get into the cabin.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Air flow = air density × displacement × (rpm ÷ 2) × efficiency. The hot gas then takes up more room: flow = <span id="m-flow">0</span> L/s, so in the pipe it moves at <span id="m-v">0</span> m/s.</p>
+<p>Back pressure = (sum of the loss coefficients) × ½ × gas density × speed². Here the sum is <span id="m-k">0</span> and the back pressure is <span id="m-bp">0</span> kPa, or about <span id="m-loss">0</span> percent of the power.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>The back pressure grows with the square of the gas speed, so a wider pipe helps a lot.</li>
+    <li>The converter and muffler are the biggest restrictions, and a clogged one costs real power.</li>
+    <li>A freer-flowing muffler is louder, and road vehicles have a noise limit.</li>
+    <li>Removing the converter is illegal and releases harmful gases. Exhaust gas also contains carbon monoxide: never run an engine in a closed space.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountFlowRig } from '../rigs/flow-rig.js';
+
+  const BAY_ID = 'exhaust', CURRENT = 'flow';
+  const STATIONS = [
+    { id: 'flow', title: 'Exhaust flow, back pressure and noise', href: '01-exhaust-flow-back-pressure-and-noise.html' },
+    { id: 'window', title: 'The converter, the oxygen sensors and fuel trim', href: '02-converter-oxygen-sensors-and-fuel-trim.html' },
+    { id: 'systems', title: 'EGR, EVAP, particulate filters and SCR', href: '03-egr-evap-particulate-filters-and-scr.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountFlowRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-flow').textContent = (s.flowM3s * 1000).toFixed(0); $('m-v').textContent = s.velocityMs.toFixed(0); $('m-k').textContent = s.K.toFixed(1); $('m-bp').textContent = s.kpa.toFixed(0); $('m-loss').textContent = s.loss.toFixed(1);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

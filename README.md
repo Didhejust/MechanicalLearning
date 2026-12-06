@@ -19,6 +19,7 @@ Fourteen bays, grouped on the home page by category.
 | Engine | [Fuel, Ignition & Emissions](bays/fuel-ignition/) | Air-fuel ratio, spark timing and injection, oxygen sensors, converter and check-engine light |
 | Engine | [Sensors & Engine Computers](bays/sensors/) | How sensors become voltages, closed-loop fuel trims and what they reveal, live-data detective |
 | Engine | [Diesel & Turbochargers](bays/diesel/) | Compression ignition, turbo lag and boost, DEF/SCR, soot filter and PTO |
+| Engine | [Exhaust & Emissions](bays/exhaust/) | Exhaust flow, back pressure and noise, the three-way converter with oxygen sensors and fuel trim, EGR, EVAP, particulate filters and SCR |
 | Engine | [Engine Cooling](bays/cooling/) | Heat balance, the coolant loop and its failures, antifreeze and pressure |
 | Drivetrain | [Transmissions](bays/transmission/) | Gear ratios, a five-speed gearbox you shift yourself, clutch and torque converter |
 | Drivetrain | [Driveline & Differentials](bays/driveline/) | U-joint speed variation, the differential on a corner and on ice, 4WD and AWD |
@@ -32,7 +33,7 @@ Fourteen bays, grouped on the home page by category.
 | Body & Comfort | [Air Conditioning & Climate](bays/hvac/) | The refrigeration cycle, reading A/C gauges and faults, heater, blend door and defrost |
 | Body & Comfort | [Lighting & Visibility](bays/lighting/) | Halogen vs LED and wiring voltage drop, beam aim and seeing distance, finding a lamp-circuit fault with a voltmeter |
 | Maintenance & Care | [Maintenance & Fluids](bays/maintenance/) | Oil grades and cold starts, clogging filters and service intervals for your driving, reading oil, coolant, brake and transmission fluid |
-| Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, twenty-five case files with scoring |
+| Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, twenty-seven case files with scoring |
 
 ## Workbench
 
