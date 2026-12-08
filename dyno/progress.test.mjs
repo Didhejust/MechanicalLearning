@@ -25,6 +25,6 @@ test('groups follow the category order and cover every open bay once', () => {
 });
 test('percent and progress keys', () => {
   assert.equal(percent(1, 4), 25); assert.equal(percent(0, 0), 0); assert.equal(percent(3, 3), 100);
-  for (const k of ['ml:progress:engine', 'ml:passed:safety', 'ml:cases:diagnostics']) assert.ok(isProgressKey(k), k);
+  for (const k of ['ml:progress:engine', 'ml:passed:safety', 'ml:cases:diagnostics', 'ml:last']) assert.ok(isProgressKey(k), k);
   for (const k of ['ml:units', 'ml:theme', 'theme']) assert.ok(!isProgressKey(k), k);
 });

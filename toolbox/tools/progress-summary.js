@@ -13,4 +13,4 @@ export function summarize(bays, categories, read) {
 }
 export const percent = (done, total) => (total ? Math.round((done / total) * 100) : 0);
 /** Every storage key this site uses for progress. Theme and unit choices are not progress and are left alone. */
-export const isProgressKey = (k) => /^ml:(progress|passed):/.test(k) || k === 'ml:cases:diagnostics';
+export const isProgressKey = (k) => /^ml:(progress|passed):/.test(k) || k === 'ml:cases:diagnostics' || k === 'ml:last';

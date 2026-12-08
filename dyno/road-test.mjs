@@ -822,6 +822,36 @@ async function scenarios(page, failures) {
   check((await page.evaluate(() => localStorage.getItem('ml:progress:engine'))) === null, 'clearing progress removes the saved data');
   await page.goto(BASE + 'index.html');
   check((await page.locator('.header-link', { hasText: 'Progress' }).count()) === 1, 'the header links to the progress page');
+  // Home page: search, filters, URL, and "continue where you left off"
+  await page.goto(BASE + 'index.html');
+  const hmAll = await page.locator('section.category:not(.workbench-band) a.card').count();
+  check(hmAll === BAYS.filter((b) => b.status === 'open').length && (await page.textContent('#home-count')).startsWith('Showing'), 'the home page lists every bay with a count');
+  check((await page.locator('#resume:not([hidden])').count()) === 0, 'a new visitor sees no continue panel');
+  await page.fill('#home-q', 'brake');
+  await page.waitForFunction(() => document.querySelectorAll('section.category:not(.workbench-band) a.card').length < 6);
+  check((await page.locator('a.card[href$="brakes/index.html"]').count()) === 1, 'searching for brake finds the Braking bay');
+  check((await page.url()).includes('q=brake'), 'the search is kept in the address');
+  await page.fill('#home-q', 'zzzzqq');
+  await page.waitForSelector('#empty-clear');
+  check((await page.textContent('#home-count')) === 'No matches', 'a search with no results says so');
+  await page.click('#empty-clear');
+  check((await page.locator('section.category:not(.workbench-band) a.card').count()) === hmAll && (await page.inputValue('#home-q')) === '', 'clearing restores every bay');
+  await page.click('#area-chips .chip[data-value="chassis"]');
+  check((await page.locator('section.category:not(.workbench-band)').count()) === 1 && (await page.locator('.workbench-band').count()) === 0, 'the area chip shows one area and hides the calculators');
+  check((await page.locator('#area-chips .chip[aria-pressed="true"]').count()) === 1 && (await page.url()).includes('area=chassis'), 'one area chip is pressed and the address follows');
+  await page.click('#area-chips .chip[data-value="tools"]');
+  check((await page.locator('.workbench-band a.card').count()) >= 5 && (await page.locator('section.category:not(.workbench-band)').count()) === 0, 'the tools chip shows only the calculators');
+  await page.click('#area-chips .chip[data-value="all"]');
+  await page.goto(BASE + 'bays/safety/stations/02-seatbelts-and-airbags.html');
+  await page.evaluate(() => { localStorage.setItem('ml:progress:safety', JSON.stringify(['crash', 'restraints'])); localStorage.setItem('ml:passed:engine', '1'); });
+  await page.goto(BASE + 'index.html');
+  check((await page.getAttribute('#resume a.btn', 'href')).endsWith('bays/safety/stations/02-seatbelts-and-airbags.html'), 'the home page offers to continue the last station');
+  check((await page.textContent('#resume')).includes('2 of 4 stations done'), 'the continue panel shows the bay progress');
+  await page.click('#status-chips .chip[data-value="passed"]');
+  check((await page.locator('section.category:not(.workbench-band) a.card').count()) === 1, 'the Passed filter shows the one passed bay');
+  await page.click('#status-chips .chip[data-value="started"]');
+  check((await page.locator('a.card[href$="safety/index.html"]').count()) === 1, 'the In progress filter shows the started bay');
+  await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (/^ml:(progress|passed|last)/.test(k)) localStorage.removeItem(k); });
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

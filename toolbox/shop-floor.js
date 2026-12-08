@@ -6,6 +6,9 @@ import { mountMathToggle } from './tools/math-toggle.js';
 import { getProgress, isPassed } from './tools/station-nav.js';
 import { getUnits, setUnits, initUnits } from './tools/units.js';
 import { announce } from './tools/announce.js';
+import { applyFilters, stateOf, parseParams, buildParams, countText, AREAS_ALL, AREA_TOOLS } from './tools/home-filter.js';
+import { LAST_KEY, makeLast, readLast, relPath } from './tools/resume.js';
+import { summarize } from './tools/progress-summary.js';
 
 const root = document.body.dataset.root || './';
 const THEME_KEY = 'ml:theme';
@@ -81,43 +84,113 @@ function progressText(b) {
   return n ? `${n} of ${b.stations} stations done` : 'Open';
 }
 
+const barFor = (done, total) => `<span class="bar" aria-hidden="true"><span style="width:${total ? Math.round((Math.min(done, total) / total) * 100) : 0}%"></span></span>`;
 function cardFor(b) {
   const li = document.createElement('li');
+  li.dataset.cat = b.category;
   const open = b.status === 'open';
-  const inner = `<img src="${root}${b.decal}" alt="" width="56" height="56">
-    <h3>${b.title}</h3><p>${b.blurb}</p>
-    <span class="tag${open && isPassed(b.id) ? ' done' : ''}">${open ? progressText(b) : 'Bay under construction'}</span>`;
-  if (open) li.innerHTML = `<a class="card" href="${root}${b.path}index.html">${inner}</a>`;
-  else li.innerHTML = `<div class="card coming-soon" aria-disabled="true">${inner}</div>`;
+  const done = open ? Math.min(b.stations, getProgress(b.id).length) : 0;
+  const inner = `<span class="card-top"><span class="decal"><img src="${root}${b.decal}" alt="" width="56" height="56"></span>
+    <span class="tag${open && isPassed(b.id) ? ' done' : ''}">${open ? progressText(b) : 'Bay under construction'}</span></span>
+    <h3>${b.title}</h3><p>${b.blurb}</p>${open ? barFor(isPassed(b.id) ? b.stations : done, b.stations) : ''}`;
+  if (open) li.innerHTML = `<a class="card bay-card" href="${root}${b.path}index.html">${inner}</a>`;
+  else li.innerHTML = `<div class="card bay-card coming-soon" aria-disabled="true">${inner}</div>`;
   return li;
 }
 
 function toolCardFor(t) {
   const li = document.createElement('li');
+  li.dataset.cat = 'workbench';
   const open = t.status === 'open';
-  const inner = `<img src="${root}${t.decal}" alt="" width="56" height="56"><h3>${t.title}</h3><p>${t.blurb}</p><span class="tag">${open ? 'Open' : 'Coming soon'}</span>`;
-  li.innerHTML = open ? `<a class="card" href="${root}${t.path}index.html">${inner}</a>` : `<div class="card coming-soon" aria-disabled="true">${inner}</div>`;
+  const inner = `<span class="card-top"><span class="decal"><img src="${root}${t.decal}" alt="" width="56" height="56"></span><span class="tag">${open ? 'Calculator' : 'Coming soon'}</span></span><h3>${t.title}</h3><p>${t.blurb}</p>`;
+  li.innerHTML = open ? `<a class="card bay-card" href="${root}${t.path}index.html">${inner}</a>` : `<div class="card bay-card coming-soon" aria-disabled="true">${inner}</div>`;
   return li;
 }
 
-function renderHome(host) {
-  host.innerHTML = '';
-  for (const c of CATEGORIES) {
-    const bays = BAYS.filter((b) => b.category === c.id);
-    if (!bays.length) continue;
-    const sec = document.createElement('section');
-    sec.className = 'category';
-    sec.setAttribute('aria-labelledby', 'cat-' + c.id);
-    sec.innerHTML = `<h2 id="cat-${c.id}">${c.label}</h2><ul class="card-grid"></ul>`;
-    const ul = sec.querySelector('ul');
-    bays.forEach((b) => ul.append(cardFor(b)));
-    host.append(sec);
+// Remember the last station or tool page, for "Continue where you left off" on the home page.
+function recordVisit() {
+  const d = document.body.dataset;
+  if (!d.bay && !d.tool) return;
+  if (d.bay && !d.station) return;
+  if (d.tool && !TOOLS.some((t) => t.id === d.tool)) return;
+  const rel = relPath(location.pathname, new URL(root, location.href).pathname);
+  const h1 = document.querySelector('h1');
+  const rec = makeLast({ kind: d.tool ? 'tool' : 'station', id: d.tool || d.bay, rel, title: h1 ? h1.textContent : '', station: d.station ? Number(d.station) : null });
+  if (rec) try { localStorage.setItem(LAST_KEY, JSON.stringify(rec)); } catch {}
+}
+
+const AREA_ITEMS = () => [[AREAS_ALL, 'All areas'], ...CATEGORIES.filter((c) => BAYS.some((b) => b.category === c.id)).map((c) => [c.id, c.label]), [AREA_TOOLS, 'Workbench tools']];
+const STATUS_ITEMS = [['all', 'All'], ['new', 'Not started'], ['started', 'In progress'], ['passed', 'Passed']];
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// Hero extras: shop numbers and the "continue" panel.
+function renderHero() {
+  const sum = summarize(BAYS, CATEGORIES, { done: getProgress, passed: isPassed });
+  const stats = document.getElementById('hero-stats');
+  if (stats) stats.innerHTML = `<li><b>${sum.totals.bays}</b><span>bays</span></li><li><b>${sum.totals.stations}</b><span>stations</span></li><li><b>${TOOLS.filter((t) => t.status === 'open').length}</b><span>calculators</span></li>` + (sum.totals.done ? `<li class="mine"><b>${sum.totals.done}</b><span>stations you finished</span></li>` : '');
+  const host = document.getElementById('resume'); if (!host) return;
+  let last = null; try { last = readLast(localStorage.getItem(LAST_KEY), BAYS, TOOLS); } catch {}
+  const label = last && (last.station ? last.title : last.title);
+  if (last) {
+    const bay = BAYS.find((b) => b.id === last.id), meta = bay ? `${esc(bay.title)} · ${Math.min(bay.stations, getProgress(bay.id).length)} of ${bay.stations} stations done` : 'Workbench';
+    host.innerHTML = `<h2 id="resume-h">Continue where you left off</h2><p class="resume-title">${esc(label)}</p><p class="resume-meta">${meta}</p>
+      <p class="resume-actions"><a class="btn" href="${root}${last.rel}">Continue</a> <a class="btn secondary" href="${root}${last.overview}">${bay ? 'Bay overview' : 'Workbench'}</a></p>`;
+    host.hidden = false;
+  } else if (sum.next && sum.totals.done) {
+    host.innerHTML = `<h2 id="resume-h">Continue where you left off</h2><p class="resume-title">${esc(sum.next.title)}</p><p class="resume-meta">${sum.next.done} of ${sum.next.total} stations done</p><p class="resume-actions"><a class="btn" href="${root}${sum.next.path}index.html">Continue</a></p>`;
+    host.hidden = false;
   }
-  const wbSec = document.createElement('section');
-  wbSec.className = 'category workbench-band'; wbSec.setAttribute('aria-labelledby', 'cat-workbench');
-  wbSec.innerHTML = '<h2 id="cat-workbench">Workbench</h2><p>Practical calculators for real jobs. Everything runs in your browser.</p><ul class="card-grid"></ul>';
-  TOOLS.forEach((t) => wbSec.querySelector('ul').append(toolCardFor(t)));
-  host.append(wbSec);
+  const intro = document.getElementById('new-here'); if (intro && !host.hidden) intro.hidden = true;
+}
+
+function renderHome(host) {
+  const st = parseParams(location.search, CATEGORIES);
+  host.innerHTML = `<section class="home-tools" aria-labelledby="find-h"><h2 id="find-h">Find a bay</h2>
+    <div class="search-row"><label for="home-q">Search bays and calculators</label>
+      <div class="search-box"><input id="home-q" type="search" autocomplete="off" spellcheck="false" placeholder="Try brakes, airbag, turbo, oil change…" maxlength="80"><button type="button" class="btn secondary" id="home-clear" hidden>Clear</button></div></div>
+    <div class="chip-row" role="group" aria-label="Filter by area" id="area-chips"></div>
+    <div class="chip-row" role="group" aria-label="Filter by progress" id="status-chips"></div>
+    <p id="home-count" class="home-count" role="status"></p></section><div id="home-results"></div>`;
+  const q = host.querySelector('#home-q'), clear = host.querySelector('#home-clear'), count = host.querySelector('#home-count'), results = host.querySelector('#home-results');
+  q.value = st.q;
+  const chips = (id, items, key) => {
+    const row = host.querySelector(id);
+    for (const [v, text] of items) { const b = document.createElement('button'); b.type = 'button'; b.className = 'toggle chip'; b.dataset.value = v; b.textContent = text; b.addEventListener('click', () => { st[key] = v; update(true); }); row.append(b); }
+  };
+  chips('#area-chips', AREA_ITEMS(), 'area'); chips('#status-chips', STATUS_ITEMS, 'status');
+  const stateFor = (b) => stateOf(isPassed(b.id), getProgress(b.id).length);
+  let lastCount = '';
+  function update(announceIt) {
+    host.querySelectorAll('#area-chips .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === st.area)));
+    host.querySelectorAll('#status-chips .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === st.status)));
+    const r = applyFilters({ bays: BAYS, tools: TOOLS, categories: CATEGORIES }, st, stateFor);
+    results.innerHTML = '';
+    for (const c of CATEGORIES) {
+      const bays = r.bays.filter((b) => b.category === c.id); if (!bays.length) continue;
+      const sec = document.createElement('section'); sec.className = 'category'; sec.dataset.cat = c.id; sec.setAttribute('aria-labelledby', 'cat-' + c.id);
+      sec.innerHTML = `<h2 id="cat-${c.id}">${c.label} <span class="cat-count">${bays.length}</span></h2><ul class="card-grid"></ul>`;
+      bays.forEach((b) => sec.querySelector('ul').append(cardFor(b))); results.append(sec);
+    }
+    if (r.tools.length) {
+      const wb = document.createElement('section'); wb.className = 'category workbench-band'; wb.dataset.cat = 'workbench'; wb.setAttribute('aria-labelledby', 'cat-workbench');
+      wb.innerHTML = '<h2 id="cat-workbench">Workbench <span class="cat-count">' + r.tools.length + '</span></h2><p>Practical calculators for real jobs. Everything runs in your browser.</p><ul class="card-grid"></ul>';
+      r.tools.forEach((t) => wb.querySelector('ul').append(toolCardFor(t))); results.append(wb);
+    }
+    if (!r.bays.length && !r.tools.length) {
+      const e = document.createElement('div'); e.className = 'empty-state';
+      e.innerHTML = '<p><strong>Nothing matches.</strong> Try fewer words, or a part name such as “brake”, “battery” or “turbo”.</p><button type="button" class="btn secondary" id="empty-clear">Clear search and filters</button>';
+      e.querySelector('button').addEventListener('click', () => { st.q = ''; st.area = AREAS_ALL; st.status = 'all'; q.value = ''; update(true); q.focus(); });
+      results.append(e);
+    }
+    clear.hidden = !(st.q || st.area !== AREAS_ALL || st.status !== 'all');
+    const text = countText(r.bays.length, r.tools.length);
+    if (text !== lastCount) { count.textContent = text; lastCount = text; }
+    try { history.replaceState(null, '', location.pathname + buildParams(st) + location.hash); } catch {}
+  }
+  let timer; q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { st.q = q.value; update(); }, 150); });
+  q.addEventListener('keydown', (e) => { if (e.key === 'Escape' && q.value) { q.value = ''; st.q = ''; update(); } });
+  clear.addEventListener('click', () => { st.q = ''; st.area = AREAS_ALL; st.status = 'all'; q.value = ''; update(); q.focus(); });
+  update();
 }
 
 // Landing page of the Workbench: <div id="tool-cards"></div>.
@@ -163,7 +236,8 @@ document.body.prepend(skip, buildHeader());
 initUnits();
 document.body.append(buildFooter());
 const home = document.getElementById('bay-cards');
-if (home) renderHome(home);
+if (home) { renderHero(); renderHome(home); }
+recordVisit();
 const toolHost = document.getElementById('tool-cards');
 if (toolHost) renderTools(toolHost);
 renderRelated();

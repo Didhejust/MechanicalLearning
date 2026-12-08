@@ -35,6 +35,10 @@ Fourteen bays, grouped on the home page by category.
 | Maintenance & Care | [Maintenance & Fluids](bays/maintenance/) | Oil grades and cold starts, clogging filters and service intervals for your driving, reading oil, coolant, brake and transmission fluid |
 | Diagnostics | [Diagnostics](bays/diagnostics/) | The diagnostic loop, a mock scan tool, twenty-seven case files with scoring |
 
+## Home page
+
+The home page has a search box (matching bay titles, descriptions and keyword tags) and filters by area and by progress, which are kept in the address so a filtered view can be shared. A "Continue where you left off" panel links to the last station or calculator you opened, remembered only in the browser (`localStorage`). To make a bay easier to find, add words to its `tags` in `toolbox/bay-board.js`.
+
 ## Progress
 
 The [Progress](progress/) page shows every bay with the stations finished and the final inspections passed, suggests where to go next, and can clear it all. Progress is stored only in the browser (`localStorage`).

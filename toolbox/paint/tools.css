@@ -91,3 +91,42 @@ progress { accent-color: var(--accent); width: 9rem; max-width: 40vw; height: 1r
   .progress-table progress { display: block; width: 100%; max-width: none; margin-bottom: .2rem; }
   .progress-table .tag { font-size: .72rem; padding: .1rem .4rem; }
 }
+
+/* Home page */
+[data-cat] { --cat: var(--accent); }
+[data-cat="fluid-power"] { --cat: var(--c-fluid-power); } [data-cat="engine"] { --cat: var(--c-engine); } [data-cat="drivetrain"] { --cat: var(--c-drivetrain); }
+[data-cat="chassis"] { --cat: var(--c-chassis); } [data-cat="electrical"] { --cat: var(--c-electrical); } [data-cat="body"] { --cat: var(--c-body); }
+[data-cat="care"] { --cat: var(--c-care); } [data-cat="diagnostics"] { --cat: var(--c-diagnostics); } [data-cat="workbench"] { --cat: var(--c-workbench); }
+.hero { display: grid; gap: 1.5rem; padding: 1.6rem; margin-top: .5rem; border: 2px solid var(--border); border-radius: calc(var(--radius) * 1.6);
+  background: radial-gradient(circle at 92% 12%, color-mix(in srgb, var(--accent) 16%, transparent) 0 70px, transparent 71px), radial-gradient(circle at 80% 100%, color-mix(in srgb, var(--c-engine) 12%, transparent) 0 90px, transparent 91px), linear-gradient(135deg, var(--surface), var(--surface-2)); }
+@media (min-width: 900px) { .hero:has(.resume:not([hidden])) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; } }
+.hero h1 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.1; margin: 0 0 .6rem; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: .6rem; padding: 0; margin: 1.1rem 0 0; list-style: none; }
+.hero-stats li { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: .35rem .9rem; }
+.hero-stats b { font-size: 1.15rem; margin-right: .35rem; } .hero-stats span { color: var(--text-soft); font-size: .9rem; }
+.hero-stats .mine { border-color: var(--good); } .hero-stats .mine b { color: var(--good); }
+.resume { background: var(--surface); border: 2px solid var(--accent); border-radius: var(--radius); padding: 1rem 1.2rem; }
+.resume h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin: 0 0 .4rem; }
+.resume .resume-title { font-size: 1.25rem; font-weight: 700; margin: 0; color: var(--text); } .resume .resume-meta { margin: .2rem 0 .8rem; font-size: .95rem; }
+.resume .resume-actions { margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; font-size: 1rem; }
+.home-tools { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: 1rem 1.2rem; margin-top: 1.5rem; }
+.home-tools > h2 { margin: 0 0 .6rem; font-size: 1.2rem; }
+.search-row label { display: block; font-weight: 600; margin-bottom: .3rem; }
+.search-box { display: flex; gap: .5rem; }
+.search-box input { flex: 1; min-width: 0; font: inherit; font-size: 1.1rem; min-height: 48px; padding: .4rem .9rem; border: 2px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); }
+.search-box input:focus { border-color: var(--accent); }
+.chip-row { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .7rem; }
+.chip-row::before { content: attr(aria-label) ":"; font-size: .85rem; color: var(--text-soft); margin-right: .2rem; width: 9.5rem; }
+@media (max-width: 600px) { .chip-row::before { width: 100%; } }
+.home-count { margin: .8rem 0 0; color: var(--text-soft); font-size: .95rem; }
+.empty-state { text-align: center; padding: 2rem 1rem; border: 2px dashed var(--border); border-radius: var(--radius); margin-top: 2rem; }
+.category > h2 { border-left: 6px solid var(--cat); padding-left: .6rem; display: flex; align-items: center; gap: .6rem; }
+.cat-count { font-size: .8rem; font-weight: 600; padding: .05rem .55rem; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-soft); }
+.bay-card { display: flex; flex-direction: column; border-top: 6px solid var(--cat); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+a.bay-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgb(0 0 0 / .14); border-color: var(--cat); border-top-color: var(--cat); }
+.bay-card .card-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.bay-card .decal { display: inline-flex; padding: .45rem; border-radius: 14px; background: var(--surface-2); background: color-mix(in srgb, var(--cat) 14%, var(--surface)); }
+.bay-card p { margin: 0 0 .6rem; color: var(--text-soft); font-size: .95rem; flex: 1; }
+.bay-card .bar { display: block; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-top: auto; }
+.bay-card .bar > span { display: block; height: 100%; background: var(--cat); border-radius: 99px; }
+.related-bays .bay-card { border-top-width: 4px; }
