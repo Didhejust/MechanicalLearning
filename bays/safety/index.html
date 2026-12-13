@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safety Systems — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="safety">
+<main id="main" class="wrap">
+  <h1>Safety Systems</h1>
+  <p>Modern vehicles protect their occupants twice: first by crushing in a controlled way and holding people in place during a crash, and then, increasingly, by helping the driver avoid the crash in the first place. Three short stations with interactive demos and a quick inspection (quiz) after each. This bay builds on <a href="../dynamics/index.html">Vehicle Dynamics</a>, <a href="../brakes/index.html">Braking</a> and <a href="../sensors/index.html">Sensors &amp; Engine Computers</a>.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'safety';
+  const STATIONS = [
+    { id: 'crash', title: 'Crash energy and crumple zones', href: 'stations/01-crash-energy-and-crumple-zones.html', blurb: 'See why a car is built to crush, and what speed does to the force.' },
+    { id: 'restraints', title: 'Seatbelts, pretensioners and airbags', href: 'stations/02-seatbelts-and-airbags.html', blurb: 'Watch the first 120 milliseconds of a crash and see what each restraint does.' },
+    { id: 'assist', title: 'Collision avoidance and stability control', href: 'stations/03-collision-avoidance-and-stability-control.html', blurb: 'See how automatic braking and stability control help, and where they stop being able to.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/04-final-inspection.html', blurb: 'Ten questions to show what you learned.' }
+  ];
+  const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>

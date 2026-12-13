@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 4: Reading schematics — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="heavy-hydraulics" data-station="4" data-math>
+<main id="main" class="wrap">
+  <h1>Station 4: Reading schematics</h1>
+  <div class="big-idea"><strong>Big idea</strong> A hydraulic schematic shows how a circuit is connected, not what it looks like. Learn the symbols and you can follow the oil through any machine.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>A <dfn data-term="schematic">schematic</dfn> uses the standard symbols of <dfn data-term="iso-1219">ISO 1219</dfn> so that anyone can read any circuit. Pumps and motors are circles with a triangle showing the direction of the oil. Cylinders are rectangles with a piston and a rod. A directional valve is a row of boxes, one for each spool position, and the box that sits in line with the ports is the one in use. A solid line is a working line, a long-dashed line is a pilot signal and a short-dashed line a drain. A dot means two lines join, and a plain crossing means they do not.</p>
+      <p>On the Excavator circuit tab, move the boom and bucket levers and watch the oil go from the pump through the valve to the cap or the rod end of the cylinder, while the other end returns to the tank. Switch to the picture view to see the same paths drawn as parts. Then try the fault cases: the pressure and noise symptoms point to one part of the circuit.</p>
+      <p class="callout"><strong>Safety:</strong> read the schematic before you open anything. Find where pressure can be trapped (accumulators, lines behind check valves and counterbalance valves) and relieve it by following the maker’s procedure before loosening a line.</p>
+      <p class="callout"><strong>Try it on the Workbench:</strong> the <a href="../../../workbench/hydraulic-calc/index.html">Hydraulic Cylinder &amp; Pump Calculator</a> sizes cylinders, pumps, motors and hoses.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>The boom cylinder (100 mm bore, 50 mm rod) pushes with area × pressure. At 200 bar the cap end gives <span id="m-f">157</span> kN and the rod end (the annulus) gives <span id="m-fr">118</span> kN.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>ISO 1219 symbols let anyone read any circuit.</li>
+    <li>A directional valve is a row of boxes: the box in line with the ports is the one in use.</li>
+    <li>A dot joins lines. A plain crossing does not.</li>
+    <li>Follow the oil from the pump through the active valve to the cylinder and back to the tank.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountSchematicRig } from '../rigs/schematic-rig.js';
+  import * as P from '../rigs/physics.js';
+
+  const BAY_ID = 'heavy-hydraulics', CURRENT = 'schematics';
+  const STATIONS = [
+    { id: 'pumps', title: 'Pumps and system types', href: '01-pumps-and-system-types.html' },
+    { id: 'valves', title: 'Valves and proportional control', href: '02-valves-and-proportional-control.html' },
+    { id: 'hydrostatic', title: 'Hydrostatic drives', href: '03-hydrostatic-drives.html' },
+    { id: 'schematics', title: 'Reading schematics', href: '04-reading-schematics.html' },
+    { id: 'failures', title: 'Maintenance, failures and safety', href: '05-maintenance-failures-safety.html' },
+    { id: 'final', title: 'Final inspection', href: '06-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  $('m-f').textContent = P.cylinderForceKn(200, 100, 50).toFixed(0); $('m-fr').textContent = P.cylinderForceKn(200, 100, 50, true).toFixed(0);
+  mountSchematicRig(document.getElementById('rig'));
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

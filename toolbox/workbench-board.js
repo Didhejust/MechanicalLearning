@@ -9,4 +9,6 @@ export const TOOLS = [
     decal: 'toolbox/decals/torque-units.svg', path: 'workbench/torque-units/', status: 'open', related: ['engine', 'brakes', 'suspension', 'tires'] },
   { id: 'displacement', title: 'Engine Displacement Calculator', blurb: 'Bore, stroke and cylinders to displacement, compression ratio and piston speed, and what an overbore or stroker would change.',
     decal: 'toolbox/decals/displacement.svg', path: 'workbench/displacement/', status: 'open', related: ['engine', 'fuel-ignition', 'diesel'] },
+  { id: 'hydraulic-calc', title: 'Hydraulic Cylinder & Pump Calculator', blurb: 'Cylinder force and speed, pump flow and power, motor speed and torque, and a hose oil-speed check.',
+    decal: 'toolbox/decals/hydraulic-calc.svg', path: 'workbench/hydraulic-calc/', status: 'open', related: ['heavy-hydraulics', 'hydraulics', 'pneumatics', 'diesel'] },
 ];

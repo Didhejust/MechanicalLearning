@@ -20,6 +20,7 @@
   --radius: 10px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --c-fluid-power: #0b5cad; --c-engine: #b83200; --c-drivetrain: #6b3fb5; --c-chassis: #1a6b2e; --c-electrical: #b07800; --c-body: #0b7a85; --c-care: #8a5a2b; --c-diagnostics: #a31515; --c-workbench: #4a4740;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -30,6 +31,7 @@
     --pressure: #ff8a5c; --return: #6db3ff; --idle: #a0a0a0; --oil: #f0b429;
     --good: #5fd17d; --bad: #ff7b7b; --warn-bg: #3d3210; --warn-text: #ffe7a0;
     --focus: #c9a2ff; color-scheme: dark;
+  --c-fluid-power: #6db3ff; --c-engine: #ff8a5c; --c-drivetrain: #b99cff; --c-chassis: #5fd17d; --c-electrical: #f0b429; --c-body: #4fd1dc; --c-care: #d9a066; --c-diagnostics: #ff7b7b; --c-workbench: #c4c0b6;
   }
 }
 :root[data-theme="dark"] {
@@ -39,4 +41,5 @@
   --pressure: #ff8a5c; --return: #6db3ff; --idle: #a0a0a0; --oil: #f0b429;
   --good: #5fd17d; --bad: #ff7b7b; --warn-bg: #3d3210; --warn-text: #ffe7a0;
   --focus: #c9a2ff; color-scheme: dark;
+  --c-fluid-power: #6db3ff; --c-engine: #ff8a5c; --c-drivetrain: #b99cff; --c-chassis: #5fd17d; --c-electrical: #f0b429; --c-body: #4fd1dc; --c-care: #d9a066; --c-diagnostics: #ff7b7b; --c-workbench: #c4c0b6;
 }

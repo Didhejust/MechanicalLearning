@@ -1,0 +1,52 @@
+const TF = ['True', 'False'];
+export const INSPECTION = {
+  pumps: [
+    { q: 'What does a load-sensing system do?', choices: ['The pump holds the highest load pressure plus a small margin and makes only the flow that is needed', 'The pump always runs at full pressure', 'The pump makes the same flow all the time', 'The operator senses the load'], answer: 0, explain: 'That keeps the wasted power and the heat low.' },
+    { q: 'In an open-center system, what happens to the spare oil when one function is working?', choices: ['It is throttled away to the tank, as heat', 'It is stored for later', 'It is sent back to the pump', 'It makes the machine faster'], answer: 0, explain: 'A fixed pump delivers full flow, so the oil that is not used has to go somewhere.' },
+    { q: 'What does tilting the swash plate of an axial piston pump do?', choices: ['Changes how much oil each turn delivers', 'Changes the oil colour', 'Cools the pump', 'Makes the engine louder'], answer: 0, explain: 'A steeper tilt gives a longer piston stroke and more flow, and zero tilt gives none.' },
+    { q: 'Which system usually runs the oil coolest for light work?', choices: ['Load sensing', 'Open center', 'They all run the same', 'None of them make heat'], answer: 0, explain: 'It wastes the least power.' },
+    { q: 'True or false: wasted hydraulic power turns into heat in the oil.', choices: TF, answer: 0, explain: 'Throttling oil across valves and relief valves converts pressure energy to heat.' },
+  ],
+  valves: [
+    { q: 'What does a pressure compensator on a valve section do?', choices: ['Holds the pressure drop across the spool steady so the speed does not depend on the load', 'Raises the pressure', 'Cools the oil', 'Filters the oil'], answer: 0, explain: 'With a constant drop, flow depends only on the spool opening.' },
+    { q: 'If you double the pressure drop across an orifice, the flow…', choices: ['Rises by about 41%', 'Doubles', 'Halves', 'Stays the same'], answer: 0, explain: 'Flow follows the square root of the pressure drop, and the square root of 2 is 1.41.' },
+    { q: 'What does a counterbalance valve do if a hose to the cylinder bursts?', choices: ['Traps the oil and holds the load', 'Lets the load drop', 'Raises the load', 'Shuts off the engine'], answer: 0, explain: 'It is on the cylinder itself, so a broken line cannot empty the cylinder.' },
+    { q: 'What is a steering priority valve for?', choices: ['Giving steering the first claim on the oil', 'Making the machine steer itself', 'Turning the wheels more', 'Cooling the steering'], answer: 0, explain: 'Steering must keep working even when other functions need a lot of oil.' },
+    { q: 'You must work under a raised boom. What should you do?', choices: ['Lower it to the ground or support it with proper stands first', 'Rely on the hydraulics to hold it', 'Work fast', 'Stand to one side only'], answer: 0, explain: 'Hydraulics can fail without warning.' },
+    { q: 'Flow sharing means…', choices: ['A limited pump flow is split between functions in proportion', 'The oil is shared with the next machine', 'All the flow goes to one function', 'The pump is bigger'], answer: 0, explain: 'No function stops completely when the pump cannot meet all the demand.' },
+  ],
+  hydrostatic: [
+    { q: 'What does the swash plate angle control in a hydrostatic pump?', choices: ['The speed and the direction of the drive', 'The oil colour', 'The tire pressure', 'The radio'], answer: 0, explain: 'Past zero, the flow reverses and so does the motor.' },
+    { q: 'Compared with a small motor, a large-displacement motor gives…', choices: ['More torque at a lower speed', 'Less torque at a lower speed', 'More speed and less torque', 'The same torque'], answer: 0, explain: 'For the same pressure the torque is proportional to the displacement, and for the same flow the speed is inversely proportional.' },
+    { q: 'What does a charge pump do?', choices: ['Tops up oil lost to leakage and keeps the low side full', 'Charges the battery', 'Raises the loop pressure to the maximum', 'Cools the engine'], answer: 0, explain: 'Without it the loop would run short of oil and cavitate.' },
+    { q: 'The swash plate is at zero. What does the motor do?', choices: ['It stops', 'It runs at full speed', 'It reverses', 'It speeds up'], answer: 0, explain: 'The pump makes no flow.' },
+    { q: 'What should you never do with a track tensioner?', choices: ['Loosen its grease valve or fitting without the correct procedure', 'Look at it', 'Clean the dirt off the track', 'Check the track sag'], answer: 0, explain: 'The grease is held at very high pressure and can fire out or inject into skin.' },
+  ],
+  schematics: [
+    { q: 'In a hydraulic schematic a solid dot where two lines meet means…', choices: ['The lines are joined', 'The lines are not joined', 'A pump', 'A leak'], answer: 0, explain: 'A plain crossing, or one with a hump, is not a connection.' },
+    { q: 'A circle with a triangle pointing outward is…', choices: ['A pump', 'A motor', 'A cylinder', 'A filter'], answer: 0, explain: 'The triangle points the way the oil leaves.' },
+    { q: 'A dashed line in a schematic is usually…', choices: ['A pilot or drain line', 'A hose that is leaking', 'An electric wire', 'A thick pressure line'], answer: 0, explain: 'Working lines are solid.' },
+    { q: 'A symbol with three boxes side by side is…', choices: ['A three-position directional valve', 'Three pumps', 'A tank', 'An accumulator'], answer: 0, explain: 'Each box shows the connections in one spool position.' },
+    { q: 'An excavator’s boom valve is moved to raise. The oil goes from the pump to…', choices: ['The cap end of the boom cylinder', 'The tank directly', 'The bucket cylinder', 'The relief valve only'], answer: 0, explain: 'Oil into the cap end pushes the rod out.' },
+  ],
+  failures: [
+    { q: 'The best way to protect a hydraulic pump is…', choices: ['Keep the oil clean with filters and care', 'Run it hot', 'Use a larger tank only', 'Fit a louder pump'], answer: 0, explain: 'Dirt is the main cause of hydraulic wear.' },
+    { q: 'A loud rattle like gravel from a pump suggests…', choices: ['Cavitation', 'Aeration only', 'Normal noise', 'A clean filter'], answer: 0, explain: 'Vapour bubbles collapse and erode the pump.' },
+    { q: 'Milky, foamy oil and a whining pump suggest…', choices: ['Aeration: air is getting into the oil', 'A new filter', 'Cold water in the tank only', 'Too much oil'], answer: 0, explain: 'Check for suction leaks and a low oil level.' },
+    { q: 'You find a pinhole leak in a high-pressure hose. How do you look for it?', choices: ['Pass a piece of cardboard near it, never your hand', 'Feel along the hose with a bare hand', 'Use a lit match', 'Block it with your finger'], answer: 0, explain: 'Fluid at that pressure can cut the skin and inject oil into the body.' },
+    { q: 'Flow at working pressure is far lower than at no load. This points to…', choices: ['A worn pump leaking internally', 'A blocked tank vent only', 'A new pump', 'A good relief valve'], answer: 0, explain: 'The pump slips more oil back under pressure.' },
+    { q: 'Before working on a hydraulic circuit you should…', choices: ['Lower attachments, shut down, relieve the pressure and lock out the machine', 'Leave the engine running', 'Work quickly', 'Check the pressure with your hand'], answer: 0, explain: 'Stored energy in the circuit and accumulators can move parts or release oil.' },
+  ],
+  final: [
+    { station: 'pumps', q: 'A piston pump with a load-sensing control makes…', choices: ['Only the flow and pressure the load needs', 'Maximum flow all the time', 'No pressure', 'Only heat'], answer: 0, explain: 'That is what makes it efficient.' },
+    { station: 'pumps', q: 'Wasted hydraulic power ends up as…', choices: ['Heat in the oil', 'Electricity', 'More lifting force', 'Light'], answer: 0, explain: 'It is lost across valves and relief valves.' },
+    { station: 'valves', q: 'A compensated valve gives the same speed under…', choices: ['Light and heavy loads', 'Only light loads', 'Only heavy loads', 'No loads'], answer: 0, explain: 'The pressure drop stays constant.' },
+    { station: 'valves', q: 'A counterbalance valve is valuable because…', choices: ['A burst hose cannot drop the load', 'It makes the boom lift faster', 'It cools the oil', 'It filters the oil'], answer: 0, explain: 'It holds the oil in the cylinder.' },
+    { station: 'hydrostatic', q: 'Reversing the swash plate…', choices: ['Reverses the flow and the motor', 'Stops the engine', 'Doubles the speed', 'Does nothing'], answer: 0, explain: 'Flow direction follows the swash plate angle.' },
+    { station: 'hydrostatic', q: 'A hydrostatic drive has no…', choices: ['Gears or clutch between the engine and the wheels or tracks', 'Oil', 'Pump', 'Motor'], answer: 0, explain: 'Oil carries the power from the pump to the motor.' },
+    { station: 'schematics', q: 'ISO 1219 is…', choices: ['The standard for hydraulic and pneumatic symbols', 'A tire size', 'A safety law', 'A type of oil'], answer: 0, explain: 'It makes circuit diagrams readable by everyone.' },
+    { station: 'schematics', q: 'In a symbol, a spring on a relief valve shows…', choices: ['The force that holds it shut until the set pressure', 'A broken part', 'The oil level', 'The temperature'], answer: 0, explain: 'The spring sets the relief pressure.' },
+    { station: 'failures', q: 'Which of these is a high-pressure injection injury risk?', choices: ['Feeling for a leak with a hand', 'Wearing gloves', 'Using cardboard', 'Switching off the machine'], answer: 0, explain: 'Oil can be injected through the skin and needs emergency medical care.' },
+    { station: 'failures', q: 'Cavitation is caused by…', choices: ['Too much vacuum at the pump inlet', 'Too much pressure at the outlet', 'A clean filter', 'Too cold a day only'], answer: 0, explain: 'The oil boils into vapour bubbles at low pressure.' },
+  ],
+};

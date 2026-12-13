@@ -11,10 +11,14 @@
 </head>
 <body data-root="./">
 <main id="main" class="wrap">
-  <section class="hero">
-    <h1>Welcome to the shop</h1>
-    <p>Learn how the machines around you really work, by playing with them. Pick a bay to start. No experience needed, and the math is optional.</p>
-    <p>New here? <a href="bays/hydraulics/index.html">Hydraulics</a> and <a href="bays/engine/index.html">Engine Basics</a> are good places to begin. Each bay has short stations and a quick inspection (quiz) at the end.</p>
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="hero-text">
+      <h1 id="hero-h">Welcome to the shop</h1>
+      <p>Learn how the machines around you really work, by playing with them. Pick a bay to start. No experience needed, and the math is optional.</p>
+      <p id="new-here">New here? <a href="bays/hydraulics/index.html">Hydraulics</a> and <a href="bays/engine/index.html">Engine Basics</a> are good places to begin. Each bay has short stations and a quick inspection (quiz) at the end.</p>
+      <ul class="hero-stats" id="hero-stats"></ul>
+    </div>
+    <section class="resume" id="resume" aria-labelledby="resume-h" hidden></section>
   </section>
   <div id="bay-cards"></div>
   <noscript><p>This site needs JavaScript. <a href="bays/hydraulics/index.html">Open the Hydraulics bay</a>.</p></noscript>

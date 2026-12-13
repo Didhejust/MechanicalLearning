@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Hydrostatic drives — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="heavy-hydraulics" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Hydrostatic drives</h1>
+  <div class="big-idea"><strong>Big idea</strong> A hydrostatic drive connects a variable pump to a motor with oil only. Tilting the swash plate sets the speed and the direction, and the size of the motor sets the balance between speed and torque.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>In a <dfn data-term="hydrostatic">hydrostatic</dfn> drive, as in a skid steer, a track machine or a wheel loader, a variable pump sends oil round a closed loop to a motor and back. There is no clutch or gearbox. The <dfn data-term="swash-plate">swash plate</dfn> angle sets how much oil the pump delivers: zero stops the motor, more speeds it up, and tilting it the other way reverses the flow and the machine. The motor speed is the flow divided by its <dfn data-term="displacement">displacement</dfn> and its torque is the pressure drop times its displacement.</p>
+      <p>Because the loop is closed, a <dfn data-term="charge-pump">charge pump</dfn> tops up the oil that leaks away and keeps the low side full. A <dfn data-term="flushing">flushing valve</dfn> lets a little hot oil out of the low side so that cool oil from the tank replaces it. A large motor gives more torque at a lower speed and a small motor the opposite, which is why many drives can switch between two motor displacements. A <dfn data-term="track-tensioner">track tensioner</dfn> keeps a track tight with grease under very high pressure.</p>
+      <p>Try it: choose <strong>Neutral</strong>, then <strong>Travelling fast</strong>, then <strong>Pushing a heavy pile</strong>, and then <strong>Overloaded</strong> to see the drive stall. Select the parts for details.</p>
+      <p class="callout"><strong>Safety:</strong> a track tensioner holds grease at very high pressure. Never loosen the grease valve or fitting without following the maker’s procedure: the valve can fire out and the grease can inject into the skin. A stalled drive makes the loop very hot, so back off the load.</p>
+      <p class="callout"><strong>Try it on the Workbench:</strong> the <a href="../../../workbench/hydraulic-calc/index.html">Hydraulic Cylinder &amp; Pump Calculator</a> sizes cylinders, pumps, motors and hoses.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Pump flow = displacement × engine speed × swash × efficiency = <span id="m-q">0</span> L/min. Motor speed = flow × 1000 ÷ displacement = <span id="m-rpm">0</span> rpm.</p>
+<p>Motor torque = pressure drop × displacement ÷ (20π). The motor can supply at most <span id="m-tq">0</span> N·m at 350 bar.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>The swash plate angle sets the speed and the direction. At zero the motor stops.</li>
+    <li>Motor speed = flow ÷ displacement, and torque = pressure × displacement.</li>
+    <li>A larger motor trades speed for torque. Too big a load stalls the drive at the relief pressure.</li>
+    <li>A charge pump and a flushing valve keep the loop full and cool. A track tensioner stores high pressure: respect it.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountHydrostaticRig } from '../rigs/hydrostatic-rig.js';
+
+  const BAY_ID = 'heavy-hydraulics', CURRENT = 'hydrostatic';
+  const STATIONS = [
+    { id: 'pumps', title: 'Pumps and system types', href: '01-pumps-and-system-types.html' },
+    { id: 'valves', title: 'Valves and proportional control', href: '02-valves-and-proportional-control.html' },
+    { id: 'hydrostatic', title: 'Hydrostatic drives', href: '03-hydrostatic-drives.html' },
+    { id: 'schematics', title: 'Reading schematics', href: '04-reading-schematics.html' },
+    { id: 'failures', title: 'Maintenance, failures and safety', href: '05-maintenance-failures-safety.html' },
+    { id: 'final', title: 'Final inspection', href: '06-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountHydrostaticRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-q').textContent = Math.abs(s.d.flowLpm).toFixed(0); $('m-rpm').textContent = Math.abs(Math.round(s.d.motorRpm)); $('m-tq').textContent = Math.round(s.d.torqueAvailNm);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

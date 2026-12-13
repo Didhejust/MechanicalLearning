@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heavy Equipment Hydraulics — MechanicalLearning</title>
+<link rel="stylesheet" href="../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../" data-bay="heavy-hydraulics">
+<main id="main" class="wrap">
+  <h1>Heavy Equipment Hydraulics</h1>
+  <p>Big machines use smarter hydraulics: pumps that make only the flow you need, valves you can feather, and drives with no gears at all. Five short stations with interactive demos and a quick inspection (quiz) after each. Start with the <a href="../hydraulics/index.html">Hydraulics bay</a> if you are new to the basics, and see the <a href="../../workbench/hydraulic-calc/index.html">Hydraulic Cylinder &amp; Pump Calculator</a> on the Workbench.</p>
+  <p id="badge-holder"></p>
+  <ol id="station-cards" class="card-grid"></ol>
+</main>
+<script type="module">
+  import '../../toolbox/shop-floor.js';
+  import { getProgress, isPassed } from '../../toolbox/tools/station-nav.js';
+  const BAY_ID = 'heavy-hydraulics';
+  const STATIONS = [
+    { id: 'pumps', title: 'Pumps and system types', href: 'stations/01-pumps-and-system-types.html', blurb: 'See why load sensing wastes less than open center and what the pump type has to do with it.' },
+    { id: 'valves', title: 'Valves and proportional control', href: 'stations/02-valves-and-proportional-control.html', blurb: 'See how a joystick opens a spool, why compensators keep the speed steady and how load holding saves lives.' },
+    { id: 'hydrostatic', title: 'Hydrostatic drives', href: 'stations/03-hydrostatic-drives.html', blurb: 'Drive a machine with oil alone: a variable pump, a motor and no gears.' },
+    { id: 'schematics', title: 'Reading schematics', href: 'stations/04-reading-schematics.html', blurb: 'Learn the standard symbols, follow the oil through an excavator circuit and find the fault.' },
+    { id: 'failures', title: 'Maintenance, failures and safety', href: 'stations/05-maintenance-failures-safety.html', blurb: 'Learn what dirt, heat, air and vapour do to a hydraulic system, and how to work safely.' },
+    { id: 'final', title: 'Final inspection', href: 'stations/06-final-inspection.html', blurb: 'Ten questions to show what you learned.' }
+  ];
+  const done = getProgress(BAY_ID);
+  const list = document.getElementById('station-cards');
+  STATIONS.forEach((s, n) => {
+    const isDone = done.includes(s.id);
+    const li = document.createElement('li');
+    li.innerHTML = `<a class="card" href="${s.href}"><span class="tag${isDone ? ' done' : ''}">${isDone ? '✓ Complete' : 'Station ' + (n + 1)}</span><h2></h2><p></p></a>`;
+    li.querySelector('h2').textContent = s.title;
+    li.querySelector('p').textContent = s.blurb;
+    list.append(li);
+  });
+  if (isPassed(BAY_ID)) document.getElementById('badge-holder').innerHTML = '<span class="tag done">★ Passed inspection</span>';
+</script>
+</body>
+</html>

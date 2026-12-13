@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: Seatbelts, pretensioners and airbags — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="safety" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: Seatbelts, pretensioners and airbags</h1>
+  <div class="big-idea"><strong>Big idea</strong> A crash is over in about a tenth of a second. In that time the belt, the pretensioner and the airbag have to hold the occupant, slow them gently and keep their head away from the interior.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>When a car stops, an unrestrained occupant keeps going at the original speed until something stops them: the dash, the wheel or the windshield. That impact with the interior is the <dfn data-term="second-collision">second collision</dfn>, and it happens over a few centimetres, so the deceleration is many times higher than for the car. The <dfn data-term="seatbelt">seatbelt</dfn> couples the occupant to the car, so they share the crumple zone and the <dfn data-term="ride-down">ride-down</dfn> distance is much longer.</p>
+      <p>In the first milliseconds a <dfn data-term="crash-sensor">crash sensor</dfn> tells the <dfn data-term="airbag-module">airbag module</dfn> what is happening. A <dfn data-term="pretensioner">pretensioner</dfn> pulls the slack out of the belt, a <dfn data-term="load-limiter">load limiter</dfn> lets the belt pay out to cap the force on the chest, and a frontal <dfn data-term="airbag">airbag</dfn> fills in about 40 ms to cushion the head and chest. Together they are the <dfn data-term="srs">supplemental restraint system</dfn>: supplemental to the belt, not instead of it. A <dfn data-term="head-restraint">head restraint</dfn> protects the neck in a rear impact, and a <dfn data-term="collapsible-column">collapsible column</dfn> stops the wheel being driven back.</p>
+      <p>Try it: choose <strong>No seatbelt</strong>, then <strong>Seatbelt</strong>, then add the pretensioner and the airbag, and drag the time slider (or press play) to follow the first 120 ms. Select the parts for details.</p>
+      <p class="callout"><strong>Safety:</strong> always wear the belt, with the lap part low across the hips and the shoulder part across the chest. Replace belts and airbag parts that have been in a crash. Never work on airbag circuits without the maker’s procedure: they can fire. Never put a rear-facing child seat in front of an active airbag.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>The occupant stops over a ride-down distance d: peak deceleration = speed² ÷ (2 × d) ÷ g. With the chosen restraint, d is <span id="m-d">0</span> cm and the peak is <span id="m-g">0</span> g.</p>
+<p>A rough guide to injury: below about 25 g is usually survivable, and above about 80 g is very unlikely to be survivable. Real injuries also depend on the duration and the body part.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>An unbelted occupant is stopped by the interior in a few centimetres, which means a very high deceleration.</li>
+    <li>The belt couples the occupant to the car, so they share the crumple zone. The pretensioner and load limiter improve it further.</li>
+    <li>An airbag is a supplement to the belt: it needs a belted occupant to work as designed.</li>
+    <li>Replace belts, pretensioners and airbag parts after a crash, and never test airbag wiring with a lamp.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountRestraintRig } from '../rigs/restraint-rig.js';
+  import * as P from '../rigs/physics.js';
+
+  const BAY_ID = 'safety', CURRENT = 'restraints';
+  const STATIONS = [
+    { id: 'crash', title: 'Crash energy and crumple zones', href: '01-crash-energy-and-crumple-zones.html' },
+    { id: 'restraints', title: 'Seatbelts, pretensioners and airbags', href: '02-seatbelts-and-airbags.html' },
+    { id: 'assist', title: 'Collision avoidance and stability control', href: '03-collision-avoidance-and-stability-control.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountRestraintRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-d').textContent = Math.round(P.occupantStopM({ crumpleM: s.crush, restraint: s.restraint }) * 100); $('m-g').textContent = s.g.toFixed(0);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 2: The converter, the oxygen sensors and fuel trim — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="exhaust" data-station="2" data-math>
+<main id="main" class="wrap">
+  <h1>Station 2: The converter, the oxygen sensors and fuel trim</h1>
+  <div class="big-idea"><strong>Big idea</strong> A three-way converter only cleans all three harmful gases when the mixture stays within about one percent of perfect. The oxygen sensors and the fuel trim keep it there.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>The perfect <dfn data-term="stoichiometric">stoichiometric</dfn> mixture for petrol is about 14.7 parts of air to 1 of fuel. Engineers write the ratio as <dfn data-term="lambda">lambda</dfn>: 1 is perfect, below 1 is rich and above 1 is lean. A <dfn data-term="three-way-catalyst">three-way catalyst</dfn> needs that mixture. If it is rich, there is not enough oxygen to clean the carbon monoxide and hydrocarbons. If it is lean, the converter cannot reduce the NOx. Only a narrow window works for all three.</p>
+      <p>To stay in the window the computer uses an <dfn data-term="oxygen-sensor">oxygen sensor</dfn> before the converter, which swings between rich and lean as the computer corrects, in <dfn data-term="closed-loop">closed loop</dfn>. A <dfn data-term="wideband-sensor">wideband sensor</dfn> can measure the exact ratio. The correction is the <dfn data-term="fuel-trim">fuel trim</dfn>. If it has to add or take away more than about 25 percent, the computer sets a code such as P0171 (lean) or P0172 (rich).</p>
+      <p>A second sensor after the converter checks its work. A healthy converter keeps that signal nearly flat. When it starts to copy the front one, the converter has stopped storing oxygen and the computer sets P0420. Even a good converter does nothing until it passes its <dfn data-term="light-off">light-off</dfn> temperature of about 300 °C, which is why most emissions come in the first minutes. A <dfn data-term="misfire">misfire</dfn> sends raw fuel into the converter and can melt it.</p>
+      <p>Try it: press <strong>Running rich</strong> and <strong>Running lean</strong>, then <strong>Cold start</strong> and <strong>Worn converter</strong>. On the second tab, try <strong>Small vacuum leak</strong> and <strong>Big vacuum leak</strong>.</p>
+      <p class="callout"><strong>Safety:</strong> an exhaust and a converter are hot enough to start a fire. Do not park over dry grass after a long run, fix misfires quickly, and never spray cleaner into a hot exhaust.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Lambda = air-fuel ratio ÷ 14.7. At <span id="m-afr">14.7</span> to 1, lambda is <span id="m-lam">1.00</span>.</p>
+<p>Converter efficiency at the tailpipe: emissions out = emissions from the engine × (1 − efficiency). For example, a converter that is 99.8 percent efficient lets 0.2 percent through.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>A three-way converter cleans all three gases only within about one percent of lambda 1.</li>
+    <li>The oxygen sensor and closed-loop fuel trim keep the mixture there. A trim at its limit sets P0171 or P0172.</li>
+    <li>A rear sensor that copies the front one means a worn converter (P0420).</li>
+    <li>The converter does little until it passes about 300 °C, and misfires can overheat it.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountWindowRig } from '../rigs/window-rig.js';
+  import * as P from '../rigs/physics.js';
+
+  const BAY_ID = 'exhaust', CURRENT = 'window';
+  const STATIONS = [
+    { id: 'flow', title: 'Exhaust flow, back pressure and noise', href: '01-exhaust-flow-back-pressure-and-noise.html' },
+    { id: 'window', title: 'The converter, the oxygen sensors and fuel trim', href: '02-converter-oxygen-sensors-and-fuel-trim.html' },
+    { id: 'systems', title: 'EGR, EVAP, particulate filters and SCR', href: '03-egr-evap-particulate-filters-and-scr.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountWindowRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-afr').textContent = s.afr.toFixed(1); $('m-lam').textContent = P.lambdaFromAfr(s.afr).toFixed(2);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

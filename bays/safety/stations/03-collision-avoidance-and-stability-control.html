@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 3: Collision avoidance and stability control — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="safety" data-station="3" data-math>
+<main id="main" class="wrap">
+  <h1>Station 3: Collision avoidance and stability control</h1>
+  <div class="big-idea"><strong>Big idea</strong> The best crash is the one that never happens. Radar, cameras and stability control watch the road and the car, but they can only help within the limits of the sensors and the tires.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>An <dfn data-term="adas">advanced driver assistance system</dfn> watches the road with a <dfn data-term="radar">radar</dfn> and a <dfn data-term="camera">camera</dfn>. If the <dfn data-term="time-to-collision">time to collision</dfn> gets short, <dfn data-term="forward-collision-warning">forward collision warning</dfn> alerts the driver and <dfn data-term="aeb">automatic emergency braking</dfn> brakes if the driver does not react. A human takes about 1.5 seconds to react, and the system can act in a fraction of that. But fog, rain, snow or a dirty sensor shorten its range, and a camera or radar that is not <dfn data-term="calibration">calibrated</dfn> after a windshield or bumper repair can misjudge distances.</p>
+      <p><dfn data-term="esc">Electronic stability control</dfn> compares the turn the driver steers for with the <dfn data-term="yaw-rate">yaw rate</dfn> the car really has. If the car turns less (<dfn data-term="understeer">understeer</dfn>), it brakes the inside rear wheel to help it turn in. If it turns more (<dfn data-term="oversteer">oversteer</dfn>), it brakes the outside front wheel to straighten it. It also cuts the power. But it cannot create grip that the tires do not have.</p>
+      <p>Try it: choose <strong>Stopped traffic ahead</strong> and switch the system off and on. Then try <strong>Fog and a dirty sensor</strong>. On the second tab, try <strong>Pushing wide on a wet bend</strong> and <strong>Icy bend</strong>.</p>
+      <p class="callout"><strong>Safety:</strong> driver assistance is an aid, not a replacement for attention and sensible speed. Keep the sensors and the windshield clean, get the system recalibrated after a repair, and slow down in fog, rain and snow. Never rely on automatic braking to stop in time.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Time to collision = gap ÷ closing speed. Braking distance = speed² ÷ (2 × deceleration). A driver who reacts in 1.5 s covers speed × 1.5 before braking even starts.</p>
+<p>Wanted yaw rate = speed × steering angle ÷ wheelbase. Here the driver asks for <span id="m-w">0</span>°/s and the car makes <span id="m-h">0</span>°/s.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Automatic emergency braking acts earlier than a human can, but it needs to see the hazard in time.</li>
+    <li>Fog, rain and a dirty or uncalibrated sensor reduce what the system can do.</li>
+    <li>Stability control compares the steering with the actual yaw rate and brakes single wheels to correct a skid.</li>
+    <li>No system can create grip. Speed that suits the road is still the driver’s job.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountAssistRig } from '../rigs/assist-rig.js';
+  import * as P from '../rigs/physics.js';
+
+  const BAY_ID = 'safety', CURRENT = 'assist';
+  const STATIONS = [
+    { id: 'crash', title: 'Crash energy and crumple zones', href: '01-crash-energy-and-crumple-zones.html' },
+    { id: 'restraints', title: 'Seatbelts, pretensioners and airbags', href: '02-seatbelts-and-airbags.html' },
+    { id: 'assist', title: 'Collision avoidance and stability control', href: '03-collision-avoidance-and-stability-control.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountAssistRig(document.getElementById('rig'), { onUpdate: (s) => {
+    const d = P.escDecision({ speedKmh: s.espSpeed, steerDeg: s.steer, understeerK: { under: 0.02, neutral: 0, over: -0.012 }[s.bal], mu: { dry: 1, wet: 0.7, snow: 0.3, ice: 0.1 }[s.surface] });
+    $('m-w').textContent = d.want.toFixed(0); $('m-h').textContent = d.have.toFixed(0);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

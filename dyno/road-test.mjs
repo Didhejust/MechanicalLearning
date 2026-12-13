@@ -18,6 +18,9 @@ import * as EV from '../bays/ev-hybrid/rigs/physics.js';
 import * as DG from '../bays/diagnostics/rigs/physics.js';
 import { CASES as DCASES } from '../bays/diagnostics/specs/cases.js';
 import * as SN from '../bays/sensors/rigs/physics.js';
+import * as SF from '../bays/safety/rigs/physics.js';
+import * as EX from '../bays/exhaust/rigs/physics.js';
+import * as HH from '../bays/heavy-hydraulics/rigs/physics.js';
 import * as DY from '../bays/dynamics/rigs/physics.js';
 import * as MT from '../bays/maintenance/rigs/physics.js';
 import * as TQ from '../workbench/torque-units/rigs/torque-math.js';
@@ -74,7 +77,14 @@ const PAGES = ['index.html', 'bays/hydraulics/index.html', 'bays/hydraulics/stat
   'bays/maintenance/index.html', 'bays/maintenance/stations/01-oil-and-lubrication.html', 'bays/maintenance/stations/02-filters-and-service-intervals.html',
   'bays/maintenance/stations/03-reading-your-fluids.html', 'bays/maintenance/stations/04-final-inspection.html',
   'bays/dynamics/index.html', 'bays/dynamics/stations/01-weight-transfer.html', 'bays/dynamics/stations/02-understeer-and-oversteer.html',
-  'bays/dynamics/stations/03-sliding-tipping-and-stability-control.html', 'bays/dynamics/stations/04-final-inspection.html'];
+  'bays/dynamics/stations/03-sliding-tipping-and-stability-control.html', 'bays/dynamics/stations/04-final-inspection.html',
+  'bays/heavy-hydraulics/index.html', 'bays/heavy-hydraulics/stations/01-pumps-and-system-types.html', 'bays/heavy-hydraulics/stations/02-valves-and-proportional-control.html',
+  'bays/heavy-hydraulics/stations/03-hydrostatic-drives.html', 'bays/heavy-hydraulics/stations/04-reading-schematics.html', 'bays/heavy-hydraulics/stations/05-maintenance-failures-safety.html', 'bays/heavy-hydraulics/stations/06-final-inspection.html',
+  'workbench/hydraulic-calc/index.html',
+  'bays/safety/index.html', 'bays/safety/stations/01-crash-energy-and-crumple-zones.html', 'bays/safety/stations/02-seatbelts-and-airbags.html',
+  'bays/safety/stations/03-collision-avoidance-and-stability-control.html', 'bays/safety/stations/04-final-inspection.html',
+  'bays/exhaust/index.html', 'bays/exhaust/stations/01-exhaust-flow-back-pressure-and-noise.html', 'bays/exhaust/stations/02-converter-oxygen-sensors-and-fuel-trim.html',
+  'bays/exhaust/stations/03-egr-evap-particulate-filters-and-scr.html', 'bays/exhaust/stations/04-final-inspection.html', 'progress/index.html'];
 
 async function run(reducedMotion) {
   const tag = reducedMotion === 'reduce' ? 'reduced' : 'normal';
@@ -685,6 +695,163 @@ async function scenarios(page, failures) {
   check((await page.textContent('#ro-result')) === 'ESC steps in', 'ESC steps in on the same bend');
   await page.click('#vh-van'); await page.click('#sf-dry'); await page.click('#esc');
   check((await num('#ro-ssf')) < 1.0, 'a tall van has a stability factor below 1');
+  // Heavy hydraulics bay: system types, valves, hydrostatic drive, schematics, failures; and the calculator
+  await page.goto(BASE + 'bays/heavy-hydraulics/stations/01-pumps-and-system-types.html');
+  await page.click('#p-fine');
+  const hhLs = HH.systemModes({ loads: [{ p: 120, q: 40 }, { p: 80, q: 0 }], mode: 'ls' }), hhOpen = HH.systemModes({ loads: [{ p: 120, q: 40 }, { p: 80, q: 0 }], mode: 'open' });
+  await page.click('#tab-ls'); const lsWaste = await num('#ro-waste');
+  await page.click('#tab-open'); const openWaste = await num('#ro-waste');
+  check(lsWaste < openWaste && Math.abs(lsWaste - Number(hhLs.wastedKw.toFixed(1))) < 0.11 && Math.abs(openWaste - Number(hhOpen.wastedKw.toFixed(1))) < 0.11, `load sensing wastes ${lsWaste} kW, open center ${openWaste} kW (matches physics)`);
+  await page.click('#p-hot');
+  check((await num('#ro-temp')) > 0, 'the hot-day preset shows an oil temperature');
+  await page.goto(BASE + 'bays/heavy-hydraulics/stations/02-valves-and-proportional-control.html');
+  await page.click('#tab-hold'); await page.click('#burst'); await page.fill('#sl-t input', '2');
+  const dropNo = await num('#ro-drop');
+  await page.click('#cb');
+  const dropCb = await num('#ro-drop');
+  check(dropNo > 0.3 && dropCb === 0, `a burst hose drops the boom ${dropNo} m without a counterbalance valve and 0 m with one`);
+  await page.click('#tab-prop'); await page.click('#comp');
+  check((await page.getAttribute('#comp', 'aria-pressed')) === 'false', 'the compensator toggle works');
+  await page.goto(BASE + 'bays/heavy-hydraulics/stations/03-hydrostatic-drives.html');
+  await page.click('#p-neutral');
+  check((await num('#ro-rpm')) === 0, 'swash plate at zero: the motor does not turn');
+  await page.click('#p-travel');
+  const hsF = HH.hydrostatic({ swash: 1, engineRpm: 2000, motorCc: 80, loadNm: 80 });
+  check(Math.abs((await num('#ro-rpm')) - Math.round(hsF.motorRpm)) <= 1, `full swash turns the motor at ${Math.round(hsF.motorRpm)} rpm`);
+  await page.click('#p-stall');
+  check((await page.textContent('#hs-msg')).includes('stalls'), 'an overloaded drive stalls');
+  await page.goto(BASE + 'bays/heavy-hydraulics/stations/04-reading-schematics.html');
+  check((await page.locator('svg [role="button"]').count()) >= 10, 'the symbol library has clickable symbols');
+  await page.click('#tab-circuit'); await page.click('#bm-up');
+  check((await page.textContent('#sch-msg')).includes('cap end'), 'raising the boom sends oil to the cap end');
+  await page.click('#pictorial');
+  check((await page.getAttribute('#pictorial', 'aria-pressed')) === 'true', 'the picture view toggle works');
+  await page.click('#tab-fault'); await page.click('#fc-relief');
+  check((await page.textContent('#sch-msg')).startsWith('Correct'), 'the relief valve is the right answer for the first fault case');
+  await page.goto(BASE + 'bays/heavy-hydraulics/stations/05-maintenance-failures-safety.html');
+  await page.fill('#sl-count input', '1500');
+  check((await page.textContent('#ro-iso')) === HH.isoString({ c4: 1500, c6: 1500 / 3.4, c14: 1500 / 15 }), 'the ISO 4406 code matches the physics');
+  await page.click('#tab-noise'); await page.fill('#sl-id input', '16');
+  check((await page.textContent('#ro-diag')) === 'Cavitation', 'a thin suction line causes cavitation');
+  await page.goto(BASE + 'workbench/hydraulic-calc/index.html?bore=100&rod=50&p=200&q=100');
+  check((await page.textContent('#hc-cyl-out')).includes('157'), 'the calculator shows about 157 kN for a 100 mm bore at 200 bar');
+  await page.click('#tab-pump');
+  check((await page.textContent('#hc-pump-out')).includes('171'), 'the pump tab shows 171 L/min for 100 cc at 1,800 rpm');
+  await page.click('#units-toggle');
+  check((await page.textContent('#hc-pump-out')).includes('gpm'), 'imperial shows gpm');
+  await page.click('#units-toggle'); await page.evaluate(() => localStorage.removeItem('ml:units'));
+  await page.goto(BASE + 'workbench/index.html');
+  check((await page.locator('#tool-cards a.card[href$="workbench/hydraulic-calc/index.html"]').count()) === 1, 'the Workbench lists the hydraulic calculator');
+  await page.goto(BASE + 'bays/hydraulics/index.html');
+  check((await page.locator('.related-bays a[href$="heavy-hydraulics/index.html"]').count()) === 1, 'the Hydraulics bay overview shows Heavy Equipment Hydraulics as related');
+  // Safety bay: crash energy, restraints, assistance
+  await page.goto(BASE + 'bays/safety/stations/01-crash-energy-and-crumple-zones.html');
+  const sfA = SF.crashDecelG(50, 0.6);
+  check(Math.abs((await num('#ro-decel')) - Math.round(sfA)) <= 1, `50 km/h into 0.6 m is about ${Math.round(sfA)} g`);
+  await page.click('#p-rigid');
+  check((await num('#ro-decel')) > 150, 'a rigid car feels a far higher deceleration');
+  await page.click('#p-long');
+  check((await num('#ro-decel')) < 12, 'a long crumple zone gives a low deceleration');
+  check((await num('#ro-none')) > 5 * (await num('#ro-belt')), 'an unbelted occupant feels many times more than a belted one');
+  await page.goto(BASE + 'bays/safety/stations/02-seatbelts-and-airbags.html');
+  await page.click('#rs-none');
+  check((await page.textContent('#ro-strike')) === 'Yes', 'an unbelted occupant hits the interior');
+  const sfBelt = SF.occupantPeakG({ speedKmh: 50, crumpleM: 0.6, restraint: 'belt_pre_bag' });
+  await page.click('#rs-belt_pre_bag');
+  check((await page.textContent('#ro-strike')) === 'No' && Math.abs((await num('#ro-peak')) - Math.round(sfBelt)) <= 1, `belt, pretensioner and airbag keep the head clear at ${Math.round(sfBelt)} g`);
+  await page.fill('#sl-time input', '60');
+  check((await page.locator('svg [role="button"]').count()) >= 5, 'the restraint parts are selectable');
+  await page.goto(BASE + 'bays/safety/stations/03-collision-avoidance-and-stability-control.html');
+  await page.click('#p-city');
+  const sfNo = SF.collisionRun({ speedKmh: 50, gapM: 30 }), sfYes = SF.collisionRun({ speedKmh: 50, gapM: 30, aeb: true });
+  check((await page.textContent('#ro-without')).includes(String(Math.round(sfNo.impactKmh))) && (await page.textContent('#ro-with')) === 'No crash' && sfYes.collision === false, `driver alone crashes at ${Math.round(sfNo.impactKmh)} km/h, AEB avoids it`);
+  await page.click('#p-dirty');
+  check((await page.textContent('#ro-with')).startsWith('Crash'), 'fog and a dirty sensor stop AEB from saving it');
+  await page.click('#tab-esc'); await page.click('#p-push');
+  check((await page.textContent('#ro-dec')) === 'Understeer', 'a wet bend with an understeering car shows understeer');
+  await page.click('#p-snap');
+  check((await page.textContent('#ro-dec')) === 'Oversteer', 'an oversteering car shows oversteer');
+  // Exhaust bay: flow and back pressure, converter window and trim, EGR, filter and SCR
+  await page.goto(BASE + 'bays/exhaust/stations/01-exhaust-flow-back-pressure-and-noise.html');
+  const exWot = EX.backPressureKpa({ displacementL: 2, rpm: 6000, load: 1, diameterMm: 55 }).kpa;
+  await page.click('#p-wot');
+  check(Math.abs((await num('#ro-bp')) - Math.round(exWot)) <= 1, `full throttle gives about ${Math.round(exWot)} kPa of back pressure`);
+  await page.click('#p-clog');
+  check((await num('#ro-bp')) > 3 * exWot, 'a clogged converter raises the back pressure several times');
+  await page.click('#p-wide');
+  check((await num('#ro-bp')) < exWot && (await num('#ro-noise')) > 74, 'a wide straight-through system lowers the back pressure and breaks the noise limit');
+  check((await page.locator('svg [role="button"]').count()) >= 5, 'the exhaust parts are selectable');
+  await page.goto(BASE + 'bays/exhaust/stations/02-converter-oxygen-sensors-and-fuel-trim.html');
+  check((await page.textContent('#ro-result')) === 'Pass', 'an ideal mixture with a healthy hot converter passes');
+  await page.click('#p-rich');
+  check((await page.textContent('#ro-result')) === 'Fail', 'a rich mixture fails');
+  await page.click('#p-cold');
+  check((await page.textContent('#ro-result')) === 'Fail', 'a cold converter fails');
+  await page.click('#p-worn');
+  check((await num('#ro-ratio')) >= 50, 'a worn converter lets the rear sensor copy the front one');
+  await page.click('#tab-trim'); await page.click('#p-big');
+  check((await page.textContent('#ro-tcode')) === 'P0171', 'a big vacuum leak sets P0171');
+  await page.click('#p-richer');
+  check((await page.textContent('#ro-tcode')) === 'P0172', 'a leaking injector sets P0172');
+  await page.click('#p-open');
+  check((await page.textContent('#ro-tcode')) === 'None', 'with no feedback no trim code is set');
+  await page.goto(BASE + 'bays/exhaust/stations/03-egr-evap-particulate-filters-and-scr.html');
+  check((await num('#ro-act')) === EX.egrDemandPct({ load: 0.45, coolantC: 90 }), 'steady cruise lets the computer ask for exhaust gas');
+  await page.click('#p-open');
+  check((await page.textContent('#ro-idle')) === 'Stalls' && (await page.textContent('#ro-code')) === 'P0402', 'a stuck-open EGR valve at idle stalls and sets P0402');
+  await page.click('#p-shut');
+  check((await page.textContent('#ro-code')) === 'P0401', 'a stuck-closed EGR valve sets P0401');
+  await page.click('#tab-dpf'); await page.click('#pt-city');
+  check((await page.textContent('#ro-dlimp')) !== 'Never', 'short city trips fill the filter');
+  await page.click('#pt-highway');
+  check((await page.textContent('#ro-dlimp')) === 'Never', 'motorway runs keep the filter clean');
+  await page.click('#tab-scr');
+  check((await page.textContent('#ro-ncheck')) === 'Pass', 'warm SCR with correct DEF passes');
+  await page.click('#p-empty');
+  check((await page.textContent('#ro-ncheck')) === 'Fail', 'an empty DEF tank fails');
+  // Progress page: totals follow the saved progress, the next bay is suggested, and reset clears it
+  await page.goto(BASE + 'progress/index.html');
+  await page.evaluate(() => { localStorage.setItem('ml:progress:engine', JSON.stringify(['a', 'b'])); localStorage.setItem('ml:progress:safety', JSON.stringify(['a', 'b', 'c', 'final'])); localStorage.setItem('ml:passed:safety', '1'); });
+  await page.reload();
+  check((await page.textContent('.stat-grid li')).startsWith('6 of'), 'the progress page counts finished stations');
+  check((await page.textContent('.next-up')).includes('Engine Basics'), 'the progress page suggests the bay already in progress');
+  check((await page.locator('.progress-table .tag.done').count()) === 1, 'one bay shows as passed');
+  check((await page.locator('progress[aria-label]').count()) >= 20, 'every bay has a labelled progress bar');
+  await page.click('#reset-ask'); await page.click('#reset-yes');
+  check((await page.textContent('.stat-grid li')).startsWith('0 of') && (await page.evaluate(() => document.activeElement.id)) === 'reset-ask', 'clearing progress resets the totals and returns focus');
+  check((await page.evaluate(() => localStorage.getItem('ml:progress:engine'))) === null, 'clearing progress removes the saved data');
+  await page.goto(BASE + 'index.html');
+  check((await page.locator('.header-link', { hasText: 'Progress' }).count()) === 1, 'the header links to the progress page');
+  // Home page: search, filters, URL, and "continue where you left off"
+  await page.goto(BASE + 'index.html');
+  const hmAll = await page.locator('section.category:not(.workbench-band) a.card').count();
+  check(hmAll === BAYS.filter((b) => b.status === 'open').length && (await page.textContent('#home-count')).startsWith('Showing'), 'the home page lists every bay with a count');
+  check((await page.locator('#resume:not([hidden])').count()) === 0, 'a new visitor sees no continue panel');
+  await page.fill('#home-q', 'brake');
+  await page.waitForFunction(() => document.querySelectorAll('section.category:not(.workbench-band) a.card').length < 6);
+  check((await page.locator('a.card[href$="brakes/index.html"]').count()) === 1, 'searching for brake finds the Braking bay');
+  check((await page.url()).includes('q=brake'), 'the search is kept in the address');
+  await page.fill('#home-q', 'zzzzqq');
+  await page.waitForSelector('#empty-clear');
+  check((await page.textContent('#home-count')) === 'No matches', 'a search with no results says so');
+  await page.click('#empty-clear');
+  check((await page.locator('section.category:not(.workbench-band) a.card').count()) === hmAll && (await page.inputValue('#home-q')) === '', 'clearing restores every bay');
+  await page.click('#area-chips .chip[data-value="chassis"]');
+  check((await page.locator('section.category:not(.workbench-band)').count()) === 1 && (await page.locator('.workbench-band').count()) === 0, 'the area chip shows one area and hides the calculators');
+  check((await page.locator('#area-chips .chip[aria-pressed="true"]').count()) === 1 && (await page.url()).includes('area=chassis'), 'one area chip is pressed and the address follows');
+  await page.click('#area-chips .chip[data-value="tools"]');
+  check((await page.locator('.workbench-band a.card').count()) >= 5 && (await page.locator('section.category:not(.workbench-band)').count()) === 0, 'the tools chip shows only the calculators');
+  await page.click('#area-chips .chip[data-value="all"]');
+  await page.goto(BASE + 'bays/safety/stations/02-seatbelts-and-airbags.html');
+  await page.evaluate(() => { localStorage.setItem('ml:progress:safety', JSON.stringify(['crash', 'restraints'])); localStorage.setItem('ml:passed:engine', '1'); });
+  await page.goto(BASE + 'index.html');
+  check((await page.getAttribute('#resume a.btn', 'href')).endsWith('bays/safety/stations/02-seatbelts-and-airbags.html'), 'the home page offers to continue the last station');
+  check((await page.textContent('#resume')).includes('2 of 4 stations done'), 'the continue panel shows the bay progress');
+  await page.click('#status-chips .chip[data-value="passed"]');
+  check((await page.locator('section.category:not(.workbench-band) a.card').count()) === 1, 'the Passed filter shows the one passed bay');
+  await page.click('#status-chips .chip[data-value="started"]');
+  check((await page.locator('a.card[href$="safety/index.html"]').count()) === 1, 'the In progress filter shows the started bay');
+  await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (/^ml:(progress|passed|last)/.test(k)) localStorage.removeItem(k); });
   // <<scenarios>>
   // Progress: finishing an inspection marks the station complete
   await page.goto(BASE + 'bays/hydraulics/stations/01-why-liquids.html');

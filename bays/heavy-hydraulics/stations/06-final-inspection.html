@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 6: Final inspection — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="heavy-hydraulics" data-station="6">
+<main id="main" class="wrap">
+  <h1>Station 6: Final inspection</h1>
+  <div class="big-idea"><strong>Big idea</strong> Show what you know. Ten questions from every station. Score 8 or more to pass and earn the badge on the bay overview.</div>
+  <p id="badge" class="tag done" hidden>★ Passed inspection</p>
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete, setPassed, isPassed } from '../../../toolbox/tools/station-nav.js';
+  import { INSPECTION } from '../specs/inspections.js';
+
+  const BAY_ID = 'heavy-hydraulics', CURRENT = 'final', PASS_MARK = 0.8;
+  const STATIONS = [
+    { id: 'pumps', title: 'Pumps and system types', href: '01-pumps-and-system-types.html' },
+    { id: 'valves', title: 'Valves and proportional control', href: '02-valves-and-proportional-control.html' },
+    { id: 'hydrostatic', title: 'Hydrostatic drives', href: '03-hydrostatic-drives.html' },
+    { id: 'schematics', title: 'Reading schematics', href: '04-reading-schematics.html' },
+    { id: 'failures', title: 'Maintenance, failures and safety', href: '05-maintenance-failures-safety.html' },
+    { id: 'final', title: 'Final inspection', href: '06-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+  const badge = document.getElementById('badge');
+  badge.hidden = !isPassed(BAY_ID);
+
+  mountInspection(document.getElementById('inspection'), INSPECTION.final, {
+    title: 'Final inspection',
+    stationLink: (q) => {
+      const s = STATIONS.find((x) => x.id === q.station);
+      return s ? { href: s.href, label: `Review: ${s.title}` } : null;
+    },
+    onComplete: ({ score, total }) => {
+      markComplete(BAY_ID, CURRENT);
+      const passed = score / total >= PASS_MARK;
+      if (passed) setPassed(BAY_ID, true);
+      badge.hidden = !isPassed(BAY_ID);
+      document.querySelector('#inspection .score').textContent += passed ? ' You passed inspection! ★' : ' You need 8 to pass. Review the stations below and try again.';
+      renderNav();
+    },
+  });
+  renderNav();
+</script>
+</body>
+</html>

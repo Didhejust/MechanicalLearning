@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Crash energy and crumple zones — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="safety" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Crash energy and crumple zones</h1>
+  <div class="big-idea"><strong>Big idea</strong> A crash has to get rid of all the energy of a moving car. The longer the car takes to stop, the smaller the force on the people inside, which is why a car is built to crush.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>A moving car carries <dfn data-term="kinetic-energy">kinetic energy</dfn> that grows with the square of its speed: twice as fast means four times the energy. To stop, that energy has to go somewhere, and in a crash it goes into bending metal. The <dfn data-term="deceleration">deceleration</dfn> is the speed squared divided by twice the distance the car stops in, measured in <dfn data-term="g-force">g</dfn>. So the longer the car takes to stop, the smaller the force.</p>
+      <p>That is the job of a <dfn data-term="crumple-zone">crumple zone</dfn>: the front and rear of the car crush progressively, spreading the stop over a longer distance and a longer time (tens of milliseconds). Behind it the strong <dfn data-term="safety-cell">safety cell</dfn> keeps its shape so the occupants keep their space. A stiff car with no crush would stop in a few centimetres and the occupants would feel a force many times higher.</p>
+      <p>Try it: press <strong>Rigid car: no crumple zone</strong>, then <strong>Long crumple zone</strong>. Then raise the speed to 110 km/h and see how quickly the zone runs out.</p>
+      <p class="callout"><strong>Safety:</strong> speed is the biggest factor in a crash because the energy goes with its square. Slow down, keep a safe gap, and wear your seatbelt: the crumple zone only protects people who are held in place.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Kinetic energy = ½ × mass × speed² = <span id="m-e">0</span> kJ. Average deceleration = speed² ÷ (2 × crush distance) ÷ g = <span id="m-a">0</span> g.</p>
+<p>Crash duration = 2 × distance ÷ speed = <span id="m-t">0</span> ms. Falling height with the same speed = speed² ÷ (2g) = <span id="m-f">0</span> m.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>The energy of a crash goes with the square of the speed: double the speed, four times the energy.</li>
+    <li>Deceleration = speed² ÷ (2 × stopping distance). A longer stop means a smaller force.</li>
+    <li>Crumple zones lengthen the stop, and the rigid safety cell keeps the space around the occupants.</li>
+    <li>A very short stopping distance, as in a rigid car, gives a deceleration many times higher.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountCrashRig } from '../rigs/crash-rig.js';
+
+  const BAY_ID = 'safety', CURRENT = 'crash';
+  const STATIONS = [
+    { id: 'crash', title: 'Crash energy and crumple zones', href: '01-crash-energy-and-crumple-zones.html' },
+    { id: 'restraints', title: 'Seatbelts, pretensioners and airbags', href: '02-seatbelts-and-airbags.html' },
+    { id: 'assist', title: 'Collision avoidance and stability control', href: '03-collision-avoidance-and-stability-control.html' },
+    { id: 'final', title: 'Final inspection', href: '04-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountCrashRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-e').textContent = s.E.toFixed(0); $('m-a').textContent = s.a.toFixed(1); $('m-t').textContent = Math.round(s.t); $('m-f').textContent = s.fall.toFixed(1);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

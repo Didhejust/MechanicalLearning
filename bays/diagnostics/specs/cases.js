@@ -463,3 +463,175 @@ export const CASES = [
     learn: [{ file: 'dynamics/stations/03-sliding-tipping-and-stability-control.html', label: 'Dynamics: sliding, tipping and stability control' }, { file: 'dynamics/stations/01-weight-transfer.html', label: 'Dynamics: weight transfer' }],
   },
 ];
+
+// Heavy equipment hydraulics cases (appended).
+CASES.push(
+  {
+    id: 'boom-slow-hot', title: 'Excavator boom is slow when the oil is hot', bay: 'Heavy equipment hydraulics',
+    complaint: 'An operator says the excavator is fine first thing in the morning, but after an hour of work the boom and the bucket both get slow and the engine does not sound loaded. The oil level and the filters were checked last week.',
+    vehicle: 'Excavator, 7,800 hours', needKey: 2, budget: 80,
+    tests: [
+      { id: 'level', label: 'Check the hydraulic oil level and the filter indicator', minutes: 5, useful: true, result: 'The oil level is correct and the filter indicator is green.' },
+      { id: 'flowcold', label: 'Test the pump flow with no load, cold', minutes: 15, useful: true, result: 'The flow is 98% of the rated value when cold.' },
+      { id: 'flowhot', label: 'Test the pump flow at working pressure after the oil has warmed up', minutes: 25, key: true, requires: ['flowcold'], result: 'When hot the flow at working pressure is only 68% of the no-load flow. Hot oil is thin and leaks more past the worn parts.' },
+      { id: 'stall', label: 'Stall test: hold a function against its stop and read the pressure', minutes: 15, key: true, requires: ['flowhot'], result: 'The pressure reaches the relief setting, so the relief valve is working. The pump is the part that cannot hold its flow.' },
+      { id: 'drain', label: 'Measure the pump case drain flow', minutes: 15, key: true, requires: ['flowhot'], result: 'The case drain flow is four times the allowed value, which shows a lot of internal leakage in the pump.' },
+      { id: 'cylinder', label: 'Check the boom cylinder for drift', minutes: 10, useful: true, result: 'The boom holds its height. The cylinder seals are fine.' },
+      { id: 'valve', label: 'Replace the main control valve', minutes: 240, result: 'No change. The valve was not the cause and the cost was large.' },
+      { id: 'relief', label: 'Replace the main relief valve', minutes: 40, result: 'No change. The relief valve was not leaking.' },
+    ],
+    diagnoses: [
+      { id: 'pump', label: 'A worn pump leaking internally', correct: true, why: 'The flow falls badly under pressure and when the oil is thin from heat. The relief valve holds pressure, the cylinders hold their load, and the case drain flow is far above the limit. Replace or rebuild the pump, and find out why it wore: check oil cleanliness and the filters.' },
+      { id: 'valve', label: 'A worn main control valve', correct: false, why: 'A worn valve spool leaks across the sections, but the pressure and the case drain results point to the pump.' },
+      { id: 'relief', label: 'A leaking main relief valve', correct: false, why: 'The stall test reached the relief setting, so the valve holds.' },
+      { id: 'cyl', label: 'Leaking cylinder seals', correct: false, why: 'The cylinders hold, and a leaking cylinder would affect only one function.' },
+      { id: 'filter', label: 'Clogged return filter', correct: false, why: 'The filter indicator is green and a clogged filter would not cause a heat-related loss of flow.' },
+    ],
+    learn: [{ file: 'heavy-hydraulics/stations/05-maintenance-failures-safety.html', label: 'Heavy hydraulics: maintenance, failures and safety' }, { file: 'heavy-hydraulics/stations/01-pumps-and-system-types.html', label: 'Heavy hydraulics: pumps and system types' }],
+  },
+  {
+    id: 'skid-steer-weak', title: 'Skid steer drives weakly in reverse', bay: 'Heavy equipment hydraulics',
+    complaint: 'An operator says the skid steer pushes well going forward, but in reverse it is weak and will not climb a ramp. The lift and tilt work normally. The machine has been used heavily and the oil was changed on time.',
+    vehicle: 'Skid steer loader, 3,200 hours', needKey: 2, budget: 80,
+    tests: [
+      { id: 'charge', label: 'Measure the charge pressure of the hydrostatic loop', minutes: 10, useful: true, result: 'The charge pressure is a steady 25 bar in both directions. The charge pump and the flushing valve are fine.' },
+      { id: 'fwd', label: 'Read the loop pressure when stalled going forward', minutes: 10, useful: true, result: 'The loop pressure climbs to the full 350 bar going forward.' },
+      { id: 'rev', label: 'Read the loop pressure when stalled going in reverse', minutes: 10, key: true, result: 'In reverse the pressure stops rising at about 200 bar. The reverse high-pressure relief valve is opening early or leaking.' },
+      { id: 'swap', label: 'Swap the forward and the reverse high-pressure relief valves and test again', minutes: 30, key: true, requires: ['rev'], result: 'After swapping the cartridges, the weak direction moves to forward. The problem travels with the valve, so it is the valve and not the pump or the motors.' },
+      { id: 'drain', label: 'Check the motor case drain flow', minutes: 15, useful: true, result: 'The case drain flow is normal. The motors are not worn.' },
+      { id: 'filter', label: 'Check the charge filter and its indicator', minutes: 8, useful: true, result: 'The filter is clean and the indicator is green.' },
+      { id: 'pump', label: 'Replace the main hydrostatic pump', minutes: 300, result: 'No change. The pump was not worn and the cost was large.' },
+      { id: 'motors', label: 'Replace both drive motors', minutes: 360, result: 'No change. The motors were not worn.' },
+    ],
+    diagnoses: [
+      { id: 'hprv', label: 'A leaking or weak high-pressure relief valve on the reverse side', correct: true, why: 'Reverse loop pressure stops at about 200 bar, the forward direction reaches 350 bar, and swapping the valves moves the problem. Replace or clean the relief valve cartridge and check the oil for dirt that holds it open.' },
+      { id: 'pump', label: 'A worn main pump', correct: false, why: 'A worn pump would be weak in both directions, and the pressure and flow would fall in forward too.' },
+      { id: 'motors', label: 'Worn drive motors', correct: false, why: 'The case drain flow is normal.' },
+      { id: 'charge', label: 'A failed charge pump', correct: false, why: 'The charge pressure is a steady 25 bar.' },
+      { id: 'filter', label: 'A blocked charge filter', correct: false, why: 'The filter is clean.' },
+    ],
+    learn: [{ file: 'heavy-hydraulics/stations/03-hydrostatic-drives.html', label: 'Heavy hydraulics: hydrostatic drives' }, { file: 'heavy-hydraulics/stations/04-reading-schematics.html', label: 'Heavy hydraulics: reading schematics' }],
+  },
+  {
+    id: 'whine-foam', title: 'The pump whines and the oil is foamy', bay: 'Heavy equipment hydraulics',
+    complaint: 'An operator says that since last week the hydraulic pump has a loud whine and the controls feel spongy and jerky. The oil in the tank looks like a milkshake. The machine was topped up with oil a few days ago after a hose repair.',
+    vehicle: 'Wheel loader, 5,400 hours', needKey: 2, budget: 60,
+    tests: [
+      { id: 'level', label: 'Check the oil level and look at the oil in the sight glass', minutes: 4, key: true, result: 'The oil is milky with tiny bubbles and the level is at the bottom of the sight glass: low.' },
+      { id: 'suction', label: 'Inspect the suction hose, the clamps and fittings with the engine running', minutes: 15, key: true, requires: ['level'], result: 'A clamp on the suction hose from the repair is loose, and bubbles stream into the line when oil is poured over the joint. Air is being drawn in.' },
+      { id: 'vacuum', label: 'Read the vacuum at the pump inlet', minutes: 10, useful: true, result: 'The inlet vacuum is only a little above normal, not enough to cause cavitation on its own.' },
+      { id: 'water', label: 'Test a sample of the oil for water', minutes: 12, useful: true, result: 'The test shows no water in the oil. The milky look is air, not water.' },
+      { id: 'filter', label: 'Check the suction strainer and the filters', minutes: 10, useful: true, result: 'The suction strainer and the filters are clean.' },
+      { id: 'pump', label: 'Replace the main pump', minutes: 240, result: 'The new pump whines in the same way. The air leak was never fixed.' },
+      { id: 'oil', label: 'Change all the oil and leave the clamp as it is', minutes: 90, result: 'The oil is milky again within an hour. The cause is still there.' },
+    ],
+    diagnoses: [
+      { id: 'air', label: 'Aeration: air drawn in at a loose suction clamp, with a low oil level', correct: true, why: 'The oil is full of bubbles, the pump whines, the level is low, and air enters at the loose suction clamp. Fix the clamp, top up the oil to the correct level, run the machine and bleed the air out. Check the pump for damage afterwards.' },
+      { id: 'cav', label: 'Cavitation from a blocked suction strainer', correct: false, why: 'The strainer is clean and the inlet vacuum is only slightly above normal. Cavitation sounds like gravel, not a whine with foam.' },
+      { id: 'water', label: 'Water in the oil', correct: false, why: 'The water test is negative.' },
+      { id: 'pump', label: 'A worn pump', correct: false, why: 'The new pump whined in the same way, so the pump was not the cause.' },
+      { id: 'filter', label: 'A clogged filter', correct: false, why: 'The filters are clean.' },
+    ],
+    learn: [{ file: 'heavy-hydraulics/stations/05-maintenance-failures-safety.html', label: 'Heavy hydraulics: maintenance, failures and safety' }, { file: 'maintenance/stations/03-reading-your-fluids.html', label: 'Maintenance: reading your fluids' }],
+  },
+);
+
+// Safety systems cases (appended).
+CASES.push(
+  {
+    id: 'airbag-light', title: 'The airbag light came on after the seats were moved', bay: 'Safety systems',
+    complaint: 'A customer says the airbag warning light came on yesterday and has stayed on. Last week they took out the front seats to carry furniture and put them back. The car drives normally. They want it fixed so they can pass the inspection.',
+    vehicle: '2014 sedan, 90,000 km', needKey: 2, budget: 60,
+    tests: [
+      { id: 'scan', label: 'Scan the airbag control module for codes', minutes: 6, key: true, result: 'The module has a stored code for the driver side seat circuit: an open circuit in the side airbag or the seatbelt pretensioner wiring under the driver’s seat.' },
+      { id: 'history', label: 'Ask what was done recently and look under the driver’s seat', minutes: 8, key: true, requires: ['scan'], result: 'The yellow airbag connector under the driver’s seat is not fully clipped in: it was unplugged when the seat was removed.' },
+      { id: 'reseat', label: 'With the battery disconnected for the specified time, reconnect the connector firmly and clear the code', minutes: 20, key: true, requires: ['history'], result: 'After reseating the connector and clearing the code, the light goes out and stays out. The system check passes.' },
+      { id: 'clock', label: 'Check the steering wheel clock spring signal with a scan tool', minutes: 12, useful: true, result: 'The clock spring signal reads normally. The wheel is fine.' },
+      { id: 'battery', label: 'Check the battery voltage and the module power', minutes: 5, useful: true, result: 'The battery and the module supply are normal.' },
+      { id: 'lamp', label: 'Probe the airbag connector with a test lamp to check for current', minutes: 15, result: 'This is dangerous: probing an airbag circuit can fire the airbag. Never do it. The proper test uses the scan tool.' },
+      { id: 'module', label: 'Replace the airbag control module', minutes: 90, result: 'No change at first. The module was working, and the cost was wasted.' },
+      { id: 'seat', label: 'Replace the seat belt pretensioner', minutes: 60, result: 'No change. The pretensioner was not at fault.' },
+    ],
+    diagnoses: [
+      { id: 'connector', label: 'An airbag connector under the seat was not fully reconnected', correct: true, why: 'The code points to an open circuit at the driver’s seat, and the connector that was unplugged during the seat removal was not clipped in. Reseating it clears the fault. Always disconnect the battery and wait before touching airbag connectors, and use a scan tool, not a lamp.' },
+      { id: 'module', label: 'A failed airbag module', correct: false, why: 'The module reported the fault correctly, and clearing the code after reseating the connector fixed it.' },
+      { id: 'clock', label: 'A broken clock spring', correct: false, why: 'The clock spring signal is normal and the code is for the seat circuit.' },
+      { id: 'battery', label: 'A weak battery', correct: false, why: 'The battery and module supply are fine.' },
+      { id: 'pre', label: 'A used pretensioner', correct: false, why: 'A used pretensioner would be flagged after a crash. Nothing was deployed here.' },
+    ],
+    learn: [{ file: 'safety/stations/02-seatbelts-and-airbags.html', label: 'Safety: seatbelts and airbags' }],
+  },
+  {
+    id: 'adas-calibration', title: 'Collision warning errors after a new windshield', bay: 'Safety systems',
+    complaint: 'A customer says that since the windshield was replaced last week the dash shows "Front camera unavailable" now and then, the lane keeping drifts to one side, and the forward collision warning went off for no reason at a bend. It all worked before the windshield was changed.',
+    vehicle: '2020 crossover, 40,000 km', needKey: 2, budget: 60,
+    tests: [
+      { id: 'scan', label: 'Scan the driver assistance module for codes', minutes: 8, key: true, result: 'A code says the forward camera is not calibrated or its aim is out of range. There is no hardware fault code.' },
+      { id: 'history', label: 'Ask about the windshield repair and whether the camera was recalibrated', minutes: 4, key: true, requires: ['scan'], result: 'The glass shop replaced the windshield and did not do a camera calibration. They only reconnected the camera.' },
+      { id: 'calib', label: 'Perform the static and dynamic camera calibration with the proper targets', minutes: 60, key: true, requires: ['history'], result: 'After the calibration the camera message goes away, the lane keeping is centred and the false collision warnings stop.' },
+      { id: 'clean', label: 'Clean the windshield area in front of the camera and check the bracket', minutes: 6, useful: true, result: 'The glass is clean and the camera is firmly in its bracket. There is no blockage.' },
+      { id: 'radar', label: 'Check the front radar behind the bumper', minutes: 12, useful: true, result: 'The radar is undamaged and aligned.' },
+      { id: 'battery', label: 'Check the battery and the module power', minutes: 5, useful: true, result: 'The battery and the supply are normal.' },
+      { id: 'camera', label: 'Replace the forward camera', minutes: 80, result: 'No change at first: the new camera also needs calibration. The old one was fine.' },
+      { id: 'steer', label: 'Replace the steering angle sensor', minutes: 70, result: 'No change. The sensor was not the cause.' },
+    ],
+    diagnoses: [
+      { id: 'calib', label: 'The forward camera needs calibrating after the windshield replacement', correct: true, why: 'The code says the camera is not calibrated, and the problems began right after the glass was changed without a recalibration. A camera that points a little differently misjudges the lane and the distance. Calibrate it with the correct targets and procedure.' },
+      { id: 'camera', label: 'A faulty forward camera', correct: false, why: 'There is no hardware fault code and calibration fixed it.' },
+      { id: 'radar', label: 'A misaligned radar', correct: false, why: 'The radar is fine and aligned.' },
+      { id: 'dirty', label: 'A dirty windshield', correct: false, why: 'The glass is clean and there is no blockage.' },
+      { id: 'steer', label: 'A faulty steering angle sensor', correct: false, why: 'The steering sensor was not the cause, and replacing it changed nothing.' },
+    ],
+    learn: [{ file: 'safety/stations/03-collision-avoidance-and-stability-control.html', label: 'Safety: collision avoidance and stability control' }, { file: 'sensors/stations/01-sensors-and-signals.html', label: 'Sensors: sensors and signals' }],
+  },
+);
+
+// Exhaust and emissions cases (appended).
+CASES.push(
+  {
+    id: 'cat-clog', title: 'Weak on the highway and a smell of rotten eggs', bay: 'Exhaust and emissions',
+    complaint: 'A customer says their SUV has been getting slower for weeks. It feels as if it is being strangled above 3,000 rpm, and there is a rotten-egg smell after a long drive. The check-engine light is on. A cylinder was misfiring about a year ago and was never fixed.',
+    vehicle: '2009 SUV, 190,000 km', needKey: 2, budget: 60,
+    tests: [
+      { id: 'scan', label: 'Scan for codes and read the stored data', minutes: 6, key: true, result: 'Stored: P0420 (catalyst efficiency below threshold) and an old P0302 (cylinder 2 misfire). The fuel trims are normal.' },
+      { id: 'bp', label: 'Measure the back pressure at the front oxygen sensor port at 2,500 rpm', minutes: 14, key: true, requires: ['scan'], result: 'The gauge reads 55 kPa. A healthy system reads under 15 kPa. Something after the sensor is blocking the exhaust.' },
+      { id: 'inspect', label: 'Inspect the converter: temperature after a drive and a tap test', minutes: 18, key: true, requires: ['bp'], result: 'The converter is glowing hot at the inlet and the outlet is cool. When tapped, the inside rattles: the honeycomb has melted and collapsed after the old misfire.' },
+      { id: 'history', label: 'Ask about the old misfire and how the car has been driven', minutes: 5, useful: true, result: 'The misfire was never repaired. Raw fuel went through the converter for months.' },
+      { id: 'o2', label: 'Look at the rear oxygen sensor signal', minutes: 10, useful: true, result: 'The rear sensor copies the front one, which fits the P0420, but it does not explain the lack of power.' },
+      { id: 'o2swap', label: 'Replace both oxygen sensors', minutes: 45, result: 'No change. The sensors were reporting correctly.' },
+      { id: 'fuel', label: 'Replace the fuel pump', minutes: 90, result: 'No change. The fuel pressure was normal and the trims were fine.' },
+      { id: 'filter', label: 'Replace the air filter', minutes: 10, result: 'No change. The filter was clean enough.' },
+    ],
+    diagnoses: [
+      { id: 'cat', label: 'A clogged, melted catalytic converter, caused by an unrepaired misfire', correct: true, why: 'The back pressure is far too high and the converter is blocked. Raw fuel from the old misfire overheated it. Fix the misfire as well as replacing the converter, or the new one will fail too.' },
+      { id: 'o2', label: 'A failed rear oxygen sensor', correct: false, why: 'The sensor reports correctly. It is the converter that is wrong.' },
+      { id: 'pump', label: 'A weak fuel pump', correct: false, why: 'The fuel pressure and trims are normal. The back pressure is the problem.' },
+      { id: 'air', label: 'A dirty air filter', correct: false, why: 'It would not raise the back pressure.' },
+      { id: 'brake', label: 'A dragging brake', correct: false, why: 'The car is only slow at high rpm, and the exhaust back pressure is the cause.' },
+    ],
+    learn: [{ file: 'exhaust/stations/01-exhaust-flow-back-pressure-and-noise.html', label: 'Exhaust: flow and back pressure' }, { file: 'exhaust/stations/02-converter-oxygen-sensors-and-fuel-trim.html', label: 'Exhaust: the converter and fuel trim' }],
+  },
+  {
+    id: 'egr-stuck', title: 'Stalls at every stop light', bay: 'Exhaust and emissions',
+    complaint: 'A customer says their diesel van has started to idle roughly and stalls at stop lights. It drives fine on the road once it is moving. The check-engine light came on last week.',
+    vehicle: '2013 diesel van, 220,000 km', needKey: 2, budget: 60,
+    tests: [
+      { id: 'scan', label: 'Scan for codes and look at the live data', minutes: 6, key: true, result: 'Stored: P0402 (EGR flow excessive). At idle the computer commands 0 percent EGR but the position sensor reads 100 percent open.' },
+      { id: 'block', label: 'Block off the EGR valve (or unplug it) and let the engine idle', minutes: 14, key: true, requires: ['scan'], result: 'With the valve blocked the idle is smooth and the stalling stops. Exhaust is reaching the intake at idle through the valve.' },
+      { id: 'valve', label: 'Remove the EGR valve and look at the valve seat', minutes: 20, key: true, requires: ['block'], result: 'The valve is stuck half open with a thick layer of carbon on the seat. The motor works, but the valve cannot close.' },
+      { id: 'maf', label: 'Check the air-flow sensor reading at idle', minutes: 8, useful: true, result: 'It reads low because the exhaust gas takes the place of fresh air, which fits the stuck-open valve.' },
+      { id: 'hist', label: 'Ask about how the van is used', minutes: 5, useful: true, result: 'It mostly makes short deliveries with a lot of idling, which makes carbon build up in the EGR system.' },
+      { id: 'inj', label: 'Replace all the fuel injectors', minutes: 180, result: 'Very expensive and no change. The injectors were fine.' },
+      { id: 'batt', label: 'Replace the battery', minutes: 20, result: 'No change. The battery and starter are healthy.' },
+      { id: 'cap', label: 'Replace the fuel cap', minutes: 3, result: 'No change. The fuel cap has nothing to do with it.' },
+    ],
+    diagnoses: [
+      { id: 'egr', label: 'An EGR valve stuck partly open with carbon', correct: true, why: 'At idle no exhaust gas should enter the intake. The valve cannot close, so the engine gets gas that cannot burn and idles roughly. Clean or replace the valve and the passages.' },
+      { id: 'inj', label: 'Worn fuel injectors', correct: false, why: 'The engine runs fine when moving, and blocking the EGR cures the idle.' },
+      { id: 'batt', label: 'A weak battery', correct: false, why: 'The battery is fine and it would not cause stalling at idle.' },
+      { id: 'cap', label: 'A loose fuel cap', correct: false, why: 'It could cause an EVAP code but not stalling.' },
+      { id: 'maf', label: 'A faulty air-flow sensor', correct: false, why: 'The reading is low because of the extra gas, not because the sensor is wrong.' },
+    ],
+    learn: [{ file: 'exhaust/stations/03-egr-evap-particulate-filters-and-scr.html', label: 'Exhaust: EGR, EVAP, filters and SCR' }],
+  },
+);

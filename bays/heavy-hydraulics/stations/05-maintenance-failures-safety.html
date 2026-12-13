@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 5: Maintenance, failures and safety — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="heavy-hydraulics" data-station="5" data-math>
+<main id="main" class="wrap">
+  <h1>Station 5: Maintenance, failures and safety</h1>
+  <div class="big-idea"><strong>Big idea</strong> Most hydraulic failures are caused by dirty oil, hot oil, air in the oil or vapour in the pump. The best repair is prevention, and the worst danger is a pinhole leak.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p><dfn data-term="contamination">Contamination</dfn> is the main killer of hydraulic parts. Particles score the close-fitting surfaces of pumps and valves, and every worn part makes more particles. The cleanliness of oil is written as an <dfn data-term="iso-4406">ISO 4406</dfn> code such as 18/16/13. Each number is one step in a scale where each step is double the particle count. Filters are rated by a <dfn data-term="beta-ratio">beta ratio</dfn> that tells you how much they catch. Heat ages oil and cooks seals, and water and air spoil it.</p>
+      <p>Two problems sound different. <dfn data-term="cavitation">Cavitation</dfn> happens when the pump inlet has too much vacuum, from a thin suction line, a high lift or thick cold oil, and sounds like gravel. <dfn data-term="aeration">Aeration</dfn> is air in the oil, from a suction leak or a low oil level, and gives a whine, foamy oil and spongy movement. To diagnose a slow function, measure the pressure with the function stalled and the flow at no load and at pressure. A pump that loses a lot of flow under pressure is worn.</p>
+      <p><strong>Safety is serious here.</strong> A pinhole leak sprays oil that can cut through skin and inject oil into the body, an <dfn data-term="injection-injury">injection injury</dfn> that looks minor and is an emergency: never feel for leaks by hand, use a piece of cardboard, and get medical help at once if oil gets under the skin. Lower all attachments to the ground and relieve pressure before work. An <dfn data-term="accumulator">accumulator</dfn> stores energy after shutdown. Apply <dfn data-term="lockout">lockout and tagout</dfn> so nobody can start or move the machine. Hot oil burns.</p>
+      <p>Try it: raise the particle count and watch the ISO code climb. Then lift the pump and thin the suction line to cause cavitation, and make a worn pump in the test tab.</p>
+      <p class="callout"><strong>Safety:</strong> never touch a leaking hose or fitting while the system is under pressure. Wear safety glasses and gloves. If oil injects into the skin, do not wait for pain: go to the emergency department straight away and say it is a high-pressure injection injury.</p>
+      <p class="callout"><strong>Try it on the Workbench:</strong> the <a href="../../../workbench/hydraulic-calc/index.html">Hydraulic Cylinder &amp; Pump Calculator</a> sizes cylinders, pumps, motors and hoses.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>An ISO 4406 code number is ceil(log₂(count per mL ÷ 0.01)). With <span id="m-c">0</span> particles per mL the 4 µm code is <span id="m-code">0</span>.</p>
+<p>Filter efficiency = 1 − 1 ÷ β. Pump inlet vacuum = lift + friction in the suction line + strainer = <span id="m-vac">0</span> bar. Flow at pressure ÷ no-load flow = <span id="m-veff">0</span>%.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Dirt is the main cause of hydraulic failure. Clean oil and good filters extend the life of every part.</li>
+    <li>Cavitation sounds like gravel and is caused by too much vacuum. Aeration whines and foams and is caused by air.</li>
+    <li>A worn pump loses a lot of flow under pressure. Test the pressure and the flow.</li>
+    <li>Never feel for leaks by hand. Relieve pressure, lower the attachments and lock out before work.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountFailuresRig } from '../rigs/failures-rig.js';
+  import * as P from '../rigs/physics.js';
+
+  const BAY_ID = 'heavy-hydraulics', CURRENT = 'failures';
+  const STATIONS = [
+    { id: 'pumps', title: 'Pumps and system types', href: '01-pumps-and-system-types.html' },
+    { id: 'valves', title: 'Valves and proportional control', href: '02-valves-and-proportional-control.html' },
+    { id: 'hydrostatic', title: 'Hydrostatic drives', href: '03-hydrostatic-drives.html' },
+    { id: 'schematics', title: 'Reading schematics', href: '04-reading-schematics.html' },
+    { id: 'failures', title: 'Maintenance, failures and safety', href: '05-maintenance-failures-safety.html' },
+    { id: 'final', title: 'Final inspection', href: '06-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountFailuresRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-c').textContent = s.count.toLocaleString('en-US'); $('m-code').textContent = P.isoCode(s.count); $('m-vac').textContent = P.suctionVacuumBar({ qLpm: 60, idMm: s.id, lengthM: 1.5, liftM: s.lift, viscosityCst: s.cold ? 800 : 46 }).toFixed(2); $('m-veff').textContent = Math.round(Math.min(s.atp, s.noload) / s.noload * 100);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>

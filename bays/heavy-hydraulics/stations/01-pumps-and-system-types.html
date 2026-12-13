@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station 1: Pumps and system types — MechanicalLearning</title>
+<link rel="stylesheet" href="../../../toolbox/paint/tokens.css">
+<link rel="stylesheet" href="../../../toolbox/paint/base.css">
+<link rel="stylesheet" href="../../../toolbox/paint/tools.css">
+</head>
+<body data-root="../../../" data-bay="heavy-hydraulics" data-station="1" data-math>
+<main id="main" class="wrap">
+  <h1>Station 1: Pumps and system types</h1>
+  <div class="big-idea"><strong>Big idea</strong> A pump that makes only the flow and pressure the work needs wastes much less than one that always runs at full flow. The waste becomes heat in the oil.</div>
+  <div class="layout">
+    <div class="rig-col">
+      <div id="rig"></div>
+    </div>
+    <div class="text-col">
+      <p>Simple machines use a <dfn data-term="gear-pump">gear pump</dfn>, a <dfn data-term="fixed-displacement">fixed displacement</dfn> pump that delivers the same oil on every turn. Bigger machines use an axial <dfn data-term="piston-pump">piston pump</dfn> whose <dfn data-term="swash-plate">swash plate</dfn> can be tilted, so it is <dfn data-term="variable-displacement">variable displacement</dfn> and can make anything from no flow to full flow.</p>
+      <p>How the pump and valves work together gives three system types. An <dfn data-term="open-center">open-center</dfn> system with a fixed pump sends the spare oil back to the tank, throttled at the load pressure, which turns into heat. A <dfn data-term="closed-center">closed-center</dfn> system uses a pressure-compensated piston pump that holds a high set pressure and makes only the flow asked for, but the valves must then throttle the pressure down to each load. A <dfn data-term="load-sensing">load-sensing</dfn> system tells the pump the highest load pressure through a signal line, so the pump holds only that plus a small margin. A <dfn data-term="relief-valve">relief valve</dfn> protects every system.</p>
+      <p>Try it: choose <strong>Feathering the boom (light work)</strong> and look at the red wasted power in each tab. Then try <strong>Hot day, dirty cooler</strong> to see which system overheats first. Select the parts of the circuit for details.</p>
+      <p class="callout"><strong>Safety:</strong> hot hydraulic oil causes serious burns. Never open a hydraulic tank cap or loosen a fitting on a machine that has been running. Wait for the oil to cool and relieve the pressure first.</p>
+      <p class="callout"><strong>Try it on the Workbench:</strong> the <a href="../../../workbench/hydraulic-calc/index.html">Hydraulic Cylinder &amp; Pump Calculator</a> sizes cylinders, pumps, motors and hoses.</p>
+    </div>
+  </div>
+  <section class="math" aria-label="The math">
+<h2>The math</h2>
+<p>Hydraulic power (kW) = pressure (bar) × flow (L/min) ÷ 600. Here the pump makes <span id="m-hyd">0</span> kW and the work uses <span id="m-use">0</span> kW, so <span id="m-waste">0</span> kW is wasted.</p>
+<p>The heat warms the oil toward a steady temperature: ambient + heat ÷ cooling capacity per degree. After an hour the oil is at <span id="m-t">0</span> °C.</p>
+</section>
+  <section class="takeaways" aria-labelledby="tk-h"><h2 id="tk-h">Key takeaways</h2>
+  <ul>
+    <li>Hydraulic power is pressure times flow: 200 bar at 100 L/min is 33 kW.</li>
+    <li>Open center wastes the spare flow as heat. Closed center wastes the difference between its set pressure and the load.</li>
+    <li>Load sensing holds just the highest load pressure plus a margin, so it wastes the least and runs coolest.</li>
+    <li>Oil above about 80 °C ages fast and damages seals, so heat is a design problem.</li>
+  </ul></section>
+  
+  <div id="inspection"></div>
+  <nav id="station-nav"></nav>
+</main>
+<script type="module">
+  import '../../../toolbox/shop-floor.js';
+  import { initGlossary } from '../../../toolbox/tools/glossary.js';
+  import { mountInspection } from '../../../toolbox/tools/inspection.js';
+  import { mountStationNav, markComplete } from '../../../toolbox/tools/station-nav.js';
+  import { GLOSSARY } from '../specs/glossary.js';
+  import { INSPECTION } from '../specs/inspections.js';
+  import { mountSystemsRig } from '../rigs/systems-rig.js';
+
+  const BAY_ID = 'heavy-hydraulics', CURRENT = 'pumps';
+  const STATIONS = [
+    { id: 'pumps', title: 'Pumps and system types', href: '01-pumps-and-system-types.html' },
+    { id: 'valves', title: 'Valves and proportional control', href: '02-valves-and-proportional-control.html' },
+    { id: 'hydrostatic', title: 'Hydrostatic drives', href: '03-hydrostatic-drives.html' },
+    { id: 'schematics', title: 'Reading schematics', href: '04-reading-schematics.html' },
+    { id: 'failures', title: 'Maintenance, failures and safety', href: '05-maintenance-failures-safety.html' },
+    { id: 'final', title: 'Final inspection', href: '06-final-inspection.html' }
+  ];
+  const navEl = document.getElementById('station-nav');
+  const renderNav = () => mountStationNav(navEl, { bayId: BAY_ID, stations: STATIONS, current: CURRENT });
+
+  initGlossary(GLOSSARY);
+  const $ = (id) => document.getElementById(id);
+  mountSystemsRig(document.getElementById('rig'), { onUpdate: (s) => {
+    $('m-hyd').textContent = s.r.hydKw.toFixed(1); $('m-use').textContent = s.r.usefulKw.toFixed(1); $('m-waste').textContent = s.r.wastedKw.toFixed(1); $('m-t').textContent = Math.round(s.t60);
+  } });
+  mountInspection(document.getElementById('inspection'), INSPECTION[CURRENT], {
+    title: 'Inspection',
+    onComplete: () => { markComplete(BAY_ID, CURRENT); renderNav(); },
+  });
+  renderNav();
+</script>
+</body>
+</html>
