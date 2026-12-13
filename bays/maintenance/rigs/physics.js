@@ -103,8 +103,8 @@ export const BRAKE_FLUIDS = { DOT3: { dry: 205, wet: 140 }, DOT4: { dry: 230, we
 export const WET_WATER_PCT = 3.7;
 /** Boiling point (°C) of brake fluid with a percentage of water. */
 export const brakeFluidBoilingC = (type, waterPct) => { const f = BRAKE_FLUIDS[type]; return f.dry - ((f.dry - f.wet) / WET_WATER_PCT) * waterPct; };
-/** Brake fluid soaks up roughly 0.7 percent water a year through hoses and seals. */
-export const waterAfterYears = (years) => Math.min(6, 0.7 * years);
+/** Brake fluid soaks up roughly 2 percent water a year through hoses and seals (1 to 3 percent depending on climate). */
+export const waterAfterYears = (years) => Math.min(5, 2 * years);
 export function brakeFluidState(boilC) {
   if (boilC < 145) return { id: 'bad', label: 'Replace now: it can boil in hard braking and the pedal fades' };
   if (boilC < 165) return { id: 'old', label: 'Due for replacement: the safety margin is shrinking' };

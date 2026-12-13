@@ -9,7 +9,7 @@ const NAMES = { fwd: 'Front-wheel drive (FWD)', rwd: 'Rear-wheel drive (RWD)', '
 const DESC = {
   fwd: 'Only the front wheels get power. Compact and efficient, and the weight of the engine sits over the driven wheels.',
   rwd: 'Only the rear wheels get power, which suits heavy loads, trucks and sports cars.',
-  '4wd': 'A transfer case locks the front and rear driveshafts together so all four wheels share the power equally. It is built for slippery or rough ground.',
+  '4wd': 'A transfer case locks the front and rear driveshafts together so they are forced to turn at the same speed. Torque goes to whichever axle has grip, not an even split. It is built for slippery or rough ground.',
   awd: 'A center differential or clutch lets the front and rear axles turn at different speeds and sends more torque to the axle that has grip.',
 };
 export function mountAwdRig(host, { onUpdate } = {}) {
@@ -27,7 +27,7 @@ export function mountAwdRig(host, { onUpdate } = {}) {
   bIce.addEventListener('click', () => { st.iceFront = !st.iceFront; render(); });
   controls.append(lay.g, sf.g, sR.el, bIce);
   const ro = document.createElement('div'); ro.className = 'readouts';
-  ro.innerHTML = [['split', 'Power split (front / rear)'], ['mismatch', 'Front axle travels farther by'], ['bind', 'Driveline wind-up'], ['driven', 'Driven wheels']].map(([k, n]) => `<div class="readout"><b id="ro-${k}">–</b><span>${n}</span></div>`).join('');
+  ro.innerHTML = [['split', 'Power split (idealised, front / rear)'], ['mismatch', 'Front axle travels farther by'], ['bind', 'Driveline wind-up'], ['driven', 'Driven wheels']].map(([k, n]) => `<div class="readout"><b id="ro-${k}">–</b><span>${n}</span></div>`).join('');
   const $ = (k) => ro.querySelector('#ro-' + k);
   const msg = document.createElement('p'); msg.className = 'callout'; msg.setAttribute('role', 'status'); msg.id = 'awd-msg';
   host.append(controls, ro, msg);

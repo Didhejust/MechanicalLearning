@@ -8,7 +8,7 @@ test('diesel at 16:1 warm lights itself, gasoline at 10:1 does not knock', () =>
   assert.ok(D.dieselIgnites(D.compressionTempC({ ratio: 16 })));
   assert.ok(!D.gasKnocks(D.compressionTempC({ ratio: 10 })));
 });
-test('gasoline at 13:1 would self-ignite (knock)', () => assert.ok(D.gasKnocks(D.compressionTempC({ ratio: 13 }))));
+test('gasoline at 16:1 would self-ignite (knock) but modern 12:1 engines do not', () => { assert.ok(D.gasKnocks(D.compressionTempC({ ratio: 16 }))); assert.ok(!D.gasKnocks(D.compressionTempC({ ratio: 12 }))); });
 test('deep cold start needs the glow plug', () => {
   const t = D.compressionTempC({ intakeC: -20, blockC: -20, ratio: 16 });
   assert.ok(!D.dieselIgnites(t)); assert.ok(D.dieselIgnites(t, true));

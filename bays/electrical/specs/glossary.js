@@ -13,7 +13,7 @@ export const GLOSSARY = {
   battery: 'Stores electrical energy chemically. A car battery starts the engine and supplies power when the alternator is not.',
   alternator: 'A generator driven by a belt from the engine. It powers the car and recharges the battery.',
   regulator: 'A control that keeps the alternator output at about 14.4 V so the battery charges without being overcharged.',
-  'amp-hour': 'A measure of battery capacity. A 60 Ah battery can supply 60 A for one hour, or 6 A for ten hours (roughly).',
+  'amp-hour': 'A measure of battery capacity. A 60 Ah battery can supply about 3 A for 20 hours (the usual test). At higher currents it lasts less than the simple sum.',
   load: 'Anything that uses electrical power: lights, fans, stereo, the engine computer.',
   'internal-resistance': "A battery's own small resistance. It makes the voltage sag when a large current is drawn.",
   'state-of-charge': 'How full a battery is, as a percentage.',

@@ -12,7 +12,7 @@ export const GLOSSARY = {
   'orange-cable': 'High-voltage cables in electric and hybrid vehicles are coloured orange as a warning. Never touch or cut them.',
   contactor: 'A heavy-duty switch that connects the battery to the car’s high-voltage system. It opens when the car is off or after a crash.',
   bms: 'Battery management system. A computer that monitors every cell’s voltage and temperature and protects the pack.',
-  'service-disconnect': 'A plug or switch technicians use to break the pack into safe, lower-voltage sections before work.',
+  'service-disconnect': 'A plug or switch technicians use to split the pack into lower-voltage sections. Technicians still test that everything is dead before touching it.',
   inverter: 'Electronics that turn the battery’s DC into the three-phase AC an electric motor needs, and control its speed and torque.',
   stator: 'The fixed outer part of an electric motor. Its coils create a magnetic field that rotates.',
   rotor: 'The spinning part of an electric motor. It follows the rotating magnetic field.',

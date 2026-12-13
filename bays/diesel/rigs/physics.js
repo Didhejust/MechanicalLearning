@@ -12,7 +12,7 @@ export function tempAtSqueeze({ intakeC = 25, squeeze, blockC = 90 }) {
   return (intakeC + K) * Math.pow(Math.max(1, squeeze), exp) - K;
 }
 export const DIESEL_IGNITES_C = 350;  // air this hot lights sprayed diesel by itself (including ignition delay)
-export const GAS_KNOCK_C = 420;       // premixed gasoline lights itself early above about this temperature
+export const GAS_KNOCK_C = 490;       // rough model value: premixed gasoline starts to knock above about this air temperature (about 14:1 on a warm engine); real limits depend on fuel, pressure and engine design
 export const GLOW_PLUG_BOOST_C = 90;
 export const dieselIgnites = (tempC, glow = false) => tempC + (glow ? GLOW_PLUG_BOOST_C : 0) >= DIESEL_IGNITES_C;
 export const gasKnocks = (tempC) => tempC >= GAS_KNOCK_C;

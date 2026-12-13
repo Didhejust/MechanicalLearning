@@ -78,7 +78,8 @@ export function iceWheelRatios({ type, moving }) {
 // ---------- 4WD and AWD ----------
 export const LAYOUTS = ['fwd', 'rwd', '4wd', 'awd'];
 export const SURFACES = { pavement: { label: 'Dry pavement', grip: 0.9 }, gravel: { label: 'Gravel', grip: 0.5 }, snow: { label: 'Snow', grip: 0.25 } };
-/** Share of engine torque sent to [front, rear]. frontGrip and rearGrip are 0..1 and only matter for AWD. */
+/** Share of engine torque sent to [front, rear]. frontGrip and rearGrip are 0..1 and only matter for AWD.
+ * Idealised: a locked 4WD centre really forces equal axle speeds, not equal torque (torque follows grip), and real AWD couplings react to speed difference. */
 export function torqueSplit(layout, { frontGrip = 1, rearGrip = 1 } = {}) {
   if (layout === 'fwd') return [1, 0];
   if (layout === 'rwd') return [0, 1];

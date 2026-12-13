@@ -27,7 +27,7 @@ export const INSPECTION = {
     { station: 'gearbox', q: 'Highway cruising is usually in a high gear because…', choices: ['It keeps engine rpm low at high road speed', 'It adds torque', 'It cools the tires', 'It is required by law'], answer: 0, explain: 'A low ratio spins the engine slower for the same road speed.' },
     { station: 'clutch', q: 'The part that smooths pulling away in a manual car is the…', choices: ['Clutch', 'Radiator', 'Alternator', 'Tire'], answer: 0, explain: 'Partly engaging it lets the plates slip and speed up gradually.' },
     { station: 'clutch', q: 'Slipping a clutch creates…', choices: ['Heat', 'Extra power', 'More fuel', 'Cold'], answer: 0, explain: 'Friction between sliding surfaces makes heat.' },
-    { station: 'clutch', q: 'Automatic cars usually use a…', choices: ['Torque converter', 'Brake drum', 'Radiator', 'Alternator'], answer: 0, explain: 'A fluid coupling with no clutch pedal.' },
+    { station: 'clutch', q: 'Automatic cars usually use a…', choices: ['Torque converter', 'Brake drum', 'Radiator', 'Alternator'], answer: 0, explain: 'A torque converter: an oil drive with a stator, so no clutch pedal is needed.' },
     { station: 'clutch', q: 'True or false: a torque converter can double torque at a standstill.', choices: TF, answer: 0, explain: 'About 2 times at stall, 1 times at coupling.' },
   ],
 };

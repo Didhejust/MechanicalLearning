@@ -28,7 +28,7 @@ export const INSPECTION = {
     { station: 'differential', q: 'The spider gears spin…', choices: ['Only when the wheels turn at different speeds', 'Always', 'Never', 'Only in reverse'], answer: 0, explain: 'On a straight road they ride along with the carrier.' },
     { station: 'differential', q: 'A locker is best for…', choices: ['Low-grip off-road driving', 'Tight parking-lot turns on pavement', 'Highway cruising', 'Saving fuel'], answer: 0, explain: 'It forces both wheels to turn together for traction.' },
     { station: '4wd-awd', q: 'FWD stands for…', choices: ['Front-wheel drive', 'Four-wheel drive', 'Fast-wheel drive', 'Free-wheel drive'], answer: 0, explain: 'Only the front axle gets power.' },
-    { station: '4wd-awd', q: 'AWD differs from part-time 4WD because it…', choices: ['Works on any surface by managing torque between axles', 'Needs the driver to lock a center differential', 'Has only two driven wheels', 'Has no differential'], answer: 0, explain: 'AWD systems let the axles turn at different speeds.' },
+    { station: '4wd-awd', q: 'AWD differs from part-time 4WD because it…', choices: ['Lets the axles turn at different speeds while managing torque between them', 'Needs the driver to lock a center differential', 'Has only two driven wheels', 'Has no differential'], answer: 0, explain: 'AWD systems let the axles turn at different speeds.' },
     { station: '4wd-awd', q: 'Driveline binding feels like…', choices: ['The vehicle hopping or resisting in tight turns', 'Smoother steering', 'A louder engine', 'Faster acceleration'], answer: 0, explain: 'Wind-up stores energy and releases it in jerks.' },
   ],
 };

@@ -97,7 +97,7 @@ const EF = 0.9; // each electrical conversion step
 export function hybridFlows(type, modeId) {
   const demand = HYBRID_MODES.find((m) => m.id === modeId).demandKw;
   const f = { demand, engineKw: 0, mechKw: 0, genKw: 0, motorKw: 0, batteryKw: 0 };
-  if (modeId === 'brake') { f.motorKw = demand / EF; f.batteryKw = f.motorKw; return f; } // motor acts as generator
+  if (modeId === 'brake') { f.motorKw = demand * EF; f.batteryKw = f.motorKw; return f; } // motor acts as generator: electrical power out = mechanical power in x efficiency
   if (type === 'series') {
     f.motorKw = demand / EF;                                  // the motor always drives the wheels
     if (modeId === 'launch') { f.batteryKw = f.motorKw; }                       // battery only, engine off
@@ -109,5 +109,5 @@ export function hybridFlows(type, modeId) {
   if (modeId === 'cruise') { f.engineKw = demand; f.mechKw = demand; return f; }               // engine drives the wheels directly
   f.engineKw = 60; f.mechKw = 60; const rest = demand - 60; f.motorKw = rest / EF; f.batteryKw = f.motorKw; return f; // engine + motor together
 }
-/** Check that power in equals power out: wheels = mechanical + motor × efficiency (positive modes). */
-export const wheelPowerKw = (f) => (f.demand < 0 ? f.motorKw * EF : f.mechKw + f.motorKw * EF);
+/** Check that power in equals power out: wheels = mechanical + motor × efficiency when driving; when braking the generator output is the wheel power × efficiency, so wheels = motor ÷ efficiency. */
+export const wheelPowerKw = (f) => (f.demand < 0 ? f.motorKw / EF : f.mechKw + f.motorKw * EF);

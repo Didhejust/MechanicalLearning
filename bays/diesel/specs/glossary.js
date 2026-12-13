@@ -1,7 +1,7 @@
 // Plain-language definitions used by <dfn data-term="..."> in the diesel and turbocharger bay.
 export const GLOSSARY = {
   'compression-ignition': 'Lighting the fuel with heat from squeezing air, with no spark plug. This is how a diesel engine works.',
-  'compression-ratio': 'How much the air is squeezed. Diesels use about 15 to 20 to 1, gasoline engines about 9 to 12 to 1.',
+  'compression-ratio': 'How much the air is squeezed. Diesels use about 15 to 20 to 1, gasoline engines about 9 to 14 to 1.',
   'glow-plug': 'A small electric heater in each diesel cylinder. It warms the air on cold starts so the fuel will ignite.',
   'diesel-injector': 'A very high-pressure nozzle that sprays fuel into hot compressed air at just the right moment.',
   autoignition: 'When a fuel lights by itself because it is hot enough, without a spark or flame.',

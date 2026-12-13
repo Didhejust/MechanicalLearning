@@ -8,7 +8,7 @@ export const PARTS = {
     wrong: 'A worn crankshaft bearing makes a deep knocking sound and can wreck the engine.' },
   cam: { name: 'Camshaft', does: 'An egg-shaped lobe on the camshaft pushes each valve open at the right moment, then lets a spring close it. It turns once for every two turns of the crankshaft.',
     analogy: 'Like the bumps on a music box cylinder, each bump plucks a note at exactly the right time.',
-    wrong: 'If the timing belt or chain slips, the valves open at the wrong time and the engine runs badly or not at all.' },
+    wrong: 'If the timing belt or chain slips, the valves open at the wrong time and the engine runs badly or not at all. On many engines the valves then hit the pistons and bend, so never turn an engine by hand against resistance, and set the timing with the maker’s tools.' },
   intake: { name: 'Intake valve', does: 'Opens to let fresh air and fuel into the cylinder, then closes tightly for compression and power.',
     analogy: 'Like a front door that opens to let guests in, then locks.',
     wrong: 'A valve that does not seal leaks pressure and loses compression, causing misfires.' },

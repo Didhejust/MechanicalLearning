@@ -16,7 +16,7 @@ export const INSPECTION = {
     { q: 'What does the alternator do?', choices: ['Stores energy', 'Generates electricity when driven by the engine', 'Starts the engine', 'Cools the battery'], answer: 1, explain: 'A belt turns it and it recharges the battery and runs the car’s electrics.' },
     { q: 'You idle in traffic with the lights, heater and rear defrost all on. The battery will probably…', choices: ['Charge faster', 'Slowly drain', 'Stay exactly the same', 'Explode'], answer: 1, explain: 'At idle the alternator makes little current, so demand can exceed supply and the battery covers the gap.' },
     { q: 'What happens if the alternator belt breaks?', choices: ['Nothing', 'The battery supplies everything until it runs flat', 'The engine stops at once', 'The headlights get brighter'], answer: 1, explain: 'With no alternator, the car runs on battery alone for a limited time.' },
-    { q: 'True or false: a battery rated 60 Ah can supply 30 A for about 2 hours.', choices: TF, answer: 0, explain: '60 Ah ÷ 30 A = 2 hours (roughly; real batteries do a little worse at high currents).' },
+    { q: 'True or false: a battery rated 60 Ah can supply about 3 A for 20 hours.', choices: TF, answer: 0, explain: '60 Ah ÷ 3 A = 20 hours, which is how the rating is measured. At much higher currents a real battery lasts less than the simple sum.' },
   ],
   final: [
     { station: 'ohm', q: 'Ohm’s law says…', choices: ['V = I × R', 'V = I + R', 'V = R ÷ I', 'V = I ÷ R'], answer: 0, explain: 'Voltage equals current times resistance.' },

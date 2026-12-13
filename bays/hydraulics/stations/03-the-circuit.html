@@ -33,12 +33,13 @@
       <h2>How to read the lines</h2>
       <p>Lines are labeled and styled so you never need color alone: <strong>PRESSURE</strong> is orange with long dashes, <strong>RETURN</strong> and <strong>LOW PRESSURE</strong> are blue with short dashes or dots, <strong>IDLE</strong> is grey and solid. Arrows show the direction of flow. Use the pause button to freeze the animation.</p>
       <p><dfn data-term="flow-rate">Flow</dfn> sets speed. <dfn data-term="pressure">Pressure</dfn>, measured in <dfn data-term="bar">bar</dfn>, sets strength.</p>
+      <p class="callout"><strong>Safety:</strong> Oil at 200 bar can inject through the skin from a pinhole leak, and this needs emergency medical care. Never feel for a leak with your hand: use a piece of cardboard. Lower the implement and relieve the pressure before opening any hose, because a cylinder can hold a load and pressure after the engine stops. Hydraulic oil is often hot enough to burn.</p>
     </div>
   </div>
   <section class="math" aria-label="The math">
 <h2>The math</h2>
-<p>Pump flow: Q = displacement × rpm ÷ 60<br>
-= 20 cm³/rev × <span id="m-rpm"></span> ÷ 60 = <span id="m-q"></span> L/min</p>
+<p>Pump flow: Q (L/min) = displacement (cm³/rev) × rpm ÷ 1000 (an ideal pump, no internal leakage)<br>
+= 20 cm³/rev × <span id="m-rpm"></span> ÷ 1000 = <span id="m-q"></span> L/min</p>
 <p>Pressure from the load: P = F ÷ A<br>
 = <span id="m-load"></span> kN ÷ <span id="m-area"></span> cm² = <span id="m-p"></span> bar<br>
 (capped at the relief setting, 200 bar)</p>

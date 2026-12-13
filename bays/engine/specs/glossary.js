@@ -12,7 +12,7 @@ export const GLOSSARY = {
   bore: 'The width (diameter) of the cylinder.',
   displacement: 'The total volume the pistons sweep in all cylinders, usually in litres. A bigger number means a bigger engine.',
   'compression-ratio': 'How much the air-fuel mixture is squeezed. 10:1 means it is squeezed to one tenth of its original volume.',
-  knock: 'A metallic pinging sound when fuel burns too early from heat and pressure instead of from the spark. It can damage the engine.',
+  knock: 'A metallic pinging sound when the last of the mixture lights by itself, from heat and pressure, after the spark has started the flame. It can damage the engine. Lighting before the spark is called pre-ignition.',
   octane: 'A fuel rating for how well it resists knock. Higher octane resists squeezing better.',
   torque: 'A twisting force. It is what gets the car moving and what you feel as push.',
   horsepower: 'A measure of how fast an engine does work. Horsepower = torque × rpm ÷ 5252 (torque in lb-ft).',

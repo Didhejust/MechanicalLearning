@@ -65,3 +65,11 @@ test('parallel hybrid cruises on the engine alone', () => { const f = E.hybridFl
 test('both hybrids charge the battery when braking', () => { for (const t of E.HYBRID_TYPES) assert.ok(E.hybridFlows(t, 'brake').batteryKw < 0); });
 test('hard acceleration uses engine and battery together', () => { for (const t of E.HYBRID_TYPES) { const f = E.hybridFlows(t, 'accelerate'); assert.ok(f.engineKw > 0 && f.batteryKw > 0); } });
 test('the series hybrid engine recharges the battery at cruise', () => assert.ok(E.hybridFlows('series', 'cruise').batteryKw < 0));
+
+test('regeneration never makes more electrical power than the mechanical power absorbed', () => {
+  for (const t of E.HYBRID_TYPES) {
+    const f = E.hybridFlows(t, 'brake');
+    assert.ok(Math.abs(f.batteryKw) < Math.abs(f.demand));
+    assert.ok(Math.abs(E.wheelPowerKw(f) - f.demand) < 1e-9);
+  }
+});

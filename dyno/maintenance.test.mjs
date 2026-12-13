@@ -50,6 +50,6 @@ test('dipstick level bands', () => {
 });
 test('brake fluid: dry and wet boiling points, and water gain over the years', () => {
   near(M.brakeFluidBoilingC('DOT4', 0), 230, 1e-9); near(M.brakeFluidBoilingC('DOT4', 3.7), 155, 1e-9); near(M.brakeFluidBoilingC('DOT3', 3.7), 140, 1e-9); assert.ok(M.brakeFluidBoilingC('DOT4', 2) < M.brakeFluidBoilingC('DOT4', 1));
-  near(M.waterAfterYears(5), 3.5, 1e-9); assert.equal(M.waterAfterYears(20), 6);
+  near(M.waterAfterYears(2), 4, 1e-9); assert.equal(M.waterAfterYears(20), 5);
   assert.equal(M.brakeFluidState(M.brakeFluidBoilingC('DOT3', 3.7)).id, 'bad'); assert.equal(M.brakeFluidState(230).id, 'good'); assert.equal(M.brakeFluidState(150).id, 'old');
 });

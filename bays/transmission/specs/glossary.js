@@ -14,7 +14,7 @@ export const GLOSSARY = {
   'friction-plate': 'A disc with friction lining on both sides. The clutch clamps it between the flywheel and the pressure plate.',
   slip: 'When the two sides of a clutch spin at different speeds while rubbing. Slipping makes heat.',
   stall: 'When the engine is slowed so much by the load that it stops running.',
-  'torque-converter': 'A fluid coupling used in automatic cars. Oil flung by a pump wheel spins a turbine wheel, with no plates touching.',
+  'torque-converter': 'A fluid drive used in automatic cars. Oil flung by a pump wheel spins a turbine wheel, and a stator wheel redirects the returning oil so the torque is multiplied at low speed. No plates touch (many converters add a lock-up clutch at cruise).',
   automatic: 'A transmission that chooses gears for you, usually with a torque converter instead of a clutch pedal.',
   flywheel: 'A heavy disc on the engine that smooths its pulses and gives the clutch something to grip.',
 };
